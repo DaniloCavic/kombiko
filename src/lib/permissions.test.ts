@@ -183,7 +183,10 @@ describe("getActiveCompany", () => {
 describe("requireFeature", () => {
   it("propušta Pro funkciju na TRIAL-u", async () => {
     await expect(
-      requireFeature({ id: "c1", subscription: { planCode: "PRO", status: "TRIAL" } }, "pdf_offers"),
+      requireFeature(
+        { id: "c1", subscription: { planCode: "PRO", status: "TRIAL" } },
+        "pdf_offers",
+      ),
     ).resolves.toBeUndefined();
   });
 

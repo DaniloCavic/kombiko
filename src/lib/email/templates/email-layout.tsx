@@ -12,11 +12,12 @@ import {
 import type { ReactNode } from "react";
 
 const colors = {
-  brand: "#2563eb",
+  brand: "#0B2D6B",
   text: "#171717",
   muted: "#737373",
-  border: "#e5e5e5",
-  background: "#f5f5f5",
+  border: "#E5E7EB",
+  accent: "#14B8A6",
+  background: "#E5E7EB",
 };
 
 export type EmailLayoutProps = {
@@ -34,7 +35,7 @@ export function EmailLayout({ preview, appUrl, children }: EmailLayoutProps) {
       <Body
         style={{
           backgroundColor: colors.background,
-          fontFamily: "Helvetica, Arial, sans-serif",
+          fontFamily: "Inter, Helvetica, Arial, sans-serif",
           margin: 0,
           padding: "24px 0",
         }}
