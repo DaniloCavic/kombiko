@@ -56,7 +56,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 ## 4. Firma (panel `/panel`)
 
-**F1. Registracija `/registracija`**: email, lozinka, ime, naziv firme, telefon, grad; PIB i MB opciono. Potvrda emaila. Pri registraciji nastaju `Company` (PENDING), `CompanyMember` (OWNER) i `Subscription` (TRIAL, plan PRO, `trialEndsAt` = +30 dana), osim ako PIB ili telefon već postoje u `TrialClaim`: tada nema probnog perioda i firma odmah bira paket.
+**F1. Registracija `/registracija`**: email, lozinka, ime, naziv firme, telefon, grad; PIB i MB opciono. Potvrda emaila. Pri registraciji nastaju `Company` (PENDING), `CompanyMember` (OWNER) i `Subscription` (TRIAL, plan PRO, `trialEndsAt` = +30 dana), osim ako PIB ili telefon već postoje u `TrialClaim`: tada nema probnog perioda i firma odmah bira paket. Takva firma dobija `Subscription` sa statusom `EXPIRED` i `trialEndsAt` = trenutak registracije, pa do uplate vidi panel i `/panel/paket` (vidi 12).
 
 **F2. Onboarding čarobnjak** (može da se nastavi kasnije, `onboardingStep`): 1) logo, opis, radno vreme; 2) usluge i gradovi rada, vikend; 3) bar jedno vozilo; 4) cenovnik. Profil ide adminu na odobrenje kad ima vozilo i cenovnik.
 
@@ -185,3 +185,11 @@ raspon = [cena × 0,85 ; cena × 1,15], zaokruženo na 100 din
 ## 11. Van v1 (faza 2+)
 
 Aplikacija za vozača i praćenje vozila, eFaktura (SEF), Viber/SMS/push, berza praznih tura, berza poslova, dispečeri i flote, online plaćanje karticom, B2B nalozi, Android/iOS aplikacije. Kod pisati tako da se ovo kasnije lako doda, ali ništa od toga ne praviti sada.
+
+## 12. Odluke (dopune posle v1 dokumenta)
+
+- **2.12.2026. – Firma bez probnog perioda:** ako PIB ili telefon postoje u `TrialClaim`, nastaje `Subscription` sa `status = EXPIRED`, `trialEndsAt` = trenutak registracije. Firma vidi panel i `/panel/paket` dok ne plati.
+- **2.12.2026. – Telefoni:** pri registraciji se uneti telefon upisuje i na `User.phone` (lični broj vlasnika) i na `Company.phone` (glavni poslovni broj); posle toga su nezavisni. Firma može imati i dodatne poslovne brojeve (`Company.extraPhones`).
+- **2.12.2026. – Više firmi po korisniku:** jedan korisnik može biti vlasnik više firmi (npr. jedna u Kruševcu, druga u Novom Sadu), preko `CompanyMember`. Panel radi nad jednom „aktivnom" firmom, a korisnik sa više firmi bira firmu u meniju. Svaka provera prava ide po konkretnoj firmi (`requireCompanyMember(companyId)`).
+- **2.12.2026. – Email pošiljalac:** privremeno `Kombiko <noreply@kombiko.rs>`; domen se verifikuje u Resend-u kad bude kupljen.
+- **2.12.2026. – Brend:** privremeni tekstualni logo i neutralna tema; logo i boje se menjaju na jednom mestu kad budu gotovi.

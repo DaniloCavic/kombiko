@@ -241,6 +241,7 @@ model Company {
   logoUrl       String?
   coverUrl      String?
   phone         String
+  extraPhones   String[]      @default([]) // dodatni poslovni brojevi
   email         String
   cityId        String
   city          City          @relation(fields: [cityId], references: [id])
