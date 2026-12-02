@@ -73,7 +73,10 @@ export async function updateVehicle(
   input: VehicleInput,
 ): Promise<ActionResult> {
   await requireCompanyMember(companyId);
-  const existing = await db.vehicle.findFirst({ where: { id: vehicleId, companyId }, select: { id: true } });
+  const existing = await db.vehicle.findFirst({
+    where: { id: vehicleId, companyId },
+    select: { id: true },
+  });
   if (!existing) return { ok: false, error: "Vozilo nije pronađeno." };
 
   const parsed = vehicleSchema.safeParse(input);
@@ -86,7 +89,9 @@ export async function updateVehicle(
   const current = await db.vehicleDocument.findMany({ where: { vehicleId } });
   const wanted = documentsData(parsed.data);
   const sameDoc = (a: { type: string; label: string | null; expiresAt: Date }, b: typeof a) =>
-    a.type === b.type && (a.label ?? "") === (b.label ?? "") && a.expiresAt.getTime() === b.expiresAt.getTime();
+    a.type === b.type &&
+    (a.label ?? "") === (b.label ?? "") &&
+    a.expiresAt.getTime() === b.expiresAt.getTime();
   const keep = current.filter((c) => wanted.some((w) => sameDoc(c, w)));
   const toCreate = wanted.filter((w) => !current.some((c) => sameDoc(c, w)));
 

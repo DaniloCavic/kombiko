@@ -132,7 +132,10 @@ export async function saveCompanyServices(
     }),
     db.company.update({
       where: { id: companyId },
-      data: { worksWeekends: d.worksWeekends, cargoCapabilities: [...new Set(d.cargoCapabilities)] },
+      data: {
+        worksWeekends: d.worksWeekends,
+        cargoCapabilities: [...new Set(d.cargoCapabilities)],
+      },
     }),
   ]);
   if (options?.onboarding) await advanceOnboarding(companyId, 2);
@@ -169,7 +172,10 @@ export async function saveCompanyContact(
 }
 
 /** Galerija: do 10 slika, a sa Pro funkcijom `gallery_30` do 30. */
-export async function saveCompanyGallery(companyId: string, gallery: string[]): Promise<ActionResult> {
+export async function saveCompanyGallery(
+  companyId: string,
+  gallery: string[],
+): Promise<ActionResult> {
   await requireCompanyMember(companyId);
   const keys = z.array(z.string().max(300)).max(30).safeParse(gallery);
   if (!keys.success || !checkKeys(companyId, keys.data)) return { ok: false, error: GENERIC_ERROR };
@@ -197,7 +203,9 @@ export async function saveCompanyGallery(companyId: string, gallery: string[]): 
 export async function resubmitCompany(companyId: string): Promise<ActionResult> {
   await requireCompanyMember(companyId);
   await db.company.update({ where: { id: companyId }, data: { rejectReason: null } });
-  await db.notificationLog.deleteMany({ where: { template: "admin_company_pending", entityId: companyId } });
+  await db.notificationLog.deleteMany({
+    where: { template: "admin_company_pending", entityId: companyId },
+  });
   await notifyAdminIfReady(companyId);
   revalidatePath("/panel", "layout");
   return { ok: true };

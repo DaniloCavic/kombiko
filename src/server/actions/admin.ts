@@ -74,7 +74,10 @@ export async function rejectCompany(companyId: string, reason: string): Promise<
 }
 
 /** „Registrovana firma": admin je ručno proverio PIB. */
-export async function setCompanyVerified(companyId: string, verified: boolean): Promise<ActionResult> {
+export async function setCompanyVerified(
+  companyId: string,
+  verified: boolean,
+): Promise<ActionResult> {
   await requireAdmin();
   if (!idSchema.safeParse(companyId).success) return { ok: false, error: GENERIC_ERROR };
   await db.company.update({ where: { id: companyId }, data: { isVerified: verified } });

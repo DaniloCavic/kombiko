@@ -1,49 +1,151 @@
-import { Building2 } from "lucide-react";
+import { Building2, CalendarDays, Inbox, Star, Truck } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { CompanyStatusCard } from "@/components/company/company-status";
+import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { db } from "@/lib/db";
+import { formatDateOnly } from "@/lib/format";
 import { getActiveCompany, requireUser } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Panel" };
 
-// Sprint 0: prazan panel. Kontrolna tabla (F11) stiže u Sprintu 5, onboarding u Sprintu 1.
+const DAY = 24 * 60 * 60 * 1000;
+
 export default async function PanelHomePage() {
   const user = await requireUser({ returnTo: "/panel" });
   const { active } = await getActiveCompany(user);
-  // Admin bez firme nema šta da radi u panelu firme.
   if (!active && user.role === "ADMIN") redirect("/admin");
   const firstName = user.name.split(" ")[0];
+
+  if (!active) {
+    return (
+      <div className="grid gap-6">
+        <h1 className="text-2xl font-semibold">Zdravo, {firstName}</h1>
+        <Card>
+          <CardHeader>
+            <Building2 className="text-brand-accent size-8" aria-hidden />
+            <CardTitle>Dodajte svoju firmu</CardTitle>
+            <CardDescription>
+              Unesite naziv i grad firme, pa podesite profil, vozila i cenovnik. Prvih 30 dana je
+              besplatno.
+            </CardDescription>
+            <Button asChild className="mt-3 w-fit">
+              <Link href="/panel/firme/nova">Dodaj firmu</Link>
+            </Button>
+          </CardHeader>
+        </Card>
+      </div>
+    );
+  }
+
+  const company = await db.company.findUniqueOrThrow({
+    where: { id: active.companyId },
+    select: {
+      id: true,
+      slug: true,
+      status: true,
+      onboardingStep: true,
+      rejectReason: true,
+      ratingAvg: true,
+      ratingCount: true,
+      _count: { select: { vehicles: true } },
+      vehicles: {
+        where: { isActive: true },
+        select: {
+          name: true,
+          documents: {
+            where: { expiresAt: { lte: new Date(Date.now() + 30 * DAY) } },
+            orderBy: { expiresAt: "asc" },
+            select: { id: true, type: true, label: true, expiresAt: true },
+          },
+        },
+      },
+    },
+  });
+
+  const reminders = company.vehicles.flatMap((v) =>
+    v.documents.map((d) => ({ ...d, vehicle: v.name })),
+  );
+  const docLabel: Record<string, string> = {
+    REGISTRATION: "Registracija",
+    INSPECTION: "Tehnički pregled",
+    INSURANCE: "Osiguranje",
+    OTHER: "Dokument",
+  };
+
+  const tiles = [
+    { label: "Novi upiti", value: "0", icon: Inbox },
+    { label: "Poslovi ove nedelje", value: "0", icon: CalendarDays },
+    { label: "Vozila", value: String(company._count.vehicles), icon: Truck },
+    {
+      label: "Ocena",
+      value: company.ratingCount
+        ? `${company.ratingAvg.toFixed(1).replace(".", ",")} (${company.ratingCount})`
+        : "–",
+      icon: Star,
+    },
+  ];
 
   return (
     <div className="grid gap-6">
       <div>
         <h1 className="text-2xl font-semibold">Zdravo, {firstName}</h1>
-        <p className="text-muted-foreground">
-          {active ? active.companyName : "Dobro došli u Kombiko panel."}
-        </p>
+        <p className="text-muted-foreground">{active.companyName}</p>
       </div>
 
-      {active ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Kontrolna tabla</CardTitle>
-            <CardDescription>
-              Ovde će biti pregled meseca: prihod, troškovi, poslovi, ponude i podsetnici.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      ) : (
-        <Card>
-          <CardHeader>
-            <Building2 className="text-brand-accent size-8" aria-hidden />
-            <CardTitle>Vaš nalog je spreman</CardTitle>
-            <CardDescription>
-              Uskoro ćete ovde uneti podatke o firmi, vozila i cenovnik, i početi da primate upite.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      )}
+      <CompanyStatusCard
+        companyId={company.id}
+        status={company.status}
+        onboardingStep={company.onboardingStep}
+        rejectReason={company.rejectReason}
+        slug={company.slug}
+      />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map((t) => (
+          <div key={t.label} className="bg-card rounded-xl border p-4">
+            <t.icon className="text-brand-accent size-5" aria-hidden />
+            <p className="text-muted-foreground mt-2 text-sm">{t.label}</p>
+            <p className="text-xl font-semibold">{t.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <section className="grid gap-2">
+        <h2 className="font-semibold">Podsetnici</h2>
+        {reminders.length ? (
+          <ul className="grid gap-2">
+            {reminders.map((r) => (
+              <li
+                key={r.id}
+                className="bg-card flex items-center justify-between gap-3 rounded-lg border p-3 text-sm"
+              >
+                <span>
+                  <b>{r.type === "OTHER" ? (r.label ?? docLabel.OTHER) : docLabel[r.type]}</b> –{" "}
+                  {r.vehicle}
+                </span>
+                <span
+                  className={
+                    r.expiresAt.getTime() < Date.now()
+                      ? "text-destructive font-medium"
+                      : "text-muted-foreground"
+                  }
+                >
+                  {r.expiresAt.getTime() < Date.now() ? "isteklo " : "ističe "}
+                  {formatDateOnly(r.expiresAt)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            Nijedan dokument vozila ne ističe u narednih 30 dana.
+          </p>
+        )}
+      </section>
     </div>
   );
 }

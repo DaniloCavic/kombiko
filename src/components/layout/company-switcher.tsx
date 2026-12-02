@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
@@ -16,7 +17,14 @@ export function CompanySwitcher({
   const [pending, startTransition] = useTransition();
 
   if (companies.length < 2) {
-    return <p className="truncate text-sm font-medium">{companies[0]?.name}</p>;
+    return (
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-sm font-medium">{companies[0]?.name}</p>
+        <Link href="/panel/firme/nova" className="text-brand shrink-0 text-xs underline">
+          + Firma
+        </Link>
+      </div>
+    );
   }
 
   return (
@@ -40,6 +48,9 @@ export function CompanySwitcher({
           </option>
         ))}
       </select>
+      <Link href="/panel/firme/nova" className="text-brand text-xs underline">
+        + Dodaj firmu
+      </Link>
     </label>
   );
 }

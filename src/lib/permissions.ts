@@ -155,6 +155,17 @@ export async function getActiveCompany(
   return { active, memberships };
 }
 
+/**
+ * Prijavljen korisnik i njegova aktivna firma; bez firme → /panel (tamo dodaje firmu).
+ * Koristi se na stranicama panela koje rade nad jednom firmom.
+ */
+export async function requireActiveCompany(returnTo = "/panel") {
+  const user = await requireUser({ returnTo });
+  const { active, memberships } = await getActiveCompany(user);
+  if (!active) redirect("/panel");
+  return { user, company: active, memberships };
+}
+
 /** Baca FeatureNotAvailableError ako paket firme ne uključuje funkciju. */
 export async function requireFeature(
   company: { id: string; subscription?: SubscriptionLike | null },

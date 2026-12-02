@@ -33,10 +33,12 @@ const companyFields = {
 };
 
 /** Registracija vlasnika i firme u jednom koraku (F1). */
-export const companyRegistrationSchema = signUpObject.extend(companyFields).refine(
-  (d) => d.password === d.passwordConfirm,
-  { message: "Lozinke se ne poklapaju.", path: ["passwordConfirm"] },
-);
+export const companyRegistrationSchema = signUpObject
+  .extend(companyFields)
+  .refine((d) => d.password === d.passwordConfirm, {
+    message: "Lozinke se ne poklapaju.",
+    path: ["passwordConfirm"],
+  });
 export type CompanyRegistrationInput = z.input<typeof companyRegistrationSchema>;
 
 /** Nova firma za postojećeg korisnika (vlasnik sa više firmi). */
@@ -49,7 +51,10 @@ export type NewCompanyInput = z.input<typeof newCompanySchema>;
 const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Vreme u obliku 08:00.");
 const dayHoursSchema = z
   .object({ open: z.boolean(), from: timeSchema, to: timeSchema })
-  .refine((d) => !d.open || d.from < d.to, { message: "Kraj mora biti posle početka.", path: ["to"] });
+  .refine((d) => !d.open || d.from < d.to, {
+    message: "Kraj mora biti posle početka.",
+    path: ["to"],
+  });
 
 export const workingHoursSchema = z.object(
   Object.fromEntries(WEEKDAYS.map(({ key }) => [key, dayHoursSchema])) as Record<

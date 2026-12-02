@@ -43,7 +43,13 @@ export async function registerCompanyAccount(
   let userId: string;
   try {
     const result = await auth.api.signUpEmail({
-      body: { name: data.name, email, password: data.password, phone, callbackURL: "/potvrda-emaila" },
+      body: {
+        name: data.name,
+        email,
+        password: data.password,
+        phone,
+        callbackURL: "/potvrda-emaila",
+      },
       headers: h,
     });
     userId = result.user.id;

@@ -24,11 +24,10 @@ export const signUpObject = z.object({
   acceptTerms: z.literal(true, { error: "Morate prihvatiti uslove korišćenja." }),
 });
 
-export const signUpSchema = signUpObject
-  .refine((data) => data.password === data.passwordConfirm, {
-    message: "Lozinke se ne poklapaju.",
-    path: ["passwordConfirm"],
-  });
+export const signUpSchema = signUpObject.refine((data) => data.password === data.passwordConfirm, {
+  message: "Lozinke se ne poklapaju.",
+  path: ["passwordConfirm"],
+});
 export type SignUpInput = z.input<typeof signUpSchema>;
 
 export const signInSchema = z.object({

@@ -11,36 +11,44 @@ import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { authClient } from "@/lib/auth-client";
-import { authErrorMessage } from "@/lib/auth-errors";
-import { type SignUpInput, signUpSchema } from "@/lib/validation/auth";
-import { normalizePhone } from "@/lib/validation/phone";
+import type { z } from "zod";
+
+import { NativeSelect } from "@/components/forms/controls";
+import { applyServerErrors } from "@/components/forms/server-errors";
+import { type CompanyRegistrationInput, companyRegistrationSchema } from "@/lib/validation/company";
+import { registerCompanyAccount } from "@/server/actions/registration";
 
 import { ResendVerification } from "../resend-verification";
 
-// Sprint 0: nalog vlasnika. Podaci o firmi (naziv, grad, PIB) dodaju se u Sprintu 1 (F1).
-export function SignUpForm() {
+type Output = z.output<typeof companyRegistrationSchema>;
+
+// F1: nalog vlasnika i firma u jednom koraku; ostatak profila ide kroz onboarding.
+export function SignUpForm({
+  cities,
+}: {
+  cities: { id: string; name: string; isPilot: boolean }[];
+}) {
   const [formError, setFormError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
-  } = useForm<SignUpInput>({ resolver: zodResolver(signUpSchema) });
+  } = useForm<CompanyRegistrationInput, unknown, Output>({
+    resolver: zodResolver(companyRegistrationSchema),
+    defaultValues: { cityId: "", pib: "", mb: "" },
+  });
 
-  async function onSubmit(values: SignUpInput) {
+  async function onSubmit(values: Output) {
     setFormError(null);
-    const { error } = await authClient.signUp.email({
-      name: values.name.trim(),
-      email: values.email.trim(),
-      password: values.password,
-      phone: normalizePhone(values.phone) ?? values.phone,
-      callbackURL: "/potvrda-emaila",
+    const result = await registerCompanyAccount({
+      ...values,
+      pib: values.pib ?? "",
+      mb: values.mb ?? "",
     });
-    if (error) {
-      setFormError(authErrorMessage(error));
-      return;
-    }
+    const err = applyServerErrors(result, setError);
+    if (err) return setFormError(err);
     setSentTo(values.email.trim());
   }
 
@@ -68,12 +76,40 @@ export function SignUpForm() {
       <CardHeader>
         <CardTitle className="text-xl">Registracija prevoznika</CardTitle>
         <CardDescription>
-          Napravite nalog za svoju firmu. Prvih 30 dana je besplatno, bez obaveza.
+          Napravite nalog za svoju firmu. Prvih 30 dana je besplatno, sa svim Pro funkcijama i bez
+          obaveza.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>
-          <FormField id="name" label="Ime i prezime" error={errors.name?.message}>
+          <FormField
+            id="companyName"
+            label="Naziv firme"
+            error={errors.companyName?.message}
+            hint="Ili vaše ime, ako radite kao preduzetnik."
+          >
+            <Input
+              id="companyName"
+              aria-invalid={!!errors.companyName}
+              {...register("companyName")}
+            />
+          </FormField>
+          <FormField
+            id="cityId"
+            label="Grad"
+            error={errors.cityId?.message}
+            hint="Sedište firme. Gradove u kojima radite birate posle."
+          >
+            <NativeSelect id="cityId" aria-invalid={!!errors.cityId} {...register("cityId")}>
+              <option value="">Izaberite grad</option>
+              {cities.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </NativeSelect>
+          </FormField>
+          <FormField id="name" label="Vaše ime i prezime" error={errors.name?.message}>
             <Input
               id="name"
               autoComplete="name"
@@ -95,7 +131,7 @@ export function SignUpForm() {
             id="phone"
             label="Telefon"
             error={errors.phone?.message}
-            hint="Vaš broj, npr. 064 123 4567. Ne prikazuje se javno."
+            hint="Npr. 064 123 4567. Ne prikazuje se javno."
           >
             <Input
               id="phone"
@@ -131,6 +167,14 @@ export function SignUpForm() {
               {...register("passwordConfirm")}
             />
           </FormField>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField id="pib" label="PIB (opciono)" error={errors.pib?.message}>
+              <Input id="pib" inputMode="numeric" {...register("pib")} />
+            </FormField>
+            <FormField id="mb" label="Matični broj (opciono)" error={errors.mb?.message}>
+              <Input id="mb" inputMode="numeric" {...register("mb")} />
+            </FormField>
+          </div>
           <div className="grid gap-1">
             <label className="flex items-start gap-2 text-sm">
               <input

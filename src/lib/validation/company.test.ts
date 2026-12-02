@@ -27,16 +27,18 @@ describe("companyRegistrationSchema", () => {
   });
 
   it("PIB ima 9 cifara, MB 8", () => {
-    expect(companyRegistrationSchema.safeParse({ ...reg, pib: "123 456 789", mb: "12345678" }).data?.pib).toBe(
-      "123456789",
-    );
+    expect(
+      companyRegistrationSchema.safeParse({ ...reg, pib: "123 456 789", mb: "12345678" }).data?.pib,
+    ).toBe("123456789");
     expect(companyRegistrationSchema.safeParse({ ...reg, pib: "12345" }).success).toBe(false);
     expect(companyRegistrationSchema.safeParse({ ...reg, mb: "1234567a" }).success).toBe(false);
   });
 
   it("traži grad i poklapanje lozinki", () => {
     expect(companyRegistrationSchema.safeParse({ ...reg, cityId: "" }).success).toBe(false);
-    expect(companyRegistrationSchema.safeParse({ ...reg, passwordConfirm: "drugo123" }).success).toBe(false);
+    expect(
+      companyRegistrationSchema.safeParse({ ...reg, passwordConfirm: "drugo123" }).success,
+    ).toBe(false);
   });
 });
 
@@ -45,11 +47,18 @@ describe("companyBasicsSchema", () => {
     const base = { logoKey: null, coverKey: null, workingHours: DEFAULT_WORKING_HOURS };
     expect(companyBasicsSchema.safeParse({ ...base, description: "Kratko" }).success).toBe(false);
     expect(
-      companyBasicsSchema.safeParse({ ...base, description: "Selidbe po celom Beogradu, sa radnicima." }).success,
+      companyBasicsSchema.safeParse({
+        ...base,
+        description: "Selidbe po celom Beogradu, sa radnicima.",
+      }).success,
     ).toBe(true);
     const badHours = { ...DEFAULT_WORKING_HOURS, mon: { open: true, from: "20:00", to: "08:00" } };
     expect(
-      companyBasicsSchema.safeParse({ ...base, description: "x".repeat(25), workingHours: badHours }).success,
+      companyBasicsSchema.safeParse({
+        ...base,
+        description: "x".repeat(25),
+        workingHours: badHours,
+      }).success,
     ).toBe(false);
   });
 });
@@ -64,7 +73,9 @@ describe("companyContactSchema", () => {
       pib: "",
       mb: "",
     };
-    expect(companyContactSchema.safeParse({ ...base, extraPhones: ["0651234567"] }).success).toBe(true);
+    expect(companyContactSchema.safeParse({ ...base, extraPhones: ["0651234567"] }).success).toBe(
+      true,
+    );
     expect(companyContactSchema.safeParse({ ...base, extraPhones: ["12"] }).success).toBe(false);
     expect(
       companyContactSchema.safeParse({ ...base, extraPhones: Array(4).fill("0651234567") }).success,
@@ -100,7 +111,8 @@ describe("vehicleSchema", () => {
   it("nosivost je obavezna; dokument „Ostalo“ traži naziv", () => {
     expect(vehicleSchema.safeParse({ ...v, payloadKg: NaN }).success).toBe(false);
     expect(
-      vehicleSchema.safeParse({ ...v, documents: [{ type: "OTHER", expiresAt: "2027-01-01" }] }).success,
+      vehicleSchema.safeParse({ ...v, documents: [{ type: "OTHER", expiresAt: "2027-01-01" }] })
+        .success,
     ).toBe(false);
   });
 });

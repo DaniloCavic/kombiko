@@ -1,6 +1,10 @@
 import { EmailButton, EmailLayout, EmailSmall, EmailText } from "./email-layout";
 
-export function CompanyApprovedEmail(props: { companyName: string; profileUrl: string; appUrl: string }) {
+export function CompanyApprovedEmail(props: {
+  companyName: string;
+  profileUrl: string;
+  appUrl: string;
+}) {
   return (
     <EmailLayout preview="Vaša firma je odobrena na Kombiku" appUrl={props.appUrl}>
       <EmailText>Zdravo,</EmailText>
@@ -9,7 +13,9 @@ export function CompanyApprovedEmail(props: { companyName: string; profileUrl: s
         klijenti iz vaših gradova pošalju upit, stiže vam email.
       </EmailText>
       <EmailButton href={props.profileUrl}>Pogledaj javni profil</EmailButton>
-      <EmailSmall>Podelite link profila na Viberu, WhatsApp-u ili Facebook-u – iz panela, jednim klikom.</EmailSmall>
+      <EmailSmall>
+        Podelite link profila na Viberu, WhatsApp-u ili Facebook-u – iz panela, jednim klikom.
+      </EmailSmall>
     </EmailLayout>
   );
 }
@@ -43,8 +49,8 @@ export function AdminCompanyPendingEmail(props: {
   return (
     <EmailLayout preview="Nova firma čeka odobrenje" appUrl={props.appUrl}>
       <EmailText>
-        Firma <strong>{props.companyName}</strong> ({props.cityName}) je završila podešavanje profila
-        i čeka odobrenje.
+        Firma <strong>{props.companyName}</strong> ({props.cityName}) je završila podešavanje
+        profila i čeka odobrenje.
       </EmailText>
       <EmailButton href={props.adminUrl}>Pregledaj firmu</EmailButton>
     </EmailLayout>

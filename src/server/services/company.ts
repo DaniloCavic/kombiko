@@ -40,7 +40,11 @@ export async function createCompanyWithSubscription(data: NewCompanyData) {
       Boolean(await tx.company.findUnique({ where: { slug: s }, select: { id: true } })),
     );
 
-    const sub = initialSubscription({ trialAlreadyClaimed: Boolean(claim), now: new Date(), trialDays });
+    const sub = initialSubscription({
+      trialAlreadyClaimed: Boolean(claim),
+      now: new Date(),
+      trialDays,
+    });
 
     const company = await tx.company.create({
       data: {
@@ -53,13 +57,17 @@ export async function createCompanyWithSubscription(data: NewCompanyData) {
         mb: data.mb,
         members: { create: { userId: data.userId, role: "OWNER" } },
         areas: { create: { cityId: data.cityId } },
-        subscription: { create: { status: sub.status, planCode: sub.planCode, trialEndsAt: sub.trialEndsAt } },
+        subscription: {
+          create: { status: sub.status, planCode: sub.planCode, trialEndsAt: sub.trialEndsAt },
+        },
       },
       select: { id: true, slug: true },
     });
 
     if (!claim) {
-      await tx.trialClaim.create({ data: { phone: data.phone, pib: data.pib, companyId: company.id } });
+      await tx.trialClaim.create({
+        data: { phone: data.phone, pib: data.pib, companyId: company.id },
+      });
     }
 
     return { ...company, trialGranted: !claim };
@@ -79,9 +87,21 @@ export async function isReadyForReview(companyId: string): Promise<boolean> {
 export async function notifyAdminIfReady(companyId: string): Promise<void> {
   const company = await db.company.findUnique({
     where: { id: companyId },
-    select: { name: true, status: true, onboardingStep: true, rejectReason: true, city: { select: { name: true } } },
+    select: {
+      name: true,
+      status: true,
+      onboardingStep: true,
+      rejectReason: true,
+      city: { select: { name: true } },
+    },
   });
-  if (!company || company.status !== "PENDING" || company.onboardingStep < 4 || company.rejectReason) return;
+  if (
+    !company ||
+    company.status !== "PENDING" ||
+    company.onboardingStep < 4 ||
+    company.rejectReason
+  )
+    return;
   if (!(await isReadyForReview(companyId))) return;
   const adminEmail = process.env.ADMIN_EMAIL;
   if (!adminEmail) return;
