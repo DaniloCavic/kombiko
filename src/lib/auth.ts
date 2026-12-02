@@ -100,6 +100,17 @@ export const auth = betterAuth({
     },
   },
 
+  advanced: {
+    ipAddress: {
+      // Railway (i većina proxy-ja) upisuje pravu IP adresu posetioca u X-Real-IP.
+      // Potrebno za rate limit; inače svi posetioci dele isti brojač.
+      ipAddressHeaders: (process.env.AUTH_IP_HEADERS ?? "x-real-ip,x-forwarded-for")
+        .split(",")
+        .map((h) => h.trim().toLowerCase())
+        .filter(Boolean),
+    },
+  },
+
   plugins: [nextCookies()], // mora biti poslednji
 });
 
