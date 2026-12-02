@@ -33,6 +33,15 @@ Cela specifikacija je u `docs/SPEC.md`, a plan rada u `docs/SPRINTOVI.md`. **Pre
 
 Pre instalacije proveri aktuelnu dokumentaciju biblioteke (verzije se menjaju). Ne dodaj nove zavisnosti bez razloga; za svaku novu kaži zašto.
 
+### Napomene o verzijama (Sprint 0)
+
+- **Next.js 16**: `middleware` se zove `proxy` (`src/proxy.ts`); `params`/`searchParams` su Promise. Dokumentacija tačne verzije je u `node_modules/next/dist/docs/`. **Cache Components je isključen** (klasičan dinamički model); javni deo može kasnije da pređe na njega.
+- **Prisma 7**: URL baze je u `prisma.config.ts`, a ne u šemi. Klijent se generiše u `src/generated/prisma` (`import { PrismaClient } from "@/generated/prisma/client"`), uz `@prisma/adapter-pg`. U kodu aplikacije koristi samo `db` iz `src/lib/db.ts`.
+- **Better Auth 1.7**: konfiguracija u `src/lib/auth.ts`, klijent u `src/lib/auth-client.ts`. Admin se pravi kroz seed (`hashPassword` iz `better-auth/crypto`).
+- **shadcn/ui**: komponente su u `src/components/ui`; nove se dodaju sa `pnpm dlx shadcn@latest add <ime>`.
+- **Brend**: boje u `src/app/globals.css` (`--brand`, `--brand-accent`, `--brand-surface`), logo u `src/components/layout/logo.tsx`, font Inter.
+- Emailovi: uvek preko `sendEmail` iz `src/lib/email/send.ts` (upisuje `NotificationLog`; `once: true` sprečava dupla slanja).
+
 ## Struktura
 
 ```
@@ -91,6 +100,6 @@ pnpm build && pnpm start
 ## Railway
 
 - Okruženja `production` (grana `main`) i `staging` (grana `dev`).
-- Pre-deploy komanda: `pnpm prisma migrate deploy`. Health check: `/api/health`.
+- Pre-deploy komanda (u `railway.json`): `pnpm db:deploy && pnpm db:seed` (migracije, pa idempotentan seed). Health check: `/api/health`.
 - Cron servis jednom dnevno u 7:00 (Europe/Belgrade) zove `/api/cron/daily` sa `CRON_SECRET` u zaglavlju: podsetnici za vozila, istekli upiti, status pretplata i podsetnici o isteku.
 - Varijable su u `.env.example`.

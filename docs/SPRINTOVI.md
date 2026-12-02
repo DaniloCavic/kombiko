@@ -4,15 +4,17 @@ Oko 12 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu. S
 
 ## Sprint 0 – Priprema (nedelja 1)
 
-- [ ] Next.js + TypeScript (strict), pnpm, Tailwind, shadcn/ui, ESLint, Prettier, Vitest
-- [ ] `package.json` skripte: dev, build, start, lint, typecheck, test, db:migrate, db:seed, db:studio
-- [ ] Prisma iz `prisma/schema.prisma`, prva migracija, `prisma/seed.ts` (odeljak 10 u SPEC)
-- [ ] Better Auth: registracija, prijava, odjava, potvrda emaila, reset lozinke; polja `role`, `phone`; usklađivanje modela sa Better Auth CLI
-- [ ] `src/lib/permissions.ts` sa testovima
-- [ ] Resend + osnovni email šablon (logo, footer)
-- [ ] Osnovni layout: javni header/footer, panel sa bočnim menijem (na telefonu donji meni), admin layout
-- [ ] `/api/health`, `.env.example`, `README.md` sa uputstvom za Windows
-- [ ] Uputstvo za Railway (u README): projekat, okruženja, Postgres, bucket, varijable, pre-deploy migracija
+- [x] Next.js + TypeScript (strict), pnpm, Tailwind, shadcn/ui, ESLint, Prettier, Vitest
+- [x] `package.json` skripte: dev, build, start, lint, typecheck, test, db:migrate, db:seed, db:studio
+- [x] Prisma iz `prisma/schema.prisma`, prva migracija, `prisma/seed.ts` (odeljak 10 u SPEC)
+- [x] Better Auth: registracija, prijava, odjava, potvrda emaila, reset lozinke; polja `role`, `phone`; usklađivanje modela sa Better Auth CLI
+- [x] `src/lib/permissions.ts` sa testovima
+- [x] Resend + osnovni email šablon (logo, footer)
+- [x] Osnovni layout: javni header/footer, panel sa bočnim menijem (na telefonu donji meni), admin layout
+- [x] `/api/health`, `.env.example`, `README.md` sa uputstvom za Windows
+- [x] Uputstvo za Railway (u README): projekat, okruženja, Postgres, bucket, varijable, pre-deploy migracija
+
+> Kod je gotov (2.12.2026.); ostaje provera na staging-u posle podešavanja Railway-a (README, odeljak 2).
 
 **Gotovo kad:** na staging URL-u može da se registruje nalog, potvrdi email, uloguje i vidi prazan `/panel`; admin iz seed-a vidi prazan `/admin`.
 

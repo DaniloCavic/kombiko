@@ -1,48 +1,146 @@
-# Kombiko – početni paket za Claude Code
+# Kombiko
 
-Ovo je sve što Claude Code treba da krene sa kodom: pravila rada, specifikacija, plan sprintova i šema baze.
+Web platforma koja spaja klijente i prevoznike sa kombijima u Srbiji. Pilot: Beograd i Novi Sad.
 
-## Šta je unutra
+- Specifikacija: [`docs/SPEC.md`](docs/SPEC.md)
+- Plan rada: [`docs/SPRINTOVI.md`](docs/SPRINTOVI.md)
+- Pravila za Claude Code: [`CLAUDE.md`](CLAUDE.md)
 
-| Fajl | Čemu služi |
+**Tehnologije:** Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 + shadcn/ui · PostgreSQL + Prisma 7 · Better Auth · Resend + React Email · Vitest · Railway.
+
+---
+
+## 1. Pokretanje na svom računaru (Windows, PowerShell)
+
+### Jednom: alati
+
+Potrebni su **Git**, **Node.js 22 LTS** (ili noviji) i **Docker Desktop** (za lokalnu bazu). Zatim u PowerShell-u:
+
+```powershell
+corepack enable
+```
+
+### Jednom: projekat
+
+```powershell
+git clone https://github.com/DaniloCavic/kombiko.git
+cd kombiko
+git checkout dev
+pnpm install
+Copy-Item .env.example .env
+```
+
+Otvori `.env` i popuni bar:
+
+| Varijabla | Vrednost lokalno |
 | --- | --- |
-| `CLAUDE.md` | Claude Code ga automatski čita: pravila, tehnologije, struktura, konvencije |
-| `docs/SPEC.md` | Kompletna specifikacija v1 (klijent, firma, admin, paketi, logika, rute) |
-| `docs/SPRINTOVI.md` | Plan rada po sprintovima, sa kvačicama i uslovima „Gotovo kad" |
-| `prisma/schema.prisma` | Polazna šema baze (sve tabele, uključujući pakete i predračune) |
-| `.env.example` | Spisak varijabli okruženja |
-| `PRVA-PORUKA.md` | Tekst koji šalješ Claude Code-u kao prvu poruku |
+| `DATABASE_URL` | ostavi kako jeste (Docker baza) |
+| `BETTER_AUTH_SECRET` | nasumičan string – generiši komandom ispod |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | tvoj admin nalog (lozinka bar 8 znakova) |
+| `RESEND_API_KEY` | može prazno – tada se emailovi ispisuju u terminal |
 
-## Koraci (Windows)
+Nasumičan string za `BETTER_AUTH_SECRET` i `CRON_SECRET`:
 
-1. **Instaliraj alate** (ako ih nemaš): Git, Node.js LTS, VS Code, a po želji Docker Desktop za lokalnu bazu. Zatim u PowerShell-u:
-   ```powershell
-   corepack enable
-   npm install -g @anthropic-ai/claude-code
-   ```
-2. **Napravi prazan privatni repozitorijum** `kombiko` na GitHub-u (bez README-a), pa ga kloniraj:
-   ```powershell
-   git clone https://github.com/TVOJ-NALOG/kombiko.git
-   cd kombiko
-   ```
-3. **Raspakuj ovaj paket u taj folder**, tako da `CLAUDE.md` bude u korenu `kombiko`. Sačuvaj fajlove na GitHub-u:
-   ```powershell
-   git checkout -b dev
-   git add .
-   git commit -m "docs: spec, sprint plan, prisma schema"
-   git push -u origin dev
-   ```
-4. **Pokreni Claude Code** u tom folderu (`claude`) i pošalji mu tekst iz `PRVA-PORUKA.md`.
-5. Dok on radi Sprint 0, otvori naloge koji će trebati (sve ima besplatan početak):
-   - [Railway](https://railway.com): projekat `kombiko`, okruženja `production` i `staging`
-   - [Resend](https://resend.com): API ključ za email
-   - [OpenRouteService](https://openrouteservice.org): API ključ za rute
-   - [Cloudflare](https://cloudflare.com): Turnstile ključevi, kasnije i DNS za domen
-6. Kad sprint završi, proveri „Gotovo kad" u `docs/SPRINTOVI.md` na staging-u, pa reci Claude Code-u da nastavi sa sledećim.
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+```
 
-## Saveti za rad sa Claude Code-om
+### Baza i prvi start
 
-- Jedan sprint po razgovoru; za novi sprint pokreni novi razgovor (`/clear`) da kontekst bude čist.
-- Uvek prvo traži plan, pa tek onda kod.
-- Kad nešto ne radi, pošalji mu tačnu grešku iz terminala ili sa Railway log-a.
-- Kad promeniš odluku (cena, funkcija), prvo je upiši u `docs/SPEC.md`, pa onda traži izmenu koda.
+```powershell
+docker compose up -d      # pokreće Postgres u Docker-u
+pnpm db:migrate           # pravi tabele
+pnpm db:seed              # gradovi, usluge, paketi, admin (+ demo firme ako je SEED_DEMO=1)
+pnpm dev                  # http://localhost:3000
+```
+
+> **Emailovi lokalno:** bez `RESEND_API_KEY` link za potvrdu emaila i reset lozinke vidiš u terminalu gde radi `pnpm dev`. Kopiraj ga u browser.
+
+**Demo nalozi** (kad je `SEED_DEMO=1`): `vlasnik1@demo.kombiko.rs` … `vlasnik6@demo.kombiko.rs`, lozinka iz `DEMO_PASSWORD` (podrazumevano `demo12345`).
+
+### Komande
+
+| Komanda | Šta radi |
+| --- | --- |
+| `pnpm dev` | razvojni server na http://localhost:3000 |
+| `pnpm lint` / `pnpm typecheck` / `pnpm test` | provere – moraju da prođu pre svakog commit-a |
+| `pnpm format` | formatira kod (Prettier) |
+| `pnpm db:migrate` | nova migracija posle izmene `prisma/schema.prisma` |
+| `pnpm db:seed` | osnovni podaci (sme da se pokrene više puta) |
+| `pnpm db:studio` | pregled baze u browseru |
+| `pnpm db:reset` | **briše** lokalnu bazu i pravi je ponovo |
+| `pnpm build` / `pnpm start` | produkcijski build i pokretanje |
+
+---
+
+## 2. Railway (staging i produkcija)
+
+Konfiguracija deploy-a je u [`railway.json`](railway.json): start komanda, **pre-deploy** (`pnpm db:deploy && pnpm db:seed` – migracije pa seed) i health check `/api/health`. To ne treba ručno upisivati.
+
+### Korak 1 – projekat i okruženja
+
+1. Na [railway.com](https://railway.com) napravi projekat **kombiko** → *Deploy from GitHub repo* → izaberi `kombiko`. Nastaje servis (preimenuj ga u **web**).
+2. U projektu: *Settings → Environments* → napravi okruženje **staging** (kopija `production`).
+3. U servisu **web**, za svako okruženje: *Settings → Source → Branch*: `production` → `main`, `staging` → `dev`.
+
+### Korak 2 – baza i bucket (u oba okruženja)
+
+1. *Create → Database → PostgreSQL* (servis se zove **Postgres**).
+2. *Create → Bucket*, nazovi ga **uploads** (slike – koristi se od Sprinta 1).
+
+### Korak 3 – varijable servisa `web` (u oba okruženja)
+
+U servisu **web → Variables** dodaj:
+
+| Varijabla | Vrednost |
+| --- | --- |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` (referenca, Railway je sam popunjava) |
+| `APP_URL` | javni URL okruženja, npr. `https://kombiko-staging.up.railway.app` (bez `/` na kraju) |
+| `BETTER_AUTH_URL` | isto kao `APP_URL` |
+| `BETTER_AUTH_SECRET` | nov nasumičan string (različit za staging i produkciju) |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | admin nalog (seed ga pravi pri prvom deploy-u) |
+| `RESEND_API_KEY` | ključ sa resend.com |
+| `EMAIL_FROM` | vidi napomenu o domenu ispod |
+| `CRON_SECRET` | nov nasumičan string (koristi se od Sprinta 5) |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` | reference na bucket **uploads** (*Variables → Add reference*) – od Sprinta 1 |
+| `ORS_API_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | od Sprinta 2 |
+
+Na staging-u, ako želiš demo firme: `SEED_DEMO=1` i `ALLOW_DEMO_IN_PRODUCTION=1`. **Na produkciji nikad.**
+
+### Korak 4 – javni URL
+
+*web → Settings → Networking → Generate Domain*. Upiši taj URL u `APP_URL` i `BETTER_AUTH_URL` i ponovo pokreni deploy (*Deploy → Redeploy*).
+
+### Korak 5 – provera
+
+- `https://<url>/api/health` vraća `{"status":"ok","db":"ok",…}`
+- Registracija → email → potvrda → `/panel`
+- Prijava sa `ADMIN_EMAIL` → `/admin`
+
+### Email domen (Resend) – važno
+
+Dok domen `kombiko.rs` nije kupljen i verifikovan u Resend-u, Resend šalje **samo na email adresu tvog Resend naloga**. Za testiranje na staging-u postavi:
+
+```
+EMAIL_FROM=Kombiko <onboarding@resend.dev>
+```
+
+i registruj se tom adresom. Kad kupiš domen: Resend → *Domains → Add domain* `kombiko.rs`, upiši DNS zapise koje Resend pokaže (kod registrara ili u Cloudflare-u), sačekaj verifikaciju i vrati `EMAIL_FROM="Kombiko <noreply@kombiko.rs>"`.
+
+### Dnevni cron (od Sprinta 5)
+
+Poseban Railway servis sa rasporedom `0 6 * * *` (UTC = 7:00 po beogradskom zimskom vremenu) koji zove `POST https://<url>/api/cron/daily` sa zaglavljem `Authorization: Bearer <CRON_SECRET>`. Detaljno uputstvo stiže uz Sprint 5.
+
+---
+
+## Struktura
+
+```
+src/
+  app/(public)/   javne stranice        src/lib/auth.ts         Better Auth
+  app/(auth)/     prijava, registracija src/lib/permissions.ts  provere prava
+  app/panel/      panel firme           src/lib/plans.ts        paketi i funkcije
+  app/admin/      admin panel           src/lib/email/          slanje i šabloni
+  app/api/        auth, health          src/server/actions/     Server Actions
+prisma/  schema.prisma, migrations/, seed.ts
+```
