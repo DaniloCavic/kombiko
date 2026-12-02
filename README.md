@@ -75,7 +75,9 @@ pnpm dev                  # http://localhost:3000
 
 ## 2. Railway (staging i produkcija)
 
-Konfiguracija deploy-a je u [`railway.json`](railway.json): start komanda, **pre-deploy** (`pnpm db:deploy && pnpm db:seed` – migracije pa seed) i health check `/api/health`. To ne treba ručno upisivati.
+Konfiguracija deploy-a je u [`railway.json`](railway.json): start komanda, **pre-deploy** (`pnpm db:deploy && pnpm db:seed` – migracije pa seed) i health check `/api/health`.
+
+> **Proveri ručno:** na staging-u Railway nije sam preuzeo pre-deploy komandu iz `railway.json`. U servisu **web → Settings → Deploy → Pre-deploy Command** mora da piše `pnpm db:deploy && pnpm db:seed`. Bez nje baza ostaje bez tabela i prijava javlja grešku.
 
 ### Korak 1 – projekat i okruženja
 
