@@ -29,30 +29,44 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 **K2. Lista firmi `/prevoz/[grad]` i `/prevoz/[grad]/[usluga]`**
 - Prikazuju se samo firme sa `status = ACTIVE` i aktivnom pretplatom (TRIAL, ACTIVE ili GRACE).
-- Kartica: logo, naziv, ocena i broj ocena, „od X din" (= `minPrice`), najveća nosivost, oznake „Registrovana firma" (`isVerified`) i „Preporučeno" (Pro).
+- Kartica: logo, naziv, ocena i broj ocena, broj završenih poslova preko Kombika, „od X din" (= `minPrice`), najveća nosivost, oznake „Registrovana firma" (`isVerified`) i „Preporučeno" (Pro).
 - Filteri: sa radnicima, min. nosivost, min. ocena, radi vikendom. Sortiranje: preporučeno (Pro, pa ocena), ocena, cena.
 - SEO: naslov i opis po gradu i usluzi (npr. „Kombi prevoz Beograd"), `sitemap.xml`, `robots.txt`.
 
-**K3. Profil firme `/f/[slug]`**: opis, usluge, oblast rada, radno vreme, vozila sa slikama, cenovnik, galerija, ocene sa odgovorima, dugme „Zatraži ponudu od ove firme". **Telefon firme se NE prikazuje javno.** Prikaz profila beleži `ContactEvent(PROFILE_VIEW)`.
+**K3. Profil firme `/f/[slug]`**: opis, usluge, oblast rada, radno vreme, vozila sa slikama, cenovnik, galerija, ocene sa odgovorima, **pouzdanost** (K9), objavljene prazne ture (F14), dugme „Zatraži ponudu od ove firme". **Telefon firme se NE prikazuje javno.** Prikaz profila beleži `ContactEvent(PROFILE_VIEW)`.
 
 **K4. Upit `/zatrazi-ponudu` (`?firma=slug` za jednu firmu)**, u koracima, mobilni prvo:
 1. Usluga, grad, datum, vreme ili „fleksibilno".
-2. Adrese: preuzimanje i dostava (sprat, lift, udaljenost parkinga u m), do 2 usputne. Autocomplete adresa + mapa.
-3. Šta se prevozi: opis + brzi izbor stvari sa količinom (krevet, ormar, frižider, veš mašina, šporet, kauč, sto, stolice, kutije, ostalo), do 10 slika.
+2. Adrese: preuzimanje i dostava, do 2 usputne. Autocomplete adresa + mapa. Za svaku adresu:
+   - **gde se preuzima/ostavlja**: „ispred zgrade / na trotoaru" (`CURB`) ili „u stanu / kući" (`DOOR`);
+   - sprat i lift; **ako nema lifta ili se ne ide liftom**: kakvo je stepenište (obično, usko, spiralno/strmo, spoljno);
+   - **prilaz kombijem**: da, ograničen (uska ulica, pešačka zona, rampa, visina) ili ne; udaljenost parkinga u m.
+3. Šta se prevozi: opis + brzi izbor stvari sa količinom (krevet, ormar, frižider, veš mašina, šporet, kauč, sto, stolice, kutije, ostalo). Uz svaku stavku oznake **„lomljivo"** i **„dragoceno"** i kratka napomena. Polje „Dragocene ili posebne stvari" (npr. klavir, umetnina, sef) sa opisom.
+   - **Slike (do 10)**: forma navodi šta da se slika: prilaz i ulaz, stepenište, krupne stvari, lomljive i dragocene stvari. Uz svaku sliku izbor kategorije i napomena (npr. „ormar se ne rasklapa").
+   - Napomena klijentu: „Kombiko ne osigurava stvari. Za dragocene stvari dogovorite uslove sa firmom pre prevoza."
 4. Dodatno: radnici (0–4), demontaža/montaža, pakovanje. Ovde se prikazuje okvirna cena (K5).
 5. Kontakt: ime, telefon, email, napomena, obavezna saglasnost sa uslovima i privatnošću.
 6. Kome ide: izabranoj firmi ili „Pošalji do 3 firme u mom gradu" (broj iz `Setting.maxRecipientsPerRequest`, podrazumevano 3).
 - Zaštita: Turnstile; najviše 3 upita dnevno po broju telefona; rate limit po IP-u.
 - Posle slanja: stranica „Upit je poslat" + email klijentu sa linkom `/upit/[token]`.
 
-**K5. Okvirna cena**: raspon ±15% od izračunate cene (formula u odeljku 7). Sa `?firma=` računa se po cenovniku te firme, inače prosek aktivnih firmi u gradu. Tekst: „Okvirno – tačnu cenu daje firma."
+**K5. Okvirna cena**: raspon ±15% od izračunate cene (formula u odeljku 7). Sa `?firma=` računa se po cenovniku te firme, inače prosek aktivnih firmi u gradu. Tekst: „Okvirno – tačnu cenu daje firma." Ako ruta i datum upita odgovaraju nekoj objavljenoj praznoj turi (F14), forma to prikazuje: „Povoljnije: prazna tura Novi Sad → Beograd, 15.12., od 6.000 din" sa izborom da upit ide toj firmi.
 
 **K6. Praćenje upita `/upit/[token]`**
 - Status, detalji upita, lista firmi kojima je poslat **sa njihovim telefonima** (beleži `PHONE_REVEAL`), ponude (iznos, šta uključuje, važi do, napomena), dugme „Prihvati".
+- **Poređenje ponuda**: uz svaku ponudu ocena i broj ocena, broj završenih poslova preko Kombika, dve poslednje ocene (skraćeno, sa odgovorom firme), pouzdanost (K9: prijavljena oštećenja i otkazivanja firme u poslednjih 12 meseci), oznake „Registrovana firma" i „Prazna tura". Sortiranje: po ceni (podrazumevano) ili po oceni; link na ceo profil.
 - Prihvatanje: ponuda → ACCEPTED, ostale → REJECTED, primaoci bez prihvaćene ponude → LOST, upit → ACCEPTED, nastaje `Job`, emailovi svima.
 - Klijent može da otkaže upit (CANCELLED) dok nije prihvaćen.
+- Posle prihvatanja klijent na istoj stranici može da prijavi **„Firma nije došla / otkazala u poslednji čas"** (posle dogovorenog vremena), sa opisom. Prijava ide firmi (javni odgovor) i u pouzdanost firme (K9).
 
 **K7. Ocena `/ocena/[token]`**: link stiže emailom kad firma označi posao kao završen. 1–5 zvezdica, komentar, ime za prikaz. Samo jednom po poslu. Posle ocene preračunati `Company.ratingAvg` i `ratingCount`.
+- Ocenu može da ostavi **samo klijent sa stvarnim poslom preko Kombika** (link sa tokenom), pa nema lažnih ocena konkurencije.
+- Pitanje **„Da li je nešto oštećeno ili izgubljeno?"**: ako da, opis (javan) i do 5 slika (vide ih samo firma i admin, radi privatnosti doma). Ocena sa oštećenjem dobija oznaku „Prijavljeno oštećenje".
+- Jedan javni odgovor firme (F12); klijent ne odgovara na odgovor.
+
+**K8. Prazne ture `/prazne-ture`**: javna lista objavljenih povratnih tura (F14) sa pretragom: od (mesto), do (mesto), datum (±2 dana). Kartica: ruta, datum i vreme polaska, firma sa ocenom, vozilo (nosivost, zapremina), ceo kombi ili deo prostora, cena („6.000 din za turu" ili „−30% od cenovnika"). Dugme „Zatraži prevoz" otvara formu upita (K4) sa popunjenom rutom i datumom; upit ide samo toj firmi i vezan je za turu. Dalje sve ide kao običan upit (ponuda → prihvatanje → posao). SEO naslovi po relaciji (npr. „Povoljan kombi Novi Sad – Beograd").
+
+**K9. Pouzdanost firme** (na profilu, kartici i uz ponude): završeni poslovi preko Kombika; prijavljena oštećenja u poslednjih 12 meseci (sa odgovorima firme); otkazivanja od strane firme; **otkazivanja od strane klijenta** (npr. „2 posla otkazao klijent", javno, bez imena klijenta). Osporeni slučajevi (F12) nose oznaku „Osporeno, čeka odluku", a odbijene prijave se ne broje.
 
 ## 4. Firma (panel `/panel`)
 
@@ -66,9 +80,11 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 **F5. Cenovnik `/panel/cenovnik`**: polazna cena u gradu, din/km van grada, radnik po satu, minimalna cena, doplata po spratu bez lifta, demontaža/montaža, vikend/noć %. Pregled „primer obračuna" uživo.
 
-**F6. Upiti `/panel/upiti`**: lista sa brojačem novih; detalj (adrese, mapa, slike, stvari, okvirna cena po cenovniku firme); otvaranje = VIEWED. Akcije: „Pošalji ponudu" (iznos, šta je uključeno, važi do (najkasnije datum prevoza), napomena) ili „Odbij" uz razlog. Kad firma ima istekao paket, ne dobija nove upite.
+**F6. Upiti `/panel/upiti`**: lista sa brojačem novih; detalj (adrese sa načinom preuzimanja/dostave, stepeništem i prilazom kombijem, mapa, slike sa kategorijama i napomenama, stvari sa oznakama lomljivo/dragoceno, okvirna cena po cenovniku firme; ako je upit sa prazne ture, cena ture); otvaranje = VIEWED. Akcije: „Pošalji ponudu" (iznos, šta je uključeno, važi do (najkasnije datum prevoza), napomena) ili „Odbij" uz razlog. Kad firma ima istekao paket, ne dobija nove upite.
 
 **F7. Poslovi `/panel/poslovi`, `/panel/kalendar`, `/panel/poslovi/novi`**: posao nastaje iz prihvaćene ponude ili ručno (klijent iz liste ili novi, datum, vreme, adrese, opis, dogovorena cena, vozilo). Kalendar po danu i nedelji. Statusi: SCHEDULED → IN_PROGRESS → DONE, ili CANCELLED. Na DONE: naplaćeno, način plaćanja, `completedAt`; ako posao ima email klijenta → email sa linkom za ocenu.
+- Otkazivanje posla uvek ima razlog: **„Klijent nije bio na adresi"**, **„Klijent otkazao u poslednji čas"** (manje od 24 h pre), „Firma otkazala" ili „Dogovoreno drugačije". Razlozi klijenta ulaze u pouzdanost (K9) javno, bez imena. Klijent dobija email: „Firma je označila da … Ako to nije tačno, odgovorite" → admin (A4).
+- Isti broj telefona sa 2 potvrđena „nije bio na adresi" u 12 meseci ne može da šalje nove upite (`Setting.clientNoShowLimit`, admin može da skine blokadu).
 
 **F8. Klijenti `/panel/klijenti`**: automatski iz poslova (spajanje po telefonu), broj poslova, ukupno naplaćeno, napomena.
 
@@ -78,7 +94,15 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 **F11. Kontrolna tabla `/panel`**: za tekući mesec prihod (DONE poslovi), troškovi, razlika, broj poslova, % prihvaćenih ponuda, prosečna ocena, broj prikaza profila i telefona; najbliži poslovi; podsetnici; traka statusa pretplate. **Pro:** statistika po vozilu i izvoz poslova i troškova u CSV.
 
-**F12. Ocene `/panel/ocene`**: lista, jedan javni odgovor po oceni, prijava neprikladne ocene adminu.
+**F12. Ocene i prijave `/panel/ocene`**: ocene, prijave oštećenja i prijave „firma nije došla".
+- Jedan **javni odgovor** po oceni ili prijavi (može uz slike koje vide samo klijent i admin, npr. slika stvari pre utovara).
+- **„Zatraži uklanjanje"** adminu: razlog (lažna ili tuđa ocena, uvredljiv sadržaj, lični podaci, netačna prijava oštećenja, drugo), obrazloženje i dokazi (slike). Dok admin ne odluči, ocena ostaje vidljiva sa oznakom „Osporeno". Ishod (uklonjeno / ostaje) ide emailom firmi i klijentu.
+
+**F14. Prazne ture `/panel/ture`**: firma objavljuje povratnu (praznu) turu.
+- Polja: od (mesto, geokodirano) i do (mesto), datum i vreme polaska (od–do), vozilo, slobodno: ceo kombi ili deo prostora (m³), dozvoljeno odstupanje od rute (km, podrazumevano 20), cena: **fiksna cena ture** (din) **ili popust u %** na cenovnik firme, napomena.
+- Statusi: OPEN → BOOKED (klijent prihvatio ponudu za upit sa ture) ili EXPIRED (cron: datum prošao) ili CANCELLED. V1: jedna rezervacija po turi; firma može ponovo da otvori turu ako ima mesta.
+- Upiti sa ture stižu samo toj firmi, označeni „Prazna tura"; ponuda je unapred popunjena (fiksna cena ili cena po cenovniku umanjena za popust).
+- Ture su dostupne u oba paketa; Pro ture su prve u listi.
 
 **F13. Paket `/panel/paket`**: trenutni status (probni, aktivan, istek), broj aktivnih vozila, cena, izbor paketa i perioda (1, 3, 6, 12 meseci), izdavanje predračuna, istorija predračuna i računa (PDF).
 
@@ -87,7 +111,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 - **A1. Firme na čekanju**: odobri ili odbij uz razlog (email firmi), proveri PIB ručno, `isVerified`.
 - **A2. Sve firme**: pretraga, izmena, blokiranje, `isFeatured`.
 - **A3. Upiti i poslovi**: pregled svih sa filterima (status, grad, datum).
-- **A4. Ocene**: prijavljene, sakrij ili vrati.
+- **A4. Ocene i sporovi**: zahtevi firmi za uklanjanje (F12) i prigovori klijenata na „nije bio na adresi" (F7), sa obe strane i dokazima; odluka „ukloni / ostavi" uz obrazloženje, emailovi obema stranama; ručno sakrij ili vrati ocenu; skidanje blokade broja telefona.
 - **A5. Šifarnici i podešavanja**: gradovi, usluge, `maxRecipientsPerRequest`, podaci za uplatu (račun, primalac), kurs EUR ako NBS nije dostupan.
 - **A6. Statistika**: firme (ukupno, aktivne u 30 dana, po statusu pretplate), upiti po danu, % upita sa ponudom, prosečno vreme do prve ponude, prihvaćeni poslovi.
 - **A7. Pretplate `/admin/pretplate`**: lista po statusu, predračuni na čekanju, „Potvrdi uplatu" (predračun → PAID, izdaje se račun, produžava `currentPeriodEnd`), ručno produženje ili poklon dana.
@@ -128,9 +152,13 @@ cena = max(minPrice,
 raspon = [cena × 0,85 ; cena × 1,15], zaokruženo na 100 din
 ```
 - `sati` = 1 + 0,5 × (ukupno km / 10) + 0,25 × spratoviBezLifta (zaokruži na 0,5 h, najmanje 1).
-- `spratoviBezLifta` = zbir spratova svih adresa bez lifta.
+- `spratoviBezLifta` = zbir spratova svih adresa bez lifta **na kojima je preuzimanje/dostava „u stanu" (`DOOR`)**; adrese „ispred zgrade" se ne broje. Usko stepenište broji se ×1,25, spiralno/strmo ×1,5 (predlog, podešava se u `Setting`).
+- Prazna tura: fiksna cena ture zamenjuje izračunatu cenu; popust u % množi izračunatu cenu sa (1 − popust/100).
+- Lomljivo, dragoceno i ograničen prilaz kombijem ne menjaju okvirnu cenu; firma ih uračunava u ponudu.
 - Km: geokodiranje adresa (Nominatim/Photon, poštuj limit 1 zahtev/s, keširaj), ruta preko OpenRouteService (driving-car). „U gradu" = sve adrese unutar `City.radiusKm` od centra; inače `kmVanGrada` = deo rute izvan kruga (v1 aproksimacija: ukupno km − 2 × radiusKm, najmanje 0).
 - Ako ruta nije dostupna: vazdušna linija × 1,3 i oznaka „procena".
+
+**Poklapanje sa praznom turom** (`src/lib/return-trips.ts`, čista funkcija + testovi): tura odgovara upitu ako je preuzimanje unutar `odstupanje` km od polazišta ture, dostava unutar `odstupanje` km od odredišta, a datum upita u prozoru polaska ture (ili je upit „fleksibilan" ±2 dana).
 
 **Izbor firmi za upit** (`src/lib/matching.ts`): firme ACTIVE, sa pretplatom TRIAL/ACTIVE/GRACE, koje rade u gradu upita, nude uslugu i imaju aktivno vozilo nosivosti ≥ procena (v1: bez filtera nosivosti ako klijent nije naveo). Redosled: Pro i TRIAL prvo, pa ocena, pa prosečno vreme odgovora; rotacija: firma koja je u poslednja 24 h dobila ≥ 5 upita ide na kraj. Uzmi prvih N (`maxRecipientsPerRequest`).
 
@@ -146,7 +174,9 @@ raspon = [cena × 0,85 ; cena × 1,15], zaokruženo na 100 din
 | Ponuda | → EXPIRED | cron: `validUntil` prošao | – |
 | Posao | → SCHEDULED | prihvatanje ili ručno | podsetnik firmi dan ranije (cron) |
 | Posao | → DONE | firma | email klijentu sa linkom za ocenu |
-| Posao | → CANCELLED | firma | email klijentu ako postoji |
+| Posao | → CANCELLED | firma, sa razlogom | email klijentu ako postoji; razlog klijenta → pouzdanost (K9) |
+| Prazna tura | → OPEN / BOOKED / EXPIRED | firma / prihvatanje / cron | email firmi za svaki upit sa ture |
+| Ocena / prijava | → osporena → uklonjena ili ostaje | firma / admin | email firmi i klijentu |
 
 **Emailovi (React Email, srpski)**: potvrda emaila, reset lozinke, upit poslat (klijent), novi upit (firma), nova ponuda (klijent), ponuda prihvaćena/odbijena (firma), upit otkazan (firma), posao sutra (firma), ocenite posao (klijent), firma odobrena/odbijena, dokument vozila ističe, pretplata ističe (7/3/1), pretplata istekla, predračun izdat, uplata potvrđena. Svako slanje upisati u `NotificationLog` i ne slati isti šablon za isti entitet dvaput.
 
@@ -156,12 +186,12 @@ raspon = [cena × 0,85 ; cena × 1,15], zaokruženo na 100 din
 
 | Ruta | Ko |
 | --- | --- |
-| `/`, `/prevoz/[grad]`, `/prevoz/[grad]/[usluga]`, `/f/[slug]`, `/zatrazi-ponudu` | Svi |
+| `/`, `/prevoz/[grad]`, `/prevoz/[grad]/[usluga]`, `/f/[slug]`, `/zatrazi-ponudu`, `/prazne-ture` | Svi |
 | `/upit/[token]`, `/ocena/[token]` | Klijent (link) |
 | `/kako-radi`, `/za-prevoznike`, `/cene` (paketi), `/uslovi`, `/privatnost`, `/kontakt` | Svi |
 | `/prijava`, `/registracija`, `/zaboravljena-lozinka`, `/nova-lozinka` | Firme |
-| `/panel`, `/panel/onboarding`, `/panel/upiti`, `/panel/upiti/[id]`, `/panel/poslovi`, `/panel/poslovi/novi`, `/panel/poslovi/[id]`, `/panel/kalendar`, `/panel/vozila`, `/panel/cenovnik`, `/panel/profil`, `/panel/troskovi`, `/panel/klijenti`, `/panel/ocene`, `/panel/paket` | Firma |
-| `/admin`, `/admin/firme`, `/admin/upiti`, `/admin/ocene`, `/admin/pretplate`, `/admin/sifarnici` | Admin |
+| `/panel`, `/panel/onboarding`, `/panel/upiti`, `/panel/upiti/[id]`, `/panel/poslovi`, `/panel/poslovi/novi`, `/panel/poslovi/[id]`, `/panel/kalendar`, `/panel/vozila`, `/panel/cenovnik`, `/panel/profil`, `/panel/troskovi`, `/panel/klijenti`, `/panel/ocene`, `/panel/ture`, `/panel/paket` | Firma |
+| `/admin`, `/admin/firme`, `/admin/upiti`, `/admin/ocene` (i sporovi), `/admin/pretplate`, `/admin/sifarnici` | Admin |
 | `/api/auth/*`, `/api/upload`, `/api/cron/daily`, `/api/health` | Sistem |
 
 ## 9. Bezbednost i privatnost
@@ -184,7 +214,7 @@ raspon = [cena × 0,85 ; cena × 1,15], zaokruženo na 100 din
 
 ## 11. Van v1 (faza 2+)
 
-Aplikacija za vozača i praćenje vozila, eFaktura (SEF), Viber/SMS/push, berza praznih tura, berza poslova, dispečeri i flote, online plaćanje karticom, B2B nalozi, Android/iOS aplikacije. Kod pisati tako da se ovo kasnije lako doda, ali ništa od toga ne praviti sada.
+Aplikacija za vozača i praćenje vozila, eFaktura (SEF), Viber/SMS/push, berza poslova, više rezervacija na jednoj praznoj turi (deljenje prostora), dispečeri i flote, online plaćanje karticom, B2B nalozi, Android/iOS aplikacije. Kod pisati tako da se ovo kasnije lako doda, ali ništa od toga ne praviti sada.
 
 ## 12. Odluke (dopune posle v1 dokumenta)
 
@@ -193,3 +223,23 @@ Aplikacija za vozača i praćenje vozila, eFaktura (SEF), Viber/SMS/push, berza 
 - **2.12.2026. – Više firmi po korisniku:** jedan korisnik može biti vlasnik više firmi (npr. jedna u Kruševcu, druga u Novom Sadu), preko `CompanyMember`. Panel radi nad jednom „aktivnom" firmom, a korisnik sa više firmi bira firmu u meniju. Svaka provera prava ide po konkretnoj firmi (`requireCompanyMember(companyId)`).
 - **2.12.2026. – Email pošiljalac:** privremeno `Kombiko <noreply@kombiko.rs>`; domen se verifikuje u Resend-u kad bude kupljen.
 - **2.12.2026. – Brend:** logo „kombi + ruta + lokacijska oznaka"; glavna boja `#0B2D6B`, akcentna `#14B8A6`, pozadina `#E5E7EB`; font Inter. Boje su u `src/app/globals.css`, logo u `src/components/layout/logo.tsx` (privremeni SVG dok ne stigne originalni fajl od dizajnera).
+- **2.12.2026. – Prazne povratne ture u v1** (F14, K8): poseban sprint pre pilota (plan +2 nedelje). Firma bira fiksnu cenu ture ili popust u %.
+- **2.12.2026. – Detalji upita** (K4): način preuzimanja/dostave (trotoar ili stan), stepenište kad nema lifta, prilaz kombijem, oznake lomljivo i dragoceno, uputstvo šta slikati i napomene uz slike.
+- **2.12.2026. – Oštećenja i ispale**: klijent prijavljuje oštećenje uz ocenu i „firma nije došla"; firma označava „klijent nije bio na adresi / otkazao u poslednji čas". Sve se vidi javno u pouzdanosti firme (K9), **bez imena klijenta**. Slike oštećenja vide samo firma i admin.
+- **2.12.2026. – Odgovori i sporovi**: na ocenu ide samo jedan javni odgovor firme (klijent ne odgovara dalje). Firma može tražiti od admina uklanjanje uz dokaze; dok spor traje, ocena nosi oznaku „Osporeno".
+
+## 13. Dopune modela podataka (za migracije u sprintovima 2–6)
+
+Ne menja se sada ručno: svaka dopuna ide kroz `prisma migrate dev` u sprintu u kom se funkcija pravi.
+
+| Model | Dopuna | Sprint |
+| --- | --- | --- |
+| `RequestAddress` | `handover` (`CURB` / `DOOR`), `stairsType` (`STANDARD` / `NARROW` / `SPIRAL` / `OUTSIDE`, null ako ima lifta), `vanAccess` (`YES` / `LIMITED` / `NO`), `accessNote` | 2 |
+| `Request` | `items` JSON dobija `fragile`, `valuable`, `note` po stavci; `valuablesNote`; `returnTripId` (veza sa praznom turom) | 2, 6 |
+| `RequestPhoto` | `category` (`ACCESS` / `STAIRS` / `LARGE_ITEM` / `FRAGILE` / `OTHER`), `note` | 2 |
+| `Review` | `damageReported`, `damageDescription`, `damagePhotoKeys`, `replyPhotoKeys`; status spora | 4 |
+| `Incident` (novi) | `jobId` ili `requestId`, `companyId`, `kind` (`CLIENT_NO_SHOW` / `CLIENT_LATE_CANCEL` / `COMPANY_NO_SHOW` / `COMPANY_LATE_CANCEL`), opis, odgovor druge strane, `status` (`OPEN` / `CONFIRMED` / `DISMISSED`), `customerPhone` (interno, za blokadu) | 4 |
+| `Dispute` (novi) | `reviewId` ili `incidentId`, ko traži, razlog, obrazloženje, dokazi (ključevi slika), `status` (`OPEN` / `REMOVED` / `KEPT`), odluka admina i datum | 4 |
+| `Job` | `cancelReason` (`CLIENT_NO_SHOW` / `CLIENT_LATE_CANCEL` / `COMPANY` / `MUTUAL`) | 4 |
+| `ReturnTrip` (novi) | `companyId`, `vehicleId`, od/do (naziv, lat, lng), `departFrom`, `departTo`, `freeSpace` (`FULL` / `PARTIAL`), `freeVolumeM3`, `maxDetourKm`, `priceType` (`FIXED` / `DISCOUNT`), `fixedPrice`, `discountPct`, `note`, `status` (`OPEN` / `BOOKED` / `EXPIRED` / `CANCELLED`) | 6 |
+| `Setting` | `clientNoShowLimit = 2`, `stairsFactorNarrow = 1.25`, `stairsFactorSpiral = 1.5` | 2, 4 |

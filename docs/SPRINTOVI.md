@@ -1,6 +1,6 @@
 # Kombiko – plan rada po sprintovima
 
-Oko 12 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu. Sprint je gotov kad sve stavke rade na staging-u i ispunjeni su uslovi „Gotovo kad". Posle svakog sprinta: kvačice ovde, rezime i spajanje `dev` → `main`.
+Oko 14 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu (12 + 2 nedelje za prazne ture, odluka 2.12.2026.). Sprint je gotov kad sve stavke rade na staging-u i ispunjeni su uslovi „Gotovo kad". Posle svakog sprinta: kvačice ovde, rezime i spajanje `dev` → `main`.
 
 ## Sprint 0 – Priprema (nedelja 1)
 
@@ -35,16 +35,18 @@ Oko 12 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu. S
 - [ ] Početna (K1) i lista firmi po gradu i usluzi sa filterima i sortiranjem (K2), SEO metapodaci, sitemap
 - [ ] `geo.ts`: autocomplete adresa, geokodiranje, km preko OpenRouteService, keš
 - [ ] Formular upita u 6 koraka sa mapom i slikama (K4), Turnstile, limit 3 upita dnevno po telefonu
+- [ ] Detalji adresa: trotoar ili stan, stepenište kad nema lifta, prilaz kombijem; stvari sa oznakama lomljivo i dragoceno; uputstvo šta slikati, kategorija i napomena uz sliku (K4, migracija iz SPEC 13)
 - [ ] Okvirna cena u formularu (K5)
 - [ ] Stranica „Upit je poslat" + email klijentu
 
-**Gotovo kad:** sa telefona se upit pošalje za manje od 3 minuta, okvirna cena se vidi pre slanja, a upit je u bazi sa adresama, km i slikama.
+**Gotovo kad:** sa telefona se upit pošalje za manje od 3 minuta, okvirna cena se vidi pre slanja (sa stepeništem i trotoar/stan), a upit je u bazi sa adresama, km, slikama i oznakama lomljivo/dragoceno.
 
 ## Sprint 3 – Upiti i ponude (nedelje 6–7)
 
 - [ ] `matching.ts` sa testovima; slanje upita izabranoj firmi ili do N firmi
 - [ ] Panel: lista upita sa brojačem, detalj, VIEWED, slanje ponude, odbijanje (F6)
 - [ ] `/upit/[token]`: status, firme sa telefonima (PHONE_REVEAL), ponude, prihvatanje, otkazivanje (K6)
+- [ ] Poređenje ponuda: ocena, broj poslova, poslednje ocene, pouzdanost, sortiranje po ceni ili oceni (K6)
 - [ ] Svi emailovi toka upita + `NotificationLog`
 
 **Gotovo kad:** ceo tok upit → 2 ponude → prihvatanje radi sa dva test naloga firmi, svi emailovi stižu, a firma ne može da vidi tuđi upit ni preko izmenjenog URL-a.
@@ -54,9 +56,13 @@ Oko 12 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu. S
 - [ ] Posao iz prihvaćene ponude i ručno dodavanje posla (F7)
 - [ ] Kalendar po danu i nedelji, statusi, dodela vozila, završavanje sa naplatom
 - [ ] Klijenti (F8)
-- [ ] Ocene: email sa linkom, `/ocena/[token]`, preračun proseka, odgovor firme, prijava (K7, F12)
+- [ ] Ocene: email sa linkom, `/ocena/[token]`, preračun proseka, odgovor firme (K7, F12)
+- [ ] Prijava oštećenja uz ocenu (opis javno, slike privatno) i „firma nije došla" na `/upit/[token]` (K6, K7)
+- [ ] Otkazivanje posla sa razlogom; „klijent nije bio na adresi / otkazao u poslednji čas", email klijentu, blokada broja posle 2 slučaja (F7)
+- [ ] Pouzdanost firme na profilu, kartici i uz ponude (K9)
+- [ ] Sporovi: „Zatraži uklanjanje" sa dokazima, oznaka „Osporeno", admin odluka i emailovi (F12, A4)
 
-**Gotovo kad:** firma može da vodi i poslove dobijene telefonom; posle završenog posla klijent ostavlja ocenu koja se vidi na profilu.
+**Gotovo kad:** firma može da vodi i poslove dobijene telefonom; posle završenog posla klijent ostavlja ocenu (i prijavu oštećenja) koja se vidi na profilu; firma odgovara ili osporava, a admin rešava spor.
 
 ## Sprint 5 – Evidencija, paketi, admin (nedelja 10)
 
@@ -66,14 +72,25 @@ Oko 12 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu. S
 - [ ] `/panel/paket`: status, cena po vozilima, izbor paketa i perioda, predračun PDF sa IPS QR kodom (F13)
 - [ ] Traka statusa pretplate u panelu; skrivanje EXPIRED firmi iz pretrage i matching-a
 - [ ] Dnevni cron `/api/cron/daily` (svi poslovi iz SPEC 7)
-- [ ] Admin A2–A7, uključujući potvrdu uplate i izdavanje računa
+- [ ] Admin A2, A3, A5–A7, uključujući potvrdu uplate i izdavanje računa (A4 je urađen u Sprintu 4)
 
 **Gotovo kad:** probni period ističe po planu (testirano pomeranjem datuma), firma izdaje predračun, admin potvrđuje uplatu, a paket se produžava.
 
-## Sprint 6 – Priprema pilota (nedelje 11–12)
+## Sprint 6 – Prazne povratne ture (nedelje 11–12)
+
+- [ ] Model `ReturnTrip` i migracija (SPEC 13)
+- [ ] `/panel/ture`: objava, izmena, otkazivanje, ponovno otvaranje; fiksna cena ili popust u % (F14)
+- [ ] `return-trips.ts`: poklapanje upita i ture (odstupanje u km, prozor datuma) sa testovima
+- [ ] `/prazne-ture`: lista i pretraga po relaciji i datumu, SEO po relaciji (K8)
+- [ ] Ture na profilu firme; predlog ture u formi upita kad se ruta poklapa (K5)
+- [ ] Upit vezan za turu: ide samo toj firmi, ponuda unapred popunjena, BOOKED posle prihvatanja; cron za EXPIRED
+
+**Gotovo kad:** firma objavi turu Novi Sad → Beograd za oko minut, klijent je nađe u pretrazi ili mu je forma ponudi, pošalje upit, dobije ponudu po ceni ture, prihvati je i tura postaje BOOKED.
+
+## Sprint 7 – Priprema pilota (nedelje 13–14)
 
 - [ ] PWA: manifest, ikonice, service worker, „Instaliraj aplikaciju" na telefonu
-- [ ] Playwright testovi: registracija firme → onboarding → upit → ponuda → posao → ocena; istek pretplate
+- [ ] Playwright testovi: registracija firme → onboarding → upit → ponuda → posao → ocena (sa prijavom oštećenja i sporom); prazna tura → upit → prihvatanje; istek pretplate
 - [ ] Info stranice: kako radi, za prevoznike, cene (paketi), uslovi, privatnost, kontakt
 - [ ] Domen, Turnstile u produkciji, noćni `pg_dump` u bucket
 - [ ] Prolaz kroz pristupačnost i brzinu (Lighthouse na telefonu ≥ 90 za javne stranice)

@@ -47,7 +47,7 @@ Pre instalacije proveri aktuelnu dokumentaciju biblioteke (verzije se menjaju). 
 ```
 src/
   app/
-    (public)/          # /, /prevoz/[grad]/[usluga], /f/[slug], /zatrazi-ponudu, /upit/[token], /ocena/[token], info stranice
+    (public)/          # /, /prevoz/[grad]/[usluga], /f/[slug], /zatrazi-ponudu, /prazne-ture, /upit/[token], /ocena/[token], info stranice
     (auth)/            # /prijava, /registracija, /zaboravljena-lozinka
     panel/             # panel firme
     admin/             # admin panel
@@ -60,6 +60,7 @@ src/
     pricing.ts         # kalkulator okvirne cene (čista funkcija + testovi)
     plans.ts           # paketi, funkcije po paketu, status pretplate
     matching.ts        # izbor firmi za upit
+    return-trips.ts    # prazne povratne ture: poklapanje sa upitom
     storage.ts         # S3/bucket
     email/             # šabloni i slanje
     geo.ts             # geokodiranje, km
