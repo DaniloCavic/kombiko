@@ -1,0 +1,494 @@
+/**
+ * Seed (SPEC 10). Bezbedno se pokreće više puta: postojeći podaci se ne dupliraju,
+ * a podešavanja koja je admin izmenio se ne prepisuju.
+ *
+ *   pnpm db:seed              – gradovi, usluge, paketi, podešavanja, admin
+ *   SEED_DEMO=1 pnpm db:seed  – plus demo firme i upiti (samo za razvoj!)
+ */
+import "dotenv/config";
+
+import { randomBytes, randomUUID } from "node:crypto";
+
+import { PrismaPg } from "@prisma/adapter-pg";
+import { hashPassword } from "better-auth/crypto";
+
+import { Prisma, PrismaClient } from "../src/generated/prisma/client";
+
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error("DATABASE_URL nije postavljen.");
+
+const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: databaseUrl }) });
+
+const FEATURE_KEYS = [
+  "priority_matching",
+  "featured_badge",
+  "advanced_stats",
+  "pdf_offers",
+  "gallery_30",
+];
+
+const cities = [
+  { slug: "beograd", name: "Beograd", lat: 44.8125, lng: 20.4612, radiusKm: 15 },
+  { slug: "novi-sad", name: "Novi Sad", lat: 45.2671, lng: 19.8335, radiusKm: 10 },
+];
+
+const services = [
+  { slug: "selidba-stana", name: "Selidba stana" },
+  { slug: "prevoz-namestaja", name: "Prevoz nameštaja" },
+  { slug: "bela-tehnika", name: "Bela tehnika" },
+  { slug: "prevoz-robe", name: "Prevoz robe" },
+  { slug: "odnosenje-na-deponiju", name: "Odnošenje na deponiju" },
+  { slug: "ostalo", name: "Ostalo" },
+];
+
+const plans = [
+  { code: "BASIC" as const, name: "Osnovni", pricePerVehicleEurCents: 500, features: [] },
+  { code: "PRO" as const, name: "Pro", pricePerVehicleEurCents: 1500, features: FEATURE_KEYS },
+];
+
+const settings: Record<string, Prisma.InputJsonValue> = {
+  maxRecipientsPerRequest: 3,
+  trialDays: 30,
+  graceDays: 7,
+  eurRateFallback: 117.2,
+  paymentAccount: { accountNumber: "", recipientName: "", recipientAddress: "", model: "97" },
+};
+
+async function seedBase() {
+  for (const city of cities) {
+    await db.city.upsert({
+      where: { slug: city.slug },
+      create: city,
+      update: { name: city.name, lat: city.lat, lng: city.lng },
+    });
+  }
+
+  for (const [index, service] of services.entries()) {
+    await db.serviceType.upsert({
+      where: { slug: service.slug },
+      create: { ...service, sortOrder: index },
+      update: { name: service.name },
+    });
+  }
+
+  for (const plan of plans) {
+    await db.plan.upsert({
+      where: { code: plan.code },
+      create: plan,
+      update: {
+        name: plan.name,
+        pricePerVehicleEurCents: plan.pricePerVehicleEurCents,
+        features: plan.features,
+      },
+    });
+  }
+
+  // Podešavanja se samo dodaju ako ne postoje – admin ih menja u /admin/sifarnici.
+  for (const [key, value] of Object.entries(settings)) {
+    await db.setting.upsert({ where: { key }, create: { key, value }, update: {} });
+  }
+
+  console.log("✔ Gradovi, usluge, paketi i podešavanja");
+}
+
+async function createCredentialUser(input: {
+  email: string;
+  password: string;
+  name: string;
+  phone?: string;
+  role?: "USER" | "ADMIN";
+}) {
+  const userId = randomUUID();
+  const passwordHash = await hashPassword(input.password);
+  return db.user.create({
+    data: {
+      id: userId,
+      email: input.email.toLowerCase(),
+      name: input.name,
+      phone: input.phone ?? null,
+      role: input.role ?? "USER",
+      emailVerified: true,
+      accounts: {
+        create: {
+          id: randomUUID(),
+          accountId: userId,
+          providerId: "credential",
+          password: passwordHash,
+        },
+      },
+    },
+  });
+}
+
+async function seedAdmin() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password) {
+    console.warn("⚠ ADMIN_EMAIL ili ADMIN_PASSWORD nisu postavljeni – admin nalog se ne pravi.");
+    return;
+  }
+
+  const existing = await db.user.findUnique({ where: { email } });
+  if (existing) {
+    // Lozinku ne diramo; samo obezbedimo ulogu i potvrđen email.
+    await db.user.update({
+      where: { id: existing.id },
+      data: { role: "ADMIN", emailVerified: true },
+    });
+    console.log(`✔ Admin već postoji: ${email}`);
+    return;
+  }
+
+  if (password.length < 8) throw new Error("ADMIN_PASSWORD mora imati bar 8 znakova.");
+  await createCredentialUser({ email, password, name: "Administrator", role: "ADMIN" });
+  console.log(`✔ Admin napravljen: ${email}`);
+}
+
+// ─────────────────────────── Demo podaci (samo razvoj) ───────────────────────────
+
+type DemoCompany = {
+  slug: string;
+  name: string;
+  city: "beograd" | "novi-sad";
+  phone: string;
+  description: string;
+  services: string[];
+  worksWeekends: boolean;
+  status: "ACTIVE" | "PENDING";
+  isVerified: boolean;
+  subscription: { planCode: "BASIC" | "PRO"; status: "TRIAL" | "ACTIVE" | "GRACE" | "EXPIRED" };
+  vehicles: { name: string; payloadKg: number; volumeM3: number; hasLift?: boolean }[];
+  price: { baseCity: number; perKm: number; workerPerHour: number; minPrice: number };
+  rating: [number, number];
+};
+
+const demoCompanies: DemoCompany[] = [
+  {
+    slug: "brza-selidba-bg",
+    name: "Brza selidba BG",
+    city: "beograd",
+    phone: "+381641110001",
+    description: "Selidbe stanova i kancelarija po celom Beogradu, sa radnicima i ambalažom.",
+    services: ["selidba-stana", "prevoz-namestaja", "bela-tehnika"],
+    worksWeekends: true,
+    status: "ACTIVE",
+    isVerified: true,
+    subscription: { planCode: "PRO", status: "ACTIVE" },
+    vehicles: [
+      { name: "Renault Master L3H2", payloadKg: 1400, volumeM3: 13, hasLift: true },
+      { name: "Iveco Daily 35S", payloadKg: 1200, volumeM3: 12 },
+    ],
+    price: { baseCity: 4000, perKm: 80, workerPerHour: 1200, minPrice: 4500 },
+    rating: [4.8, 23],
+  },
+  {
+    slug: "kombi-zemun",
+    name: "Kombi Zemun",
+    city: "beograd",
+    phone: "+381641110002",
+    description: "Prevoz nameštaja i robe, Zemun, Novi Beograd i okolina.",
+    services: ["prevoz-namestaja", "prevoz-robe", "odnosenje-na-deponiju"],
+    worksWeekends: false,
+    status: "ACTIVE",
+    isVerified: false,
+    subscription: { planCode: "BASIC", status: "ACTIVE" },
+    vehicles: [{ name: "Fiat Ducato Maxi", payloadKg: 1300, volumeM3: 13 }],
+    price: { baseCity: 3000, perKm: 70, workerPerHour: 1000, minPrice: 3500 },
+    rating: [4.5, 11],
+  },
+  {
+    slug: "selidbe-vozdovac",
+    name: "Selidbe Voždovac",
+    city: "beograd",
+    phone: "+381641110003",
+    description: "Porodična firma, 15 godina iskustva u selidbama.",
+    services: ["selidba-stana", "bela-tehnika", "ostalo"],
+    worksWeekends: true,
+    status: "ACTIVE",
+    isVerified: true,
+    subscription: { planCode: "PRO", status: "TRIAL" },
+    vehicles: [{ name: "Mercedes Sprinter 316", payloadKg: 1500, volumeM3: 14 }],
+    price: { baseCity: 3500, perKm: 75, workerPerHour: 1100, minPrice: 4000 },
+    rating: [0, 0],
+  },
+  {
+    slug: "ns-kombi-prevoz",
+    name: "NS Kombi prevoz",
+    city: "novi-sad",
+    phone: "+381641110004",
+    description: "Kombi prevoz u Novom Sadu i Vojvodini.",
+    services: ["prevoz-namestaja", "prevoz-robe", "selidba-stana"],
+    worksWeekends: true,
+    status: "ACTIVE",
+    isVerified: true,
+    subscription: { planCode: "PRO", status: "ACTIVE" },
+    vehicles: [
+      { name: "Ford Transit L3", payloadKg: 1200, volumeM3: 11 },
+      { name: "VW Crafter", payloadKg: 1400, volumeM3: 14, hasLift: true },
+    ],
+    price: { baseCity: 3000, perKm: 70, workerPerHour: 1000, minPrice: 3500 },
+    rating: [4.9, 31],
+  },
+  {
+    slug: "liman-selidbe",
+    name: "Liman selidbe",
+    city: "novi-sad",
+    phone: "+381641110005",
+    description: "Selidbe studenata i porodica, brzo i povoljno.",
+    services: ["selidba-stana", "odnosenje-na-deponiju"],
+    worksWeekends: false,
+    status: "ACTIVE",
+    isVerified: false,
+    subscription: { planCode: "BASIC", status: "GRACE" },
+    vehicles: [{ name: "Peugeot Boxer", payloadKg: 1100, volumeM3: 11 }],
+    price: { baseCity: 2500, perKm: 65, workerPerHour: 900, minPrice: 3000 },
+    rating: [4.2, 6],
+  },
+  {
+    slug: "petrovaradin-transport",
+    name: "Petrovaradin transport",
+    city: "novi-sad",
+    phone: "+381641110006",
+    description: "Nova firma, čeka odobrenje.",
+    services: ["prevoz-robe", "bela-tehnika"],
+    worksWeekends: true,
+    status: "PENDING",
+    isVerified: false,
+    subscription: { planCode: "PRO", status: "TRIAL" },
+    vehicles: [{ name: "Renault Trafic", payloadKg: 1000, volumeM3: 8 }],
+    price: { baseCity: 2800, perKm: 70, workerPerHour: 1000, minPrice: 3200 },
+    rating: [0, 0],
+  },
+];
+
+const DAY = 24 * 60 * 60 * 1000;
+
+async function seedDemo() {
+  const demoPassword = process.env.DEMO_PASSWORD ?? "demo12345";
+  const cityBySlug = Object.fromEntries(
+    (await db.city.findMany()).map((city) => [city.slug, city]),
+  );
+  const serviceBySlug = Object.fromEntries(
+    (await db.serviceType.findMany()).map((service) => [service.slug, service]),
+  );
+
+  for (const [index, demo] of demoCompanies.entries()) {
+    if (await db.company.findUnique({ where: { slug: demo.slug } })) continue;
+
+    const city = cityBySlug[demo.city];
+    const ownerEmail = `vlasnik${index + 1}@demo.kombiko.rs`;
+    const owner =
+      (await db.user.findUnique({ where: { email: ownerEmail } })) ??
+      (await createCredentialUser({
+        email: ownerEmail,
+        password: demoPassword,
+        name: `Vlasnik ${demo.name}`,
+        phone: demo.phone,
+      }));
+
+    const now = Date.now();
+    await db.company.create({
+      data: {
+        slug: demo.slug,
+        name: demo.name,
+        description: demo.description,
+        phone: demo.phone,
+        email: ownerEmail,
+        cityId: city.id,
+        status: demo.status,
+        isVerified: demo.isVerified,
+        worksWeekends: demo.worksWeekends,
+        workingHours: {
+          mon: ["08:00", "20:00"],
+          tue: ["08:00", "20:00"],
+          wed: ["08:00", "20:00"],
+          thu: ["08:00", "20:00"],
+          fri: ["08:00", "20:00"],
+          sat: demo.worksWeekends ? ["09:00", "17:00"] : null,
+          sun: null,
+        },
+        ratingAvg: demo.rating[0],
+        ratingCount: demo.rating[1],
+        onboardingStep: 4,
+        members: { create: { userId: owner.id, role: "OWNER" } },
+        areas: { create: [{ cityId: city.id }] },
+        services: {
+          create: demo.services.map((slug) => ({ serviceTypeId: serviceBySlug[slug].id })),
+        },
+        vehicles: {
+          create: demo.vehicles.map((vehicle, i) => ({
+            ...vehicle,
+            plate: `${demo.city === "beograd" ? "BG" : "NS"}-${100 + index}${i}-AA`,
+            documents: {
+              create: [
+                { type: "REGISTRATION", expiresAt: new Date(now + (20 + i * 90) * DAY) },
+                { type: "INSURANCE", expiresAt: new Date(now + (6 + i * 120) * DAY) },
+              ],
+            },
+          })),
+        },
+        priceList: {
+          create: { ...demo.price, perFloorNoLift: 300, assemblyFee: 2000, weekendPct: 20 },
+        },
+        subscription: {
+          create: {
+            planCode: demo.subscription.planCode,
+            status: demo.subscription.status,
+            trialEndsAt:
+              demo.subscription.status === "TRIAL"
+                ? new Date(now + 25 * DAY)
+                : new Date(now - 40 * DAY),
+            currentPeriodEnd:
+              demo.subscription.status === "ACTIVE"
+                ? new Date(now + 60 * DAY)
+                : demo.subscription.status === "GRACE"
+                  ? new Date(now - 2 * DAY)
+                  : null,
+            graceEndsAt: demo.subscription.status === "GRACE" ? new Date(now + 5 * DAY) : null,
+            billedVehicleCount: demo.vehicles.length,
+          },
+        },
+      },
+    });
+
+    await db.trialClaim.upsert({
+      where: { phone: demo.phone },
+      create: {
+        phone: demo.phone,
+        companyId: (await db.company.findUniqueOrThrow({ where: { slug: demo.slug } })).id,
+      },
+      update: {},
+    });
+  }
+  console.log(`✔ Demo firme (lozinka za vlasnik1…6@demo.kombiko.rs: ${demoPassword})`);
+
+  if ((await db.request.count()) > 0) return;
+
+  const bg = cityBySlug["beograd"];
+  const ns = cityBySlug["novi-sad"];
+  const bgCompanies = await db.company.findMany({
+    where: { city: { slug: "beograd" }, status: "ACTIVE" },
+    take: 3,
+  });
+  const nsCompanies = await db.company.findMany({
+    where: { city: { slug: "novi-sad" }, status: "ACTIVE" },
+    take: 2,
+  });
+
+  await db.request.create({
+    data: {
+      publicToken: randomBytes(24).toString("base64url"),
+      serviceTypeId: serviceBySlug["selidba-stana"].id,
+      cityId: bg.id,
+      date: new Date(Date.now() + 7 * DAY),
+      timeFrom: "09:00",
+      description: "Selidba dvosobnog stana, 3. sprat bez lifta.",
+      items: [
+        { key: "krevet", qty: 2 },
+        { key: "ormar", qty: 2 },
+        { key: "frizider", qty: 1 },
+        { key: "kutije", qty: 15 },
+      ],
+      workers: 2,
+      needsAssembly: true,
+      customerName: "Jelena Petrović",
+      customerPhone: "+381651234567",
+      customerEmail: "jelena@example.com",
+      distanceKm: 8.4,
+      estimateMin: 11000,
+      estimateMax: 15000,
+      consentAt: new Date(),
+      addresses: {
+        create: [
+          {
+            position: 0,
+            kind: "PICKUP",
+            address: "Bulevar kralja Aleksandra 100, Beograd",
+            lat: 44.8001,
+            lng: 20.4811,
+            floor: 3,
+            hasElevator: false,
+            parkingDistanceM: 20,
+          },
+          {
+            position: 1,
+            kind: "DROPOFF",
+            address: "Jurija Gagarina 50, Novi Beograd",
+            lat: 44.8062,
+            lng: 20.4013,
+            floor: 5,
+            hasElevator: true,
+            parkingDistanceM: 10,
+          },
+        ],
+      },
+      recipients: { create: bgCompanies.map((company) => ({ companyId: company.id })) },
+    },
+  });
+
+  await db.request.create({
+    data: {
+      publicToken: randomBytes(24).toString("base64url"),
+      serviceTypeId: serviceBySlug["bela-tehnika"].id,
+      cityId: ns.id,
+      date: new Date(Date.now() + 3 * DAY),
+      flexible: true,
+      description: "Prevoz veš mašine i frižidera iz prodavnice.",
+      items: [
+        { key: "ves-masina", qty: 1 },
+        { key: "frizider", qty: 1 },
+      ],
+      workers: 1,
+      customerName: "Stefan Ilić",
+      customerPhone: "+381631234567",
+      customerEmail: "stefan@example.com",
+      distanceKm: 5.1,
+      estimateMin: 3400,
+      estimateMax: 4600,
+      consentAt: new Date(),
+      addresses: {
+        create: [
+          {
+            position: 0,
+            kind: "PICKUP",
+            address: "Bulevar oslobođenja 119, Novi Sad",
+            lat: 45.2464,
+            lng: 19.8437,
+            floor: 0,
+            hasElevator: false,
+          },
+          {
+            position: 1,
+            kind: "DROPOFF",
+            address: "Fruškogorska 10, Novi Sad",
+            lat: 45.2425,
+            lng: 19.8306,
+            floor: 2,
+            hasElevator: false,
+          },
+        ],
+      },
+      recipients: { create: nsCompanies.map((company) => ({ companyId: company.id })) },
+    },
+  });
+  console.log("✔ Demo upiti");
+}
+
+async function main() {
+  await seedBase();
+  await seedAdmin();
+  if (process.env.SEED_DEMO === "1") {
+    if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_IN_PRODUCTION !== "1") {
+      console.warn("⚠ SEED_DEMO=1 je ignorisan jer je NODE_ENV=production.");
+    } else {
+      await seedDemo();
+    }
+  }
+}
+
+main()
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  })
+  .finally(() => db.$disconnect());
