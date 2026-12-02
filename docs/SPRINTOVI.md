@@ -20,14 +20,16 @@ Oko 14 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu (1
 
 ## Sprint 1 – Firme (nedelje 2–3)
 
-- [ ] Registracija firme sa kreiranjem Company + CompanyMember + Subscription (TRIAL) + TrialClaim (F1)
-- [ ] Onboarding čarobnjak u 4 koraka (F2)
-- [ ] Upload slika (presigned, smanjivanje na klijentu) – `storage.ts`, `/api/upload`
-- [ ] Profil firme u panelu + javna stranica `/f/[slug]` (F3, K3), bez javnog telefona
-- [ ] „Šta prevozimo": sposobnosti firme (teško, zatvoren kombi, hladnjača, zapaljivo), predlog iz vozila (F3, SPEC 14)
-- [ ] Vozila sa dokumentima (F4)
-- [ ] Cenovnik sa „primerom obračuna" (F5) i `pricing.ts` sa testovima
-- [ ] Admin A1: odobravanje firmi (email firmi)
+- [x] Registracija firme sa kreiranjem Company + CompanyMember + Subscription (TRIAL) + TrialClaim (F1)
+- [x] Onboarding čarobnjak u 4 koraka (F2)
+- [x] Upload slika (presigned, smanjivanje na klijentu) – `storage.ts`, `/api/upload`
+- [x] Profil firme u panelu + javna stranica `/f/[slug]` (F3, K3), bez javnog telefona
+- [x] „Šta prevozimo": sposobnosti firme (teško, zatvoren kombi, hladnjača, zapaljivo), predlog iz vozila (F3, SPEC 14)
+- [x] Vozila sa dokumentima (F4)
+- [x] Cenovnik sa „primerom obračuna" (F5) i `pricing.ts` sa testovima
+- [x] Admin A1: odobravanje firmi (email firmi)
+
+> Kod je gotov (3.12.2026.), proveren lokalno automatskim prolazom (registracija → onboarding → odobrenje → javni profil). Ostaje provera na staging-u sa Railway bucket-om.
 
 **Gotovo kad:** nova firma prođe onboarding za ~5 minuta, admin je odobri, a profil se vidi na `/f/[slug]` sa vozilima i cenovnikom.
 

@@ -10,6 +10,10 @@ import { db } from "@/lib/db";
 import { publicFileUrl } from "@/lib/files";
 import { formatDate, formatDateOnly, formatRsd } from "@/lib/format";
 import { requireAdmin } from "@/lib/permissions";
+import { VEHICLE_DOCUMENT_TYPES } from "@/lib/validation/vehicle";
+
+const docLabel = (type: string) =>
+  VEHICLE_DOCUMENT_TYPES.find((t) => t.key === type)?.label ?? type;
 
 export const metadata: Metadata = { title: "Firma", robots: { index: false } };
 
@@ -141,7 +145,7 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
                   {v.documents
                     .map(
                       (d) =>
-                        `${d.type === "OTHER" ? d.label : d.type} do ${formatDateOnly(d.expiresAt)}`,
+                        `${d.type === "OTHER" ? d.label : docLabel(d.type)} do ${formatDateOnly(d.expiresAt)}`,
                     )
                     .join(", ") || "bez dokumenata"}
                 </div>

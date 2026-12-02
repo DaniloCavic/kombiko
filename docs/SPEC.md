@@ -199,7 +199,7 @@ raspon = [cena × 0,85 ; cena × 1,15], zaokruženo na 100 din
 
 - Lozinke heširane (Better Auth), sesije u httpOnly kolačićima, HTTPS.
 - `permissions.ts`: `requireUser`, `requireCompanyMember(companyId)`, `requireAdmin`, `requireFeature(company, key)`. Svaka Server Action ih koristi.
-- Upload: presigned PUT, dozvoljeni tipovi jpg/png/webp, max 8 MB, slike se smanjuju na klijentu pre slanja (max 1920 px). Slike upita i računi privatni (`private/…`), profil i vozila javni (`public/…`).
+- Upload: preko servera (`/api/upload`, odluka 3.12.2026.), dozvoljeni tipovi jpg/png/webp (provera po sadržaju fajla), max 8 MB, slike se smanjuju na klijentu pre slanja (max 1920 px). Slike upita i računi privatni (`private/…`), profil i vozila javni (`public/…`).
 - Rate limit (u memoriji za v1, kasnije Redis): prijava, registracija, upit, reset lozinke.
 - Saglasnost na upitu (`consentAt`), politika privatnosti, brisanje podataka na zahtev (admin akcija), anonimizacija posle 12 meseci.
 - Uslovi korišćenja: platforma povezuje i nije prevoznik; pravila ocena; probni period i pretplata; šta se dešava posle isteka. Tekstove pregleda advokat pre lansiranja.
@@ -269,3 +269,6 @@ Ključevi su u kodu (`src/lib/cargo.ts`, Sprint 2), tekstovi za korisnika na srp
 - Uz `other` napomena je obavezna; uz `valuable` i `flammable` forma traži kratak opis.
 - Firma u profilu bira sposobnosti: `heavy`, `covered`, `refrigerated`, `flammable`. `covered` i `refrigerated` se predlažu iz vozila (cerada/zatvoren, hladnjača); `heavy` i `flammable` firma potvrđuje sama.
 - **Ne prevozi se preko Kombika** (forma to prikazuje pre slanja, isto u uslovima korišćenja): eksplozivi i pirotehnika, oružje i municija, otrovne, korozivne i radioaktivne materije, droge i druge nelegalne stvari, žive životinje. Tačan spisak i usklađenost sa propisima o prevozu opasnog tereta (ADR) proverava advokat pre lansiranja.
+- **3.12.2026. – Gradovi:** firma može biti iz bilo kog grada Srbije (seed: 31 grad, admin dodaje nove). Upiti se u v1 primaju samo u pilot gradovima (`City.isPilot`: Beograd, Novi Sad); firma bira i ostale gradove u kojima radi.
+- **3.12.2026. – Upload preko servera:** umesto presigned PUT direktno u bucket, slike idu kroz `/api/upload` (server proverava prava, veličinu i stvarni tip fajla). Tako nema podešavanja CORS-a na bucket-u; slike su već smanjene na telefonu pa je saobraćaj mali. Javne slike se služe preko `/api/files/…`.
+- **3.12.2026. – Odbijena firma** ostaje PENDING sa `rejectReason`; posle ispravke šalje profil ponovo („Pošalji ponovo na proveru“).

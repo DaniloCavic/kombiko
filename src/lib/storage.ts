@@ -49,8 +49,13 @@ function getS3(): S3Config | null {
   return s3;
 }
 
+/** Lokalni folder je dozvoljen u razvoju, ili izričito sa STORAGE_DRIVER=local (lokalni test produkcije). */
+function localAllowed(): boolean {
+  return process.env.NODE_ENV !== "production" || process.env.STORAGE_DRIVER === "local";
+}
+
 export function isStorageConfigured(): boolean {
-  return getS3() !== null || process.env.NODE_ENV !== "production";
+  return getS3() !== null || localAllowed();
 }
 
 /** Dozvoljen ključ: samo slova, brojevi, `-`, `_`, `.`, `/`, bez `..`. */
@@ -71,7 +76,7 @@ export async function putObject(key: string, body: Buffer, contentType: string):
     );
     return;
   }
-  if (process.env.NODE_ENV === "production") throw new Error("Storage is not configured");
+  if (!localAllowed()) throw new Error("Storage is not configured");
   const file = localPath(key);
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, body);

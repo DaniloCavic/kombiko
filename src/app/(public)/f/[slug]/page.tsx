@@ -76,8 +76,8 @@ export default async function CompanyProfilePage({ params }: Props) {
       </div>
 
       <div className="mx-auto max-w-5xl px-4">
-        <header className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end">
-          <div className="border-background bg-card size-24 shrink-0 overflow-hidden rounded-2xl border-4 shadow-sm sm:size-28">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
+          <div className="border-background bg-card relative z-10 -mt-12 size-24 shrink-0 overflow-hidden rounded-2xl border-4 shadow-sm sm:size-28">
             {company.logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -89,7 +89,7 @@ export default async function CompanyProfilePage({ params }: Props) {
               <Truck className="text-brand m-auto mt-7 size-10" aria-hidden />
             )}
           </div>
-          <div className="min-w-0 flex-1 pb-1">
+          <div className="min-w-0 flex-1 sm:pt-3">
             <h1 className="text-2xl font-bold sm:text-3xl">{company.name}</h1>
             <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
               <span className="inline-flex items-center gap-1">
@@ -113,7 +113,7 @@ export default async function CompanyProfilePage({ params }: Props) {
               {company.worksWeekends ? <Badge variant="outline">Radi vikendom</Badge> : null}
             </div>
           </div>
-          <div className="sm:pb-1">
+          <div className="sm:pt-3">
             <Button size="lg" disabled className="w-full sm:w-auto">
               Zatraži ponudu – uskoro
             </Button>

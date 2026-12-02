@@ -104,10 +104,28 @@ U servisu **web → Variables** dodaj:
 | `RESEND_API_KEY` | ključ sa resend.com |
 | `EMAIL_FROM` | vidi napomenu o domenu ispod |
 | `CRON_SECRET` | nov nasumičan string (koristi se od Sprinta 5) |
-| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` | reference na bucket **uploads** (*Variables → Add reference*) – od Sprinta 1 |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` | podaci bucket-a **uploads** – vidi „Bucket za slike“ ispod |
 | `ORS_API_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | od Sprinta 2 |
 
 Na staging-u, ako želiš demo firme: `SEED_DEMO=1` i `ALLOW_DEMO_IN_PRODUCTION=1`. **Na produkciji nikad.**
+
+### Bucket za slike (od Sprinta 1)
+
+1. U okruženju: *Create → Bucket*, ime **uploads**.
+2. Otvori bucket → kartica **Credentials** (ili *Variables*): tamo su Endpoint, Bucket name, Access Key ID, Secret Access Key i Region.
+3. U servisu **web → Variables** dodaj (najbolje kao *reference* na varijable bucket-a, da se same ažuriraju):
+
+| Varijabla u web servisu | Vrednost iz bucket-a |
+| --- | --- |
+| `S3_ENDPOINT` | Endpoint (npr. `https://…`) |
+| `S3_BUCKET` | Bucket name |
+| `S3_ACCESS_KEY_ID` | Access Key ID |
+| `S3_SECRET_ACCESS_KEY` | Secret Access Key |
+| `S3_REGION` | Region (ako ga nema: `auto`) |
+
+4. Deploy, pa probaj da dodaš logo u panelu. Ako upload javi grešku, dodaj `S3_FORCE_PATH_STYLE=1` i ponovo deploy.
+
+Bucket je privatan; javne slike (logo, vozila, galerija) aplikacija služi preko `/api/files/…`.
 
 ### Korak 4 – javni URL
 
