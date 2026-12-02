@@ -71,7 +71,7 @@ export function CompanyStatusCard({
           <CircleAlert className="size-5 shrink-0 text-amber-700" aria-hidden />
           <div>
             <h2 className="font-semibold">Profil treba dopuniti</h2>
-            <p className="text-sm">Razlog: „{rejectReason}"</p>
+            <p className="text-sm">Razlog: „{rejectReason}“</p>
           </div>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">

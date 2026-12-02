@@ -14,6 +14,37 @@ export const metadata: Metadata = { title: "Panel" };
 
 const DAY = 24 * 60 * 60 * 1000;
 
+/** Podaci kontrolne table; „sada" se računa ovde, ne u renderu. */
+async function loadDashboard(companyId: string) {
+  const now = Date.now();
+  const company = await db.company.findUniqueOrThrow({
+    where: { id: companyId },
+    select: {
+      id: true,
+      slug: true,
+      status: true,
+      onboardingStep: true,
+      rejectReason: true,
+      ratingAvg: true,
+      ratingCount: true,
+      _count: { select: { vehicles: true } },
+      vehicles: {
+        where: { isActive: true },
+        select: {
+          name: true,
+          documents: {
+            where: { expiresAt: { lte: new Date(now + 30 * DAY) } },
+            orderBy: { expiresAt: "asc" },
+            select: { id: true, type: true, label: true, expiresAt: true },
+          },
+        },
+      },
+    },
+  });
+
+  return { company, now };
+}
+
 export default async function PanelHomePage() {
   const user = await requireUser({ returnTo: "/panel" });
   const { active } = await getActiveCompany(user);
@@ -41,31 +72,7 @@ export default async function PanelHomePage() {
     );
   }
 
-  const company = await db.company.findUniqueOrThrow({
-    where: { id: active.companyId },
-    select: {
-      id: true,
-      slug: true,
-      status: true,
-      onboardingStep: true,
-      rejectReason: true,
-      ratingAvg: true,
-      ratingCount: true,
-      _count: { select: { vehicles: true } },
-      vehicles: {
-        where: { isActive: true },
-        select: {
-          name: true,
-          documents: {
-            where: { expiresAt: { lte: new Date(Date.now() + 30 * DAY) } },
-            orderBy: { expiresAt: "asc" },
-            select: { id: true, type: true, label: true, expiresAt: true },
-          },
-        },
-      },
-    },
-  });
-
+  const { company, now } = await loadDashboard(active.companyId);
   const reminders = company.vehicles.flatMap((v) =>
     v.documents.map((d) => ({ ...d, vehicle: v.name })),
   );
@@ -129,12 +136,12 @@ export default async function PanelHomePage() {
                 </span>
                 <span
                   className={
-                    r.expiresAt.getTime() < Date.now()
+                    r.expiresAt.getTime() < now
                       ? "text-destructive font-medium"
                       : "text-muted-foreground"
                   }
                 >
-                  {r.expiresAt.getTime() < Date.now() ? "isteklo " : "ističe "}
+                  {r.expiresAt.getTime() < now ? "isteklo " : "ističe "}
                   {formatDateOnly(r.expiresAt)}
                 </span>
               </li>

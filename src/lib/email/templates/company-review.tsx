@@ -33,7 +33,7 @@ export function CompanyRejectedEmail(props: {
         pregledali smo profil firme <strong>{props.companyName}</strong> i za sada ga ne možemo
         odobriti. Razlog:
       </EmailText>
-      <EmailText>„{props.reason}"</EmailText>
+      <EmailText>„{props.reason}“</EmailText>
       <EmailText>Ispravite profil u panelu i pošaljite ga ponovo na proveru.</EmailText>
       <EmailButton href={props.panelUrl}>Otvori panel</EmailButton>
     </EmailLayout>
