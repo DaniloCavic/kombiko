@@ -5,13 +5,15 @@
 // Posle instalacije Better Auth-a pokreni njegov CLI (generate) i uskladi ova četiri modela
 // ako tvoja verzija Better Auth-a traži drugačija polja.
 
+// Prisma 7: URL baze je u prisma.config.ts, a klijent se generiše u src/generated/prisma.
 generator client {
-  provider = "prisma-client-js"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // ─────────────────────────────── Enumi ───────────────────────────────
