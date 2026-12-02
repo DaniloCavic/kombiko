@@ -3,10 +3,13 @@ import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "@/generated/prisma/client";
-import { requireEnv } from "@/lib/env";
 
 function createPrismaClient() {
-  const adapter = new PrismaPg({ connectionString: requireEnv("DATABASE_URL") });
+  // Konekcija se otvara tek pri prvom upitu, pa `next build` radi i bez DATABASE_URL.
+  if (!process.env.DATABASE_URL && process.env.NEXT_PHASE !== "phase-production-build") {
+    console.warn("[db] DATABASE_URL nije postavljen – upiti u bazu neće raditi.");
+  }
+  const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
   return new PrismaClient({ adapter });
 }
 
