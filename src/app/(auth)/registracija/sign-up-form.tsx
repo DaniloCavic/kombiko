@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { FormError, FormField } from "@/components/forms/form-field";
+import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -111,9 +112,8 @@ export function SignUpForm() {
             error={errors.password?.message}
             hint="Najmanje 8 znakova."
           >
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="new-password"
               aria-invalid={!!errors.password}
               {...register("password")}
@@ -124,9 +124,8 @@ export function SignUpForm() {
             label="Ponovite lozinku"
             error={errors.passwordConfirm?.message}
           >
-            <Input
+            <PasswordInput
               id="passwordConfirm"
-              type="password"
               autoComplete="new-password"
               aria-invalid={!!errors.passwordConfirm}
               {...register("passwordConfirm")}
