@@ -27,9 +27,47 @@ const FEATURE_KEYS = [
   "gallery_30",
 ];
 
-const cities = [
-  { slug: "beograd", name: "Beograd", lat: 44.8125, lng: 20.4612, radiusKm: 15 },
-  { slug: "novi-sad", name: "Novi Sad", lat: 45.2671, lng: 19.8335, radiusKm: 10 },
+// Firme mogu biti iz bilo kog grada; upiti se u v1 primaju samo u pilot gradovima (isPilot).
+// Admin dodaje nove gradove u /admin/sifarnici (Sprint 5).
+const cities: {
+  slug: string;
+  name: string;
+  lat: number;
+  lng: number;
+  radiusKm: number;
+  isPilot?: boolean;
+}[] = [
+  { slug: "beograd", name: "Beograd", lat: 44.8125, lng: 20.4612, radiusKm: 15, isPilot: true },
+  { slug: "novi-sad", name: "Novi Sad", lat: 45.2671, lng: 19.8335, radiusKm: 10, isPilot: true },
+  { slug: "nis", name: "Niš", lat: 43.3209, lng: 21.8958, radiusKm: 10 },
+  { slug: "kragujevac", name: "Kragujevac", lat: 44.0128, lng: 20.9114, radiusKm: 10 },
+  { slug: "subotica", name: "Subotica", lat: 46.1003, lng: 19.6658, radiusKm: 8 },
+  { slug: "zrenjanin", name: "Zrenjanin", lat: 45.3816, lng: 20.3686, radiusKm: 8 },
+  { slug: "pancevo", name: "Pančevo", lat: 44.8708, lng: 20.6403, radiusKm: 8 },
+  { slug: "cacak", name: "Čačak", lat: 43.8914, lng: 20.3497, radiusKm: 8 },
+  { slug: "kraljevo", name: "Kraljevo", lat: 43.7258, lng: 20.6894, radiusKm: 8 },
+  { slug: "krusevac", name: "Kruševac", lat: 43.58, lng: 21.3339, radiusKm: 8 },
+  { slug: "novi-pazar", name: "Novi Pazar", lat: 43.1367, lng: 20.5122, radiusKm: 8 },
+  { slug: "smederevo", name: "Smederevo", lat: 44.6628, lng: 20.93, radiusKm: 7 },
+  { slug: "leskovac", name: "Leskovac", lat: 42.9981, lng: 21.9461, radiusKm: 7 },
+  { slug: "valjevo", name: "Valjevo", lat: 44.2751, lng: 19.8982, radiusKm: 7 },
+  { slug: "vranje", name: "Vranje", lat: 42.5514, lng: 21.9003, radiusKm: 7 },
+  { slug: "sabac", name: "Šabac", lat: 44.7489, lng: 19.6908, radiusKm: 7 },
+  { slug: "uzice", name: "Užice", lat: 43.8586, lng: 19.8488, radiusKm: 7 },
+  { slug: "sombor", name: "Sombor", lat: 45.7742, lng: 19.1122, radiusKm: 7 },
+  { slug: "pozarevac", name: "Požarevac", lat: 44.62, lng: 21.1872, radiusKm: 7 },
+  { slug: "pirot", name: "Pirot", lat: 43.1531, lng: 22.5861, radiusKm: 6 },
+  { slug: "zajecar", name: "Zaječar", lat: 43.9036, lng: 22.2847, radiusKm: 6 },
+  { slug: "kikinda", name: "Kikinda", lat: 45.8297, lng: 20.4653, radiusKm: 6 },
+  { slug: "sremska-mitrovica", name: "Sremska Mitrovica", lat: 44.9764, lng: 19.6122, radiusKm: 6 },
+  { slug: "jagodina", name: "Jagodina", lat: 43.9772, lng: 21.2611, radiusKm: 6 },
+  { slug: "vrsac", name: "Vršac", lat: 45.1167, lng: 21.3036, radiusKm: 6 },
+  { slug: "bor", name: "Bor", lat: 44.0747, lng: 22.0956, radiusKm: 6 },
+  { slug: "loznica", name: "Loznica", lat: 44.5333, lng: 19.2258, radiusKm: 6 },
+  { slug: "prokuplje", name: "Prokuplje", lat: 43.2342, lng: 21.5881, radiusKm: 6 },
+  { slug: "indjija", name: "Inđija", lat: 45.0483, lng: 20.0817, radiusKm: 6 },
+  { slug: "ruma", name: "Ruma", lat: 45.0081, lng: 19.8225, radiusKm: 6 },
+  { slug: "stara-pazova", name: "Stara Pazova", lat: 44.985, lng: 20.1608, radiusKm: 6 },
 ];
 
 const services = [
@@ -52,14 +90,19 @@ const settings: Record<string, Prisma.InputJsonValue> = {
   graceDays: 7,
   eurRateFallback: 117.2,
   paymentAccount: { accountNumber: "", recipientName: "", recipientAddress: "", model: "97" },
+  // SPEC 7: množilac spratova za usko i spiralno/strmo stepenište
+  stairsFactorNarrow: 1.25,
+  stairsFactorSpiral: 1.5,
+  clientNoShowLimit: 2,
 };
 
 async function seedBase() {
   for (const city of cities) {
+    const data = { ...city, isPilot: city.isPilot ?? false };
     await db.city.upsert({
       where: { slug: city.slug },
-      create: city,
-      update: { name: city.name, lat: city.lat, lng: city.lng },
+      create: data,
+      update: { name: data.name, lat: data.lat, lng: data.lng, isPilot: data.isPilot },
     });
   }
 
@@ -310,6 +353,7 @@ async function seedDemo() {
         ratingAvg: demo.rating[0],
         ratingCount: demo.rating[1],
         onboardingStep: 4,
+        cargoCapabilities: index % 2 === 0 ? ["heavy", "covered"] : ["covered"],
         members: { create: { userId: owner.id, role: "OWNER" } },
         areas: { create: [{ cityId: city.id }] },
         services: {

@@ -205,6 +205,7 @@ model City {
   lng       Float
   radiusKm  Float   @default(15) // "u gradu" = unutar ovog kruga od centra
   isActive  Boolean @default(true)
+  isPilot   Boolean @default(false) // upiti se primaju samo u pilot gradovima (v1: Beograd, Novi Sad)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -240,8 +241,8 @@ model Company {
   name          String
   slug          String        @unique
   description   String?
-  logoUrl       String?
-  coverUrl      String?
+  logoUrl       String?       // ključ u bucket-u (public/…), URL preko publicFileUrl()
+  coverUrl      String?       // ključ u bucket-u
   phone         String
   extraPhones   String[]      @default([]) // dodatni poslovni brojevi
   email         String
@@ -255,7 +256,8 @@ model Company {
   rejectReason  String?
   worksWeekends Boolean       @default(false)
   workingHours  Json?         // npr. { "mon": ["08:00","20:00"], ... }
-  gallery       String[]      @default([])
+  gallery       String[]      @default([]) // ključevi slika u bucket-u
+  cargoCapabilities String[]  @default([]) // SPEC 14: heavy, covered, refrigerated, flammable
   ratingAvg     Float         @default(0)
   ratingCount   Int           @default(0)
   onboardingStep Int          @default(0)
@@ -325,7 +327,7 @@ model Vehicle {
   hasLift        Boolean  @default(false) // rampa ili lift
   isRefrigerated Boolean  @default(false)
   hasTarp        Boolean  @default(false) // cerada
-  photos         String[] @default([])
+  photos         String[] @default([]) // ključevi slika u bucket-u
   isActive       Boolean  @default(true)  // samo aktivna vozila se naplaćuju
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
