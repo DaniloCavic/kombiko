@@ -24,6 +24,7 @@ Oko 14 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu (1
 - [ ] Onboarding čarobnjak u 4 koraka (F2)
 - [ ] Upload slika (presigned, smanjivanje na klijentu) – `storage.ts`, `/api/upload`
 - [ ] Profil firme u panelu + javna stranica `/f/[slug]` (F3, K3), bez javnog telefona
+- [ ] „Šta prevozimo": sposobnosti firme (teško, zatvoren kombi, hladnjača, zapaljivo), predlog iz vozila (F3, SPEC 14)
 - [ ] Vozila sa dokumentima (F4)
 - [ ] Cenovnik sa „primerom obračuna" (F5) i `pricing.ts` sa testovima
 - [ ] Admin A1: odobravanje firmi (email firmi)
@@ -35,7 +36,8 @@ Oko 14 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu (1
 - [ ] Početna (K1) i lista firmi po gradu i usluzi sa filterima i sortiranjem (K2), SEO metapodaci, sitemap
 - [ ] `geo.ts`: autocomplete adresa, geokodiranje, km preko OpenRouteService, keš
 - [ ] Formular upita u 6 koraka sa mapom i slikama (K4), Turnstile, limit 3 upita dnevno po telefonu
-- [ ] Detalji adresa: trotoar ili stan, stepenište kad nema lifta, prilaz kombijem; stvari sa oznakama lomljivo i dragoceno; uputstvo šta slikati, kategorija i napomena uz sliku (K4, migracija iz SPEC 13)
+- [ ] Detalji adresa: trotoar ili stan, stepenište kad nema lifta, prilaz kombijem; uputstvo šta slikati, kategorija i napomena uz sliku (K4, migracija iz SPEC 13)
+- [ ] Osobine tereta po stvari (`src/lib/cargo.ts` sa testovima), „Ostalo" uz obaveznu napomenu, automatske oznake, spisak zabranjenih stvari (SPEC 14)
 - [ ] Okvirna cena u formularu (K5)
 - [ ] Stranica „Upit je poslat" + email klijentu
 
@@ -43,7 +45,7 @@ Oko 14 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu (1
 
 ## Sprint 3 – Upiti i ponude (nedelje 6–7)
 
-- [ ] `matching.ts` sa testovima; slanje upita izabranoj firmi ili do N firmi
+- [ ] `matching.ts` sa testovima (uključujući filter po osobinama tereta, SPEC 14); slanje upita izabranoj firmi ili do N firmi
 - [ ] Panel: lista upita sa brojačem, detalj, VIEWED, slanje ponude, odbijanje (F6)
 - [ ] `/upit/[token]`: status, firme sa telefonima (PHONE_REVEAL), ponude, prihvatanje, otkazivanje (K6)
 - [ ] Poređenje ponuda: ocena, broj poslova, poslednje ocene, pouzdanost, sortiranje po ceni ili oceni (K6)

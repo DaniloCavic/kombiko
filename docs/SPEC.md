@@ -41,9 +41,10 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
    - **gde se preuzima/ostavlja**: „ispred zgrade / na trotoaru" (`CURB`) ili „u stanu / kući" (`DOOR`);
    - sprat i lift; **ako nema lifta ili se ne ide liftom**: kakvo je stepenište (obično, usko, spiralno/strmo, spoljno);
    - **prilaz kombijem**: da, ograničen (uska ulica, pešačka zona, rampa, visina) ili ne; udaljenost parkinga u m.
-3. Šta se prevozi: opis + brzi izbor stvari sa količinom (krevet, ormar, frižider, veš mašina, šporet, kauč, sto, stolice, kutije, ostalo). Uz svaku stavku oznake **„lomljivo"** i **„dragoceno"** i kratka napomena. Polje „Dragocene ili posebne stvari" (npr. klavir, umetnina, sef) sa opisom.
+3. Šta se prevozi: opis + brzi izbor stvari sa količinom (krevet, ormar, frižider, veš mašina, šporet, kauč, sto, stolice, kutije, ostalo). Uz svaku stavku dugme **„Posebno?"** otvara **osobine tereta** (odeljak 14, više izbora) i napomenu; neke stvari ih dobijaju same (frižider → „mora uspravno", klavir → „teško"). Uz **„Ostalo / posebno"** napomena je obavezna (npr. „baloni sa helijumom – osetljivi na toplotu i pritisak, ne gnječiti"). Pre slanja forma prikazuje šta se ne prevozi preko Kombika (14).
    - **Slike (do 10)**: forma navodi šta da se slika: prilaz i ulaz, stepenište, krupne stvari, lomljive i dragocene stvari. Uz svaku sliku izbor kategorije i napomena (npr. „ormar se ne rasklapa").
    - Napomena klijentu: „Kombiko ne osigurava stvari. Za dragocene stvari dogovorite uslove sa firmom pre prevoza."
+   - Ako upit ima osobinu koju nijedna firma u gradu ne prihvata, forma to kaže pre slanja i predlaže da se upit ipak pošalje uz napomenu.
 4. Dodatno: radnici (0–4), demontaža/montaža, pakovanje. Ovde se prikazuje okvirna cena (K5).
 5. Kontakt: ime, telefon, email, napomena, obavezna saglasnost sa uslovima i privatnošću.
 6. Kome ide: izabranoj firmi ili „Pošalji do 3 firme u mom gradu" (broj iz `Setting.maxRecipientsPerRequest`, podrazumevano 3).
@@ -74,7 +75,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 **F2. Onboarding čarobnjak** (može da se nastavi kasnije, `onboardingStep`): 1) logo, opis, radno vreme; 2) usluge i gradovi rada, vikend; 3) bar jedno vozilo; 4) cenovnik. Profil ide adminu na odobrenje kad ima vozilo i cenovnik.
 
-**F3. Profil `/panel/profil`**: sva javna polja, galerija (Osnovni do 10 slika, Pro do 30), dugme „Podeli profil" (Viber, WhatsApp, Facebook, kopiraj link).
+**F3. Profil `/panel/profil`**: sva javna polja, **„Šta prevozimo"** (osobine tereta koje firma prihvata, odeljak 14; deo se popunjava sam iz vozila: hladnjača, cerada/zatvoren, rampa/lift), galerija (Osnovni do 10 slika, Pro do 30), dugme „Podeli profil" (Viber, WhatsApp, Facebook, kopiraj link).
 
 **F4. Vozila `/panel/vozila`**: naziv, tablice (nisu javne), nosivost kg, zapremina m³, dimenzije cm, rampa/lift, hladnjača, cerada, slike, aktivno da/ne, dokumenti sa datumom isteka (registracija, tehnički, osiguranje, ostalo).
 
@@ -160,7 +161,7 @@ raspon = [cena × 0,85 ; cena × 1,15], zaokruženo na 100 din
 
 **Poklapanje sa praznom turom** (`src/lib/return-trips.ts`, čista funkcija + testovi): tura odgovara upitu ako je preuzimanje unutar `odstupanje` km od polazišta ture, dostava unutar `odstupanje` km od odredišta, a datum upita u prozoru polaska ture (ili je upit „fleksibilan" ±2 dana).
 
-**Izbor firmi za upit** (`src/lib/matching.ts`): firme ACTIVE, sa pretplatom TRIAL/ACTIVE/GRACE, koje rade u gradu upita, nude uslugu i imaju aktivno vozilo nosivosti ≥ procena (v1: bez filtera nosivosti ako klijent nije naveo). Redosled: Pro i TRIAL prvo, pa ocena, pa prosečno vreme odgovora; rotacija: firma koja je u poslednja 24 h dobila ≥ 5 upita ide na kraj. Uzmi prvih N (`maxRecipientsPerRequest`).
+**Izbor firmi za upit** (`src/lib/matching.ts`): firme ACTIVE, sa pretplatom TRIAL/ACTIVE/GRACE, koje rade u gradu upita, nude uslugu, **prihvataju sve osobine tereta iz upita koje traže posebnu sposobnost** (odeljak 14, kolona „Firma mora") i imaju aktivno vozilo nosivosti ≥ procena (v1: bez filtera nosivosti ako klijent nije naveo). Redosled: Pro i TRIAL prvo, pa ocena, pa prosečno vreme odgovora; rotacija: firma koja je u poslednja 24 h dobila ≥ 5 upita ide na kraj. Uzmi prvih N (`maxRecipientsPerRequest`).
 
 **Statusi**
 
@@ -235,7 +236,8 @@ Ne menja se sada ručno: svaka dopuna ide kroz `prisma migrate dev` u sprintu u 
 | Model | Dopuna | Sprint |
 | --- | --- | --- |
 | `RequestAddress` | `handover` (`CURB` / `DOOR`), `stairsType` (`STANDARD` / `NARROW` / `SPIRAL` / `OUTSIDE`, null ako ima lifta), `vanAccess` (`YES` / `LIMITED` / `NO`), `accessNote` | 2 |
-| `Request` | `items` JSON dobija `fragile`, `valuable`, `note` po stavci; `valuablesNote`; `returnTripId` (veza sa praznom turom) | 2, 6 |
+| `Request` | `items` JSON po stavci: `key`, `qty`, `attributes` (ključevi iz odeljka 14), `note` (obavezna uz `other`); `valuablesNote`; `returnTripId` (veza sa praznom turom) | 2, 6 |
+| `Company` | `cargoCapabilities` (lista ključeva iz odeljka 14 koje firma prihvata) | 1 |
 | `RequestPhoto` | `category` (`ACCESS` / `STAIRS` / `LARGE_ITEM` / `FRAGILE` / `OTHER`), `note` | 2 |
 | `Review` | `damageReported`, `damageDescription`, `damagePhotoKeys`, `replyPhotoKeys`; status spora | 4 |
 | `Incident` (novi) | `jobId` ili `requestId`, `companyId`, `kind` (`CLIENT_NO_SHOW` / `CLIENT_LATE_CANCEL` / `COMPANY_NO_SHOW` / `COMPANY_LATE_CANCEL`), opis, odgovor druge strane, `status` (`OPEN` / `CONFIRMED` / `DISMISSED`), `customerPhone` (interno, za blokadu) | 4 |
@@ -243,3 +245,27 @@ Ne menja se sada ručno: svaka dopuna ide kroz `prisma migrate dev` u sprintu u 
 | `Job` | `cancelReason` (`CLIENT_NO_SHOW` / `CLIENT_LATE_CANCEL` / `COMPANY` / `MUTUAL`) | 4 |
 | `ReturnTrip` (novi) | `companyId`, `vehicleId`, od/do (naziv, lat, lng), `departFrom`, `departTo`, `freeSpace` (`FULL` / `PARTIAL`), `freeVolumeM3`, `maxDetourKm`, `priceType` (`FIXED` / `DISCOUNT`), `fixedPrice`, `discountPct`, `note`, `status` (`OPEN` / `BOOKED` / `EXPIRED` / `CANCELLED`) | 6 |
 | `Setting` | `clientNoShowLimit = 2`, `stairsFactorNarrow = 1.25`, `stairsFactorSpiral = 1.5` | 2, 4 |
+- **2.12.2026. – Osobine tereta** (odeljak 14): proširena lista umesto samo lomljivo/dragoceno; „Ostalo / posebno" uz obaveznu napomenu; firme označavaju šta prihvataju, a upit ide samo firmama koje mogu da ga prevezu; spisak zabranjenih stvari. Pravnu stranu (ADR, odgovornost) proverava advokat pre lansiranja.
+
+## 14. Osobine tereta
+
+Ključevi su u kodu (`src/lib/cargo.ts`, Sprint 2), tekstovi za korisnika na srpskom. Klijent može da izabere više osobina po stvari.
+
+| Ključ | Oznaka | Primeri | Firma mora | Sama se uključi za |
+| --- | --- | --- | --- | --- |
+| `fragile` | Lomljivo | staklo, ogledala, keramika, TV | – | TV, ogledalo |
+| `valuable` | Dragoceno | umetnine, antikviteti, kolekcije | – | – |
+| `heavy` | Teško (preko 100 kg) | klavir, sef, kada od livenog gvožđa | `heavy` (oprema i radnici) | klavir, sef |
+| `bulky` | Glomazno / ne rasklapa se | kauč, ormar u komadu | – | – |
+| `upright` | Mora uspravno | frižider, zamrzivač, veš mašina | – | frižider, veš mašina, zamrzivač |
+| `liquid` | Tečnost / može da iscuri | boje, ulja, akvarijum | – | akvarijum |
+| `moisture` | Osetljivo na vlagu i kišu | elektronika, dušeci, papiri | `covered` (zatvoren kombi ili cerada) | – |
+| `temperature` | Osetljivo na toplotu ili hladnoću | sveće, baloni sa helijumom, lekovi, vosak | `covered` | – |
+| `perishable` | Kvarljivo / mora hlađeno | hrana, cveće | `refrigerated` (hladnjača) | – |
+| `plants` | Biljke | saksije, drveće u kaci | – | – |
+| `flammable` | Zapaljivo / gasne boce | boje i razređivači, gorivo, plinske boce | `flammable` (ADR ili dogovor) | plinska boca |
+| `other` | Ostalo / posebno | sve što nije gore | – | – |
+
+- Uz `other` napomena je obavezna; uz `valuable` i `flammable` forma traži kratak opis.
+- Firma u profilu bira sposobnosti: `heavy`, `covered`, `refrigerated`, `flammable`. `covered` i `refrigerated` se predlažu iz vozila (cerada/zatvoren, hladnjača); `heavy` i `flammable` firma potvrđuje sama.
+- **Ne prevozi se preko Kombika** (forma to prikazuje pre slanja, isto u uslovima korišćenja): eksplozivi i pirotehnika, oružje i municija, otrovne, korozivne i radioaktivne materije, droge i druge nelegalne stvari, žive životinje. Tačan spisak i usklađenost sa propisima o prevozu opasnog tereta (ADR) proverava advokat pre lansiranja.
