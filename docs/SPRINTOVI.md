@@ -14,7 +14,7 @@ Oko 14 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu (1
 - [x] `/api/health`, `.env.example`, `README.md` sa uputstvom za Windows
 - [x] Uputstvo za Railway (u README): projekat, okruženja, Postgres, bucket, varijable, pre-deploy migracija
 
-> Kod je gotov (2.12.2026.); ostaje provera na staging-u posle podešavanja Railway-a (README, odeljak 2).
+> Završeno 3.12.2026.: proveren na staging-u (registracija, potvrda emaila, panel, admin, reset lozinke, demo firme).
 
 **Gotovo kad:** na staging URL-u može da se registruje nalog, potvrdi email, uloguje i vidi prazan `/panel`; admin iz seed-a vidi prazan `/admin`.
 
