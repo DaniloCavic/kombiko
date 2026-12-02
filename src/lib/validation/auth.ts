@@ -15,15 +15,16 @@ const passwordSchema = z
   .min(PASSWORD_MIN_LENGTH, `Lozinka mora imati bar ${PASSWORD_MIN_LENGTH} znakova.`)
   .max(128, "Lozinka može imati najviše 128 znakova.");
 
-export const signUpSchema = z
-  .object({
-    name: z.string().trim().min(2, "Unesite ime i prezime.").max(100, "Ime je predugačko."),
-    email: emailSchema,
-    phone: phoneSchema,
-    password: passwordSchema,
-    passwordConfirm: z.string(),
-    acceptTerms: z.literal(true, { error: "Morate prihvatiti uslove korišćenja." }),
-  })
+export const signUpObject = z.object({
+  name: z.string().trim().min(2, "Unesite ime i prezime.").max(100, "Ime je predugačko."),
+  email: emailSchema,
+  phone: phoneSchema,
+  password: passwordSchema,
+  passwordConfirm: z.string(),
+  acceptTerms: z.literal(true, { error: "Morate prihvatiti uslove korišćenja." }),
+});
+
+export const signUpSchema = signUpObject
   .refine((data) => data.password === data.passwordConfirm, {
     message: "Lozinke se ne poklapaju.",
     path: ["passwordConfirm"],
