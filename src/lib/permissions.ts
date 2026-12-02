@@ -99,6 +99,23 @@ export async function getMemberships(userId: string): Promise<CompanyMembership[
 }
 
 /**
+ * Uloga korisnika u firmi bez preusmeravanja (za API rute koje vraćaju JSON).
+ * Admin ima pristup svakoj firmi.
+ */
+export async function getCompanyAccess(
+  user: CurrentUser,
+  companyId: string,
+): Promise<MemberRole | "ADMIN" | null> {
+  if (!companyId) return null;
+  const membership = await db.companyMember.findUnique({
+    where: { companyId_userId: { companyId, userId: user.id } },
+    select: { role: true },
+  });
+  if (membership) return membership.role;
+  return user.role === "ADMIN" ? "ADMIN" : null;
+}
+
+/**
  * Proverava da je prijavljen korisnik član date firme (opciono sa određenom ulogom).
  * Admin ima pristup svakoj firmi. Inače 404.
  */

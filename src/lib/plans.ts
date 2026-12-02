@@ -61,3 +61,25 @@ export function isSubscriptionLive(subscription: SubscriptionLike | null | undef
       subscription.status === "GRACE")
   );
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Pretplata pri registraciji firme (SPEC F1, odluka 2.12.2026.):
+ * probni period 30 dana sa Pro funkcijama, osim ako je PIB ili telefon već iskoristio probni period –
+ * tada EXPIRED odmah, pa firma bira paket.
+ */
+export function initialSubscription(input: {
+  trialAlreadyClaimed: boolean;
+  now: Date;
+  trialDays: number;
+}): { status: SubscriptionStatus; planCode: PlanCode; trialEndsAt: Date } {
+  if (input.trialAlreadyClaimed) {
+    return { status: "EXPIRED", planCode: "BASIC", trialEndsAt: input.now };
+  }
+  return {
+    status: "TRIAL",
+    planCode: "PRO",
+    trialEndsAt: new Date(input.now.getTime() + input.trialDays * DAY_MS),
+  };
+}

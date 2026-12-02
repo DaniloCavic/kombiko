@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FEATURE_KEYS, hasFeature, isSubscriptionLive } from "./plans";
+import { FEATURE_KEYS, hasFeature, initialSubscription, isSubscriptionLive } from "./plans";
 
 describe("hasFeature", () => {
   it("bez pretplate nema Pro funkcija", () => {
@@ -42,5 +42,25 @@ describe("isSubscriptionLive", () => {
     expect(isSubscriptionLive({ planCode: "BASIC", status: "GRACE" })).toBe(true);
     expect(isSubscriptionLive({ planCode: "PRO", status: "EXPIRED" })).toBe(false);
     expect(isSubscriptionLive(null)).toBe(false);
+  });
+});
+
+describe("initialSubscription", () => {
+  const now = new Date("2026-12-03T10:00:00Z");
+
+  it("nova firma dobija 30 dana probnog perioda na Pro paketu", () => {
+    expect(initialSubscription({ trialAlreadyClaimed: false, now, trialDays: 30 })).toEqual({
+      status: "TRIAL",
+      planCode: "PRO",
+      trialEndsAt: new Date("2027-01-02T10:00:00Z"),
+    });
+  });
+
+  it("ako je probni period već iskorišćen: EXPIRED odmah", () => {
+    expect(initialSubscription({ trialAlreadyClaimed: true, now, trialDays: 30 })).toEqual({
+      status: "EXPIRED",
+      planCode: "BASIC",
+      trialEndsAt: now,
+    });
   });
 });
