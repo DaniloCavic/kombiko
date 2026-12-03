@@ -26,7 +26,9 @@ import {
   type PriceList,
   priceRange,
 } from "@/lib/pricing";
+import { CLIENT_CANCEL_REASONS } from "@/lib/jobs";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { getSetting } from "@/lib/settings";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { isDraftPhotoKey, type RequestInput, requestSchema } from "@/lib/validation/request";
 import { normalizePhone } from "@/lib/validation/phone";
@@ -90,6 +92,21 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
       ok: false,
       error:
         "Sa ovim brojem telefona danas su već poslata 3 upita. Pokušajte sutra ili nas kontaktirajte.",
+    };
+  }
+
+  // F7: broj sa kojim je klijent 2 puta „nije bio na adresi“ ili otkazao u poslednji čas se blokira.
+  const [strikes, strikeLimit] = await Promise.all([
+    db.job.count({
+      where: { cancelReason: { in: [...CLIENT_CANCEL_REASONS] }, customer: { phone } },
+    }),
+    getSetting<number>("clientNoShowLimit", 2),
+  ]);
+  if (strikes >= strikeLimit) {
+    return {
+      ok: false,
+      error:
+        "Sa ovog broja trenutno ne može da se pošalje upit jer su firme prijavile neodržane dogovore. Ako mislite da je greška, pišite nam preko stranice Kontakt.",
     };
   }
 

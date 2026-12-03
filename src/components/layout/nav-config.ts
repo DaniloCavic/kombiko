@@ -27,19 +27,19 @@ export type NavItem = {
   mobile?: boolean;
 };
 
-// Donji meni (mobile): stavke koje se najčešće koriste u kombiju; od Sprinta 4 tu idu i Poslovi.
+// Donji meni (mobile): ono što se koristi u kombiju – upiti, plan dana i poslovi; ostalo je u „Više".
 export const panelNav: NavItem[] = [
   { href: "/panel", label: "Početna", icon: LayoutDashboard, ready: true, mobile: true },
   { href: "/panel/upiti", label: "Upiti", icon: Inbox, ready: true, mobile: true },
-  { href: "/panel/kalendar", label: "Kalendar", icon: CalendarDays, ready: false },
-  { href: "/panel/poslovi", label: "Poslovi", icon: ClipboardList, ready: false },
+  { href: "/panel/kalendar", label: "Kalendar", icon: CalendarDays, ready: true, mobile: true },
+  { href: "/panel/poslovi", label: "Poslovi", icon: ClipboardList, ready: true, mobile: true },
   { href: "/panel/ture", label: "Prazne ture", icon: Route, ready: false },
-  { href: "/panel/vozila", label: "Vozila", icon: Truck, ready: true, mobile: true },
+  { href: "/panel/vozila", label: "Vozila", icon: Truck, ready: true },
   { href: "/panel/cenovnik", label: "Cenovnik", icon: Tags, ready: true },
-  { href: "/panel/klijenti", label: "Klijenti", icon: Users, ready: false },
+  { href: "/panel/klijenti", label: "Klijenti", icon: Users, ready: true },
   { href: "/panel/troskovi", label: "Troškovi", icon: Wallet, ready: false },
   { href: "/panel/ocene", label: "Ocene", icon: Star, ready: false },
-  { href: "/panel/profil", label: "Profil firme", icon: Building2, ready: true, mobile: true },
+  { href: "/panel/profil", label: "Profil firme", icon: Building2, ready: true },
   { href: "/panel/paket", label: "Paket", icon: CreditCard, ready: false },
 ];
 

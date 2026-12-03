@@ -45,6 +45,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
         addresses: { orderBy: { position: "asc" } },
         photos: { orderBy: { position: "asc" }, select: { id: true, note: true } },
         offers: { where: { companyId: company.companyId } },
+        job: { select: { id: true, companyId: true } },
         _count: { select: { recipients: true } },
       },
     }),
@@ -115,6 +116,14 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
                   ? "Klijent je otkazao upit."
                   : "Čeka odluku klijenta."}
           </p>
+          {request.job && request.job.companyId === company.companyId ? (
+            <Link
+              href={`/panel/poslovi/${request.job.id}`}
+              className="text-brand font-medium underline"
+            >
+              Otvori posao
+            </Link>
+          ) : null}
         </section>
       ) : recipient.status === "DECLINED" ? (
         <p className="bg-muted rounded-xl p-4 text-sm">

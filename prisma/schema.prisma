@@ -109,6 +109,14 @@ enum JobStatus {
   CANCELLED
 }
 
+/// Razlog otkazivanja posla (F7). CLIENT_* ulaze u pouzdanost (K9) i blokadu broja klijenta.
+enum JobCancelReason {
+  CLIENT_NO_SHOW
+  CLIENT_LAST_MINUTE
+  COMPANY
+  CHANGED_AGREEMENT
+}
+
 enum PaymentMethod {
   CASH
   BANK_TRANSFER
@@ -539,7 +547,13 @@ model Job {
   agreedAmount  Int?           // din
   paidAmount    Int?           // din, upisuje se na završetku
   paymentMethod PaymentMethod?
+  description   String?        // šta se prevozi (ručni posao); za posao iz upita detalji su u upitu
+  note          String?        // interna napomena firme (vozaču), klijent je ne vidi
   status        JobStatus      @default(SCHEDULED)
+  startedAt     DateTime?
+  cancelReason  JobCancelReason?
+  cancelNote    String?
+  cancelledAt   DateTime?
   reviewToken   String?        @unique
   completedAt   DateTime?
   createdAt     DateTime       @default(now())

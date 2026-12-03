@@ -7,7 +7,8 @@ import { CompanyStatusCard } from "@/components/company/company-status";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/lib/db";
-import { formatDateOnly } from "@/lib/format";
+import { addDays, formatDateOnly, fromDateInputValue, todayInBelgrade } from "@/lib/format";
+import { weekStart } from "@/lib/jobs";
 import { getActiveCompany, requireUser } from "@/lib/permissions";
 import { countNewRequests } from "@/server/queries/requests";
 
@@ -44,7 +45,28 @@ async function loadDashboard(companyId: string) {
     },
   });
 
-  return { company, now, newRequests: await countNewRequests(companyId) };
+  const today = todayInBelgrade();
+  const [newRequests, jobsThisWeek, jobsToday] = await Promise.all([
+    countNewRequests(companyId),
+    db.job.count({
+      where: {
+        companyId,
+        status: { in: ["SCHEDULED", "IN_PROGRESS", "DONE"] },
+        date: {
+          gte: fromDateInputValue(weekStart(today)),
+          lte: fromDateInputValue(addDays(weekStart(today), 6)),
+        },
+      },
+    }),
+    db.job.count({
+      where: {
+        companyId,
+        status: { in: ["SCHEDULED", "IN_PROGRESS"] },
+        date: fromDateInputValue(today),
+      },
+    }),
+  ]);
+  return { company, now, newRequests, jobsThisWeek, jobsToday };
 }
 
 export default async function PanelHomePage() {
@@ -74,7 +96,9 @@ export default async function PanelHomePage() {
     );
   }
 
-  const { company, now, newRequests } = await loadDashboard(active.companyId);
+  const { company, now, newRequests, jobsThisWeek, jobsToday } = await loadDashboard(
+    active.companyId,
+  );
   const reminders = company.vehicles.flatMap((v) =>
     v.documents.map((d) => ({ ...d, vehicle: v.name })),
   );
@@ -87,7 +111,12 @@ export default async function PanelHomePage() {
 
   const tiles = [
     { label: "Novi upiti", value: String(newRequests), icon: Inbox, href: "/panel/upiti" },
-    { label: "Poslovi ove nedelje", value: "0", icon: CalendarDays },
+    {
+      label: "Poslovi ove nedelje",
+      value: jobsToday ? `${jobsThisWeek} (danas ${jobsToday})` : String(jobsThisWeek),
+      icon: CalendarDays,
+      href: "/panel/kalendar",
+    },
     { label: "Vozila", value: String(company._count.vehicles), icon: Truck },
     {
       label: "Ocena",

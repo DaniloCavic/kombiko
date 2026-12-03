@@ -59,12 +59,16 @@ Oko 14 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu (1
 
 ## Sprint 4 – Poslovi (nedelje 8–9)
 
-- [ ] Posao iz prihvaćene ponude i ručno dodavanje posla (F7)
-- [ ] Kalendar po danu i nedelji, statusi, dodela vozila, završavanje sa naplatom
-- [ ] Klijenti (F8)
+Radi se u dva dela: **A** poslovi, kalendar, plan dana, PDF-ovi i klijenti; **B** ocene, oštećenja, pouzdanost i sporovi.
+
+- [x] Posao iz prihvaćene ponude i ručno dodavanje posla (F7)
+- [x] Kalendar po danu i nedelji, statusi, dodela vozila, završavanje sa naplatom
+- [x] Plan dana za vozača (redosled, „Sledeće“, „Vodi me“, Krenuo/Završeno) i PDF plana dana
+- [x] PDF potvrda o preuzimanju i predaji (tovarni list) sa potpisima
+- [x] Klijenti (F8)
 - [ ] Ocene: email sa linkom, `/ocena/[token]`, preračun proseka, odgovor firme (K7, F12)
 - [ ] Prijava oštećenja uz ocenu (opis javno, slike privatno) i „firma nije došla" na `/upit/[token]` (K6, K7)
-- [ ] Otkazivanje posla sa razlogom; „klijent nije bio na adresi / otkazao u poslednji čas", email klijentu, blokada broja posle 2 slučaja (F7)
+- [x] Otkazivanje posla sa razlogom; „klijent nije bio na adresi / otkazao u poslednji čas", email klijentu, blokada broja posle 2 slučaja (F7) – skidanje blokade i prigovor klijenta idu sa sporovima (deo B)
 - [ ] Pouzdanost firme na profilu, kartici i uz ponude (K9)
 - [ ] Sporovi: „Zatraži uklanjanje" sa dokazima, oznaka „Osporeno", admin odluka i emailovi (F12, A4)
 
