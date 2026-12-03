@@ -8,6 +8,7 @@ import { createElement } from "react";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email/send";
 import { JobCancelledClientEmail } from "@/lib/email/templates/job";
+import { ReviewRequestEmail } from "@/lib/email/templates/reputation";
 import { appUrl } from "@/lib/env";
 import { formatDateOnly, fromDateInputValue, toDateInputValue } from "@/lib/format";
 import { canDo, CANCEL_REASONS, isWithin24h, type JobStatusKey } from "@/lib/jobs";
@@ -41,7 +42,7 @@ async function companyJob(companyId: string, jobId: string) {
       date: true,
       time: true,
       company: { select: { name: true } },
-      customer: { select: { name: true, email: true } },
+      customer: { select: { name: true, email: true, phone: true } },
     },
   });
 }
@@ -159,7 +160,7 @@ export async function startJob(companyId: string, jobId: string): Promise<Action
   return { ok: true };
 }
 
-/** „Završeno“ sa naplatom. Link za ocenu klijentu stiže u delu B Sprinta 4 (token se pravi sada). */
+/** „Završeno“ sa naplatom; klijent dobija link za ocenu (K7). */
 export async function completeJob(
   companyId: string,
   jobId: string,
@@ -179,6 +180,32 @@ export async function completeJob(
     },
   });
   if (r.count !== 1) return { ok: false, error: "Posao je već završen ili otkazan." };
+
+  // K7: link za ocenu samo za posao preko Kombika (ručne poslove firma unosi sama, pa bi ocene mogle biti lažne).
+  const job = await db.job.findUnique({
+    where: { id: jobId },
+    select: {
+      requestId: true,
+      reviewToken: true,
+      company: { select: { name: true } },
+      customer: { select: { name: true, email: true } },
+    },
+  });
+  if (job?.requestId && job.customer?.email && job.reviewToken) {
+    await sendEmail({
+      to: job.customer.email,
+      subject: `Kako je prošlo sa firmom ${job.company.name}?`,
+      template: "review_request_client",
+      entityId: jobId,
+      once: true,
+      react: createElement(ReviewRequestEmail, {
+        name: job.customer.name.split(" ")[0],
+        companyName: job.company.name,
+        url: `${appUrl()}/ocena/${job.reviewToken}`,
+        appUrl: appUrl(),
+      }),
+    });
+  }
   refresh();
   return { ok: true };
 }
@@ -209,17 +236,41 @@ export async function cancelJob(
     };
   }
 
-  await db.job.update({
-    where: { id: job.id },
-    data: {
-      status: "CANCELLED",
-      cancelReason: reason,
-      cancelNote: note || null,
-      cancelledAt: new Date(),
-    },
-  });
-
   const meta = CANCEL_REASONS.find((r) => r.key === reason)!;
+  // K9: razlozi klijenta uvek (i za blokadu broja); otkazivanje firme samo za posao preko Kombika.
+  const incidentKind =
+    reason === "CLIENT_NO_SHOW"
+      ? ("CLIENT_NO_SHOW" as const)
+      : reason === "CLIENT_LAST_MINUTE"
+        ? ("CLIENT_LATE_CANCEL" as const)
+        : reason === "COMPANY" && job.requestId
+          ? ("COMPANY_LATE_CANCEL" as const)
+          : null;
+  const objectionToken = meta.client ? randomBytes(24).toString("base64url") : null;
+
+  await db.$transaction(async (tx) => {
+    await tx.job.update({
+      where: { id: job.id },
+      data: {
+        status: "CANCELLED",
+        cancelReason: reason,
+        cancelNote: note || null,
+        cancelledAt: new Date(),
+      },
+    });
+    if (incidentKind) {
+      await tx.incident.create({
+        data: {
+          companyId,
+          jobId: job.id,
+          kind: incidentKind,
+          description: note || null,
+          customerPhone: meta.client ? (job.customer?.phone ?? null) : null,
+          objectionToken,
+        },
+      });
+    }
+  });
   if (job.customer?.email) {
     await sendEmail({
       to: job.customer.email,
@@ -234,6 +285,7 @@ export async function cancelJob(
         dateText: `${formatDateOnly(job.date)}${job.time ? ` u ${job.time}` : ""}`,
         reasonText: meta.label.toLowerCase(),
         clientReason: meta.client,
+        objectionUrl: objectionToken ? `${appUrl()}/prigovor/${objectionToken}` : null,
         note: note || null,
       }),
     });

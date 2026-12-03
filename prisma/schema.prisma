@@ -171,15 +171,15 @@ enum NotificationStatus {
 // ─────────────────────── Nalozi (Better Auth) ───────────────────────
 
 model User {
-  id            String    @id
+  id            String   @id
   name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false)
+  email         String   @unique
+  emailVerified Boolean  @default(false)
   image         String?
   phone         String?
-  role          UserRole  @default(USER)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  role          UserRole @default(USER)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   sessions    Session[]
   accounts    Account[]
@@ -238,27 +238,27 @@ model Verification {
 // ─────────────────────────── Šifarnici ───────────────────────────
 
 model City {
-  id        String  @id @default(uuid())
+  id        String   @id @default(uuid())
   name      String
-  slug      String  @unique
+  slug      String   @unique
   lat       Float
   lng       Float
-  radiusKm  Float   @default(15) // "u gradu" = unutar ovog kruga od centra
-  isActive  Boolean @default(true)
-  isPilot   Boolean @default(false) // upiti se primaju samo u pilot gradovima (v1: Beograd, Novi Sad)
+  radiusKm  Float    @default(15) // "u gradu" = unutar ovog kruga od centra
+  isActive  Boolean  @default(true)
+  isPilot   Boolean  @default(false) // upiti se primaju samo u pilot gradovima (v1: Beograd, Novi Sad)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  companies     Company[]
-  requests      Request[]
+  companies Company[]
+  requests  Request[]
 }
 
 model ServiceType {
-  id        String  @id @default(uuid())
+  id        String   @id @default(uuid())
   name      String
-  slug      String  @unique
-  sortOrder Int     @default(0)
-  isActive  Boolean @default(true)
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -276,34 +276,34 @@ model Setting {
 // ─────────────────────────── Firme ───────────────────────────
 
 model Company {
-  id            String        @id @default(uuid())
-  name          String
-  slug          String        @unique
-  description   String?
-  logoUrl       String?       // ključ u bucket-u (public/…), URL preko publicFileUrl()
-  coverUrl      String?       // ključ u bucket-u
-  phone         String
-  extraPhones   String[]      @default([]) // dodatni poslovni brojevi
-  email         String
-  cityId        String
-  city          City          @relation(fields: [cityId], references: [id])
-  pib           String?
-  mb            String?
-  isVerified    Boolean       @default(false) // "Registrovana firma" – PIB proverio admin
-  isFeatured    Boolean       @default(false)
-  status        CompanyStatus @default(PENDING)
-  rejectReason  String?
-  worksWeekends Boolean       @default(false)
-  workingHours  Json?         // npr. { "mon": ["08:00","20:00"], ... }
-  gallery       String[]      @default([]) // ključevi slika u bucket-u
-  cargoCapabilities String[]  @default([]) // SPEC 14: heavy, covered, refrigerated, flammable
-  serviceRadiusKm Int?        @default(100) // koliko daleko od sedišta ide; null = cela Srbija
-  otherServices String?       // slobodan opis ostalih usluga
-  ratingAvg     Float         @default(0)
-  ratingCount   Int           @default(0)
-  onboardingStep Int          @default(0)
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id                String        @id @default(uuid())
+  name              String
+  slug              String        @unique
+  description       String?
+  logoUrl           String? // ključ u bucket-u (public/…), URL preko publicFileUrl()
+  coverUrl          String? // ključ u bucket-u
+  phone             String
+  extraPhones       String[]      @default([]) // dodatni poslovni brojevi
+  email             String
+  cityId            String
+  city              City          @relation(fields: [cityId], references: [id])
+  pib               String?
+  mb                String?
+  isVerified        Boolean       @default(false) // "Registrovana firma" – PIB proverio admin
+  isFeatured        Boolean       @default(false)
+  status            CompanyStatus @default(PENDING)
+  rejectReason      String?
+  worksWeekends     Boolean       @default(false)
+  workingHours      Json? // npr. { "mon": ["08:00","20:00"], ... }
+  gallery           String[]      @default([]) // ključevi slika u bucket-u
+  cargoCapabilities String[]      @default([]) // SPEC 14: heavy, covered, refrigerated, flammable
+  serviceRadiusKm   Int?          @default(100) // koliko daleko od sedišta ide; null = cela Srbija
+  otherServices     String? // slobodan opis ostalih usluga
+  ratingAvg         Float         @default(0)
+  ratingCount       Int           @default(0)
+  onboardingStep    Int           @default(0)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
 
   members       CompanyMember[]
   services      CompanyService[]
@@ -316,6 +316,8 @@ model Company {
   expenses      Expense[]
   reviews       Review[]
   contactEvents ContactEvent[]
+  incidents     Incident[]
+  disputes      Dispute[]
   subscription  Subscription?
   invoices      Invoice[]
 
@@ -345,23 +347,23 @@ model CompanyService {
 }
 
 model Vehicle {
-  id             String   @id @default(uuid())
+  id             String      @id @default(uuid())
   companyId      String
-  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  name           String   // npr. "Renault Master L3H2"
-  plate          String?  // nije javno
+  company        Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name           String // npr. "Renault Master L3H2"
+  plate          String? // nije javno
   payloadKg      Int
   volumeM3       Float?
   lengthCm       Int?
   widthCm        Int?
   heightCm       Int?
   bodyType       VehicleBody @default(VAN)
-  hasLift        Boolean  @default(false) // hidraulična rampa (podizna platforma)
-  isRefrigerated Boolean  @default(false)
-  photos         String[] @default([]) // ključevi slika u bucket-u
-  isActive       Boolean  @default(true)  // samo aktivna vozila se naplaćuju
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  hasLift        Boolean     @default(false) // hidraulična rampa (podizna platforma)
+  isRefrigerated Boolean     @default(false)
+  photos         String[]    @default([]) // ključevi slika u bucket-u
+  isActive       Boolean     @default(true) // samo aktivna vozila se naplaćuju
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
 
   documents VehicleDocument[]
   jobs      Job[]
@@ -375,10 +377,10 @@ model VehicleDocument {
   vehicleId      String
   vehicle        Vehicle             @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
   type           VehicleDocumentType
-  label          String?             // za OTHER
+  label          String? // za OTHER
   expiresAt      DateTime            @db.Date
   lastRemindedAt DateTime?
-  lastRemindDays Int?                // 30, 7 ili 1 – koji podsetnik je poslednji poslat
+  lastRemindDays Int? // 30, 7 ili 1 – koji podsetnik je poslednji poslat
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
 
@@ -389,10 +391,10 @@ model PriceList {
   id             String   @id @default(uuid())
   companyId      String   @unique
   company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  baseCity       Int      // polazna cena u gradu, din
-  perKm          Int      // din/km van grada
-  workerPerHour  Int      // din po radniku po satu
-  minPrice       Int      // din
+  baseCity       Int // polazna cena u gradu, din
+  perKm          Int // din/km van grada
+  workerPerHour  Int // din po radniku po satu
+  minPrice       Int // din
   perFloorNoLift Int      @default(0) // din po spratu bez lifta
   assemblyFee    Int      @default(0) // din, demontaža + montaža
   weekendPct     Int      @default(0) // % doplata vikend/noć
@@ -403,35 +405,35 @@ model PriceList {
 // ─────────────────────────── Upiti ───────────────────────────
 
 model Request {
-  id            String        @id @default(uuid())
-  publicToken   String        @unique // dug nasumičan token za /upit/[token]
-  serviceTypeId String
-  serviceType   ServiceType   @relation(fields: [serviceTypeId], references: [id])
-  cityId        String
-  city          City          @relation(fields: [cityId], references: [id])
-  date          DateTime      @db.Date
-  timeFrom      String?       // "09:00"
-  flexible      Boolean       @default(false)
-  description   String?
-  items         Json?         // [{ key, qty, attributes: [...SPEC 14], note }]
-  valuablesNote String?
-  targetCompanyId String?     // upit samo za jednu firmu (?firma=slug); null = do N firmi
-  workers       Int           @default(0)
-  needsAssembly Boolean       @default(false)
-  needsPacking  Boolean       @default(false)
-  customerName  String
-  customerPhone String
-  customerEmail String
-  note          String?
-  distanceKm    Float?
-  distanceIsEstimate Boolean @default(false) // vazdušna linija × 1,3 kad ruta nije dostupna
-  estimateMin   Int?          // din
-  estimateMax   Int?          // din
-  status        RequestStatus @default(NEW)
-  consentAt     DateTime
-  ipHash        String?       // za zaštitu od spama, ne čuvamo čist IP
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id                 String        @id @default(uuid())
+  publicToken        String        @unique // dug nasumičan token za /upit/[token]
+  serviceTypeId      String
+  serviceType        ServiceType   @relation(fields: [serviceTypeId], references: [id])
+  cityId             String
+  city               City          @relation(fields: [cityId], references: [id])
+  date               DateTime      @db.Date
+  timeFrom           String? // "09:00"
+  flexible           Boolean       @default(false)
+  description        String?
+  items              Json? // [{ key, qty, attributes: [...SPEC 14], note }]
+  valuablesNote      String?
+  targetCompanyId    String? // upit samo za jednu firmu (?firma=slug); null = do N firmi
+  workers            Int           @default(0)
+  needsAssembly      Boolean       @default(false)
+  needsPacking       Boolean       @default(false)
+  customerName       String
+  customerPhone      String
+  customerEmail      String
+  note               String?
+  distanceKm         Float?
+  distanceIsEstimate Boolean       @default(false) // vazdušna linija × 1,3 kad ruta nije dostupna
+  estimateMin        Int? // din
+  estimateMax        Int? // din
+  status             RequestStatus @default(NEW)
+  consentAt          DateTime
+  ipHash             String? // za zaštitu od spama, ne čuvamo čist IP
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
 
   addresses  RequestAddress[]
   photos     RequestPhoto[]
@@ -464,11 +466,11 @@ model RequestAddress {
 }
 
 model RequestPhoto {
-  id        String  @id @default(uuid())
+  id        String        @id @default(uuid())
   requestId String
-  request   Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  key       String  // ključ u privatnom bucket-u
-  position  Int     @default(0)
+  request   Request       @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  key       String // ključ u privatnom bucket-u
+  position  Int           @default(0)
   category  PhotoCategory @default(OTHER)
   note      String?
 
@@ -476,16 +478,16 @@ model RequestPhoto {
 }
 
 model RequestRecipient {
-  id        String          @id @default(uuid())
-  requestId String
-  request   Request         @relation(fields: [requestId], references: [id], onDelete: Cascade)
-  companyId String
-  company   Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  status    RecipientStatus @default(SENT)
+  id            String          @id @default(uuid())
+  requestId     String
+  request       Request         @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  companyId     String
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  status        RecipientStatus @default(SENT)
   declineReason String?
-  viewedAt  DateTime?
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
+  viewedAt      DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 
   @@unique([requestId, companyId])
   @@index([companyId, status])
@@ -497,8 +499,8 @@ model Offer {
   request    Request     @relation(fields: [requestId], references: [id], onDelete: Cascade)
   companyId  String
   company    Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  amount     Int         // din
-  includes   String?     // šta je uključeno
+  amount     Int // din
+  includes   String? // šta je uključeno
   validUntil DateTime
   note       String?
   status     OfferStatus @default(SENT)
@@ -529,37 +531,38 @@ model Customer {
 }
 
 model Job {
-  id            String         @id @default(uuid())
+  id            String           @id @default(uuid())
   companyId     String
-  company       Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  requestId     String?        @unique
-  request       Request?       @relation(fields: [requestId], references: [id])
-  offerId       String?        @unique
-  offer         Offer?         @relation(fields: [offerId], references: [id])
+  company       Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  requestId     String?          @unique
+  request       Request?         @relation(fields: [requestId], references: [id])
+  offerId       String?          @unique
+  offer         Offer?           @relation(fields: [offerId], references: [id])
   customerId    String?
-  customer      Customer?      @relation(fields: [customerId], references: [id])
+  customer      Customer?        @relation(fields: [customerId], references: [id])
   vehicleId     String?
-  vehicle       Vehicle?       @relation(fields: [vehicleId], references: [id])
-  date          DateTime       @db.Date
+  vehicle       Vehicle?         @relation(fields: [vehicleId], references: [id])
+  date          DateTime         @db.Date
   time          String?
   title         String
-  addresses     Json?          // za ručno dodate poslove
-  agreedAmount  Int?           // din
-  paidAmount    Int?           // din, upisuje se na završetku
+  addresses     Json? // za ručno dodate poslove
+  agreedAmount  Int? // din
+  paidAmount    Int? // din, upisuje se na završetku
   paymentMethod PaymentMethod?
-  description   String?        // šta se prevozi (ručni posao); za posao iz upita detalji su u upitu
-  note          String?        // interna napomena firme (vozaču), klijent je ne vidi
-  status        JobStatus      @default(SCHEDULED)
+  description   String? // šta se prevozi (ručni posao); za posao iz upita detalji su u upitu
+  note          String? // interna napomena firme (vozaču), klijent je ne vidi
+  status        JobStatus        @default(SCHEDULED)
   startedAt     DateTime?
   cancelReason  JobCancelReason?
   cancelNote    String?
   cancelledAt   DateTime?
-  reviewToken   String?        @unique
+  reviewToken   String?          @unique
   completedAt   DateTime?
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
-  review Review?
+  review    Review?
+  incidents Incident[]
 
   @@index([companyId, date])
 }
@@ -572,7 +575,7 @@ model Expense {
   vehicle    Vehicle?        @relation(fields: [vehicleId], references: [id])
   date       DateTime        @db.Date
   category   ExpenseCategory
-  amount     Int             // din
+  amount     Int // din
   note       String?
   receiptKey String?
   createdAt  DateTime        @default(now())
@@ -582,22 +585,104 @@ model Expense {
 }
 
 model Review {
-  id        String   @id @default(uuid())
-  companyId String
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  jobId     String   @unique // jedna ocena po poslu
-  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  rating    Int      // 1–5
-  comment   String?
-  authorName String
-  reply     String?
-  repliedAt DateTime?
-  isHidden  Boolean  @default(false)
-  isReported Boolean @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                String    @id @default(uuid())
+  companyId         String
+  company           Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  jobId             String    @unique // jedna ocena po poslu
+  job               Job       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  rating            Int // 1–5
+  comment           String?
+  authorName        String
+  reply             String?
+  repliedAt         DateTime?
+  isHidden          Boolean   @default(false) // sakrio admin (spor „ukloni“ ili ručno) – ne računa se u prosek
+  isReported        Boolean   @default(false) // firma je tražila uklanjanje (spor u toku)
+  damageReported    Boolean   @default(false) // K7: „Da li je nešto oštećeno ili izgubljeno?“
+  damageDescription String? // javno
+  damagePhotoKeys   String[]  @default([]) // privatno: vide firma i admin
+  disputes          Dispute[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   @@index([companyId, isHidden])
+}
+
+/// K9/F7: neodržan dogovor – klijent nije bio na adresi / otkazao u poslednji čas (prijavljuje firma)
+/// ili firma nije došla / otkazala u poslednji čas (prijavljuje klijent ili sama firma otkaže).
+enum IncidentKind {
+  CLIENT_NO_SHOW
+  CLIENT_LATE_CANCEL
+  COMPANY_NO_SHOW
+  COMPANY_LATE_CANCEL
+}
+
+/// OPEN = važi (računa se), CONFIRMED = admin potvrdio posle spora, DISMISSED = uklonjeno (ne računa se)
+enum IncidentStatus {
+  OPEN
+  CONFIRMED
+  DISMISSED
+}
+
+model Incident {
+  id             String         @id @default(uuid())
+  companyId      String
+  company        Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  jobId          String?
+  job            Job?           @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  kind           IncidentKind
+  description    String? // javno, bez imena klijenta
+  reply          String? // jedan javni odgovor druge strane (firme)
+  repliedAt      DateTime?
+  status         IncidentStatus @default(OPEN)
+  customerPhone  String? // interno, za blokadu broja (samo CLIENT_*)
+  objectionToken String?        @unique // link za prigovor klijenta (CLIENT_*)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  disputes Dispute[]
+
+  @@index([companyId, kind, createdAt])
+  @@index([customerPhone])
+}
+
+enum DisputeParty {
+  COMPANY
+  CLIENT
+}
+
+enum DisputeStatus {
+  OPEN
+  REMOVED
+  KEPT
+}
+
+/// F12/A4: firma traži uklanjanje ocene ili prijave, ili klijent osporava „nije bio na adresi“.
+model Dispute {
+  id           String        @id @default(uuid())
+  companyId    String
+  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  reviewId     String?
+  review       Review?       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  incidentId   String?
+  incident     Incident?     @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  openedBy     DisputeParty
+  reason       String
+  explanation  String
+  evidenceKeys String[]      @default([]) // privatno: vidi samo admin
+  status       DisputeStatus @default(OPEN)
+  decisionNote String?
+  decidedAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([status, createdAt])
+}
+
+/// A4: admin je skinuo blokadu broja; računaju se samo slučajevi posle ovog trenutka.
+model PhoneUnblock {
+  phone       String   @id
+  unblockedAt DateTime @default(now())
+  note        String?
 }
 
 model ContactEvent {
@@ -605,7 +690,7 @@ model ContactEvent {
   companyId String
   company   Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
   kind      ContactEventKind
-  requestId String?          // PHONE_REVEAL: telefon prikazan klijentu za ovaj upit (beleži se jednom)
+  requestId String? // PHONE_REVEAL: telefon prikazan klijentu za ovaj upit (beleži se jednom)
   createdAt DateTime         @default(now())
 
   @@index([companyId, kind, createdAt])
@@ -613,13 +698,13 @@ model ContactEvent {
 }
 
 model NotificationLog {
-  id        String             @id @default(uuid())
-  to        String
-  template  String
-  entityId  String?
-  status    NotificationStatus
-  error     String?
-  sentAt    DateTime           @default(now())
+  id       String             @id @default(uuid())
+  to       String
+  template String
+  entityId String?
+  status   NotificationStatus
+  error    String?
+  sentAt   DateTime           @default(now())
 
   @@index([template, entityId])
 }
@@ -627,12 +712,12 @@ model NotificationLog {
 // ─────────────────────────── Paketi ───────────────────────────
 
 model Plan {
-  code                     PlanCode @id
-  name                     String
-  pricePerVehicleEurCents  Int      // BASIC = 500, PRO = 1500
-  features                 Json     // lista ključeva funkcija, vidi src/lib/plans.ts
-  isActive                 Boolean  @default(true)
-  updatedAt                DateTime @updatedAt
+  code                    PlanCode @id
+  name                    String
+  pricePerVehicleEurCents Int // BASIC = 500, PRO = 1500
+  features                Json // lista ključeva funkcija, vidi src/lib/plans.ts
+  isActive                Boolean  @default(true)
+  updatedAt               DateTime @updatedAt
 
   subscriptions Subscription[]
   invoices      Invoice[]
@@ -646,10 +731,10 @@ model Subscription {
   plan               Plan               @relation(fields: [planCode], references: [code])
   status             SubscriptionStatus @default(TRIAL)
   trialEndsAt        DateTime
-  currentPeriodEnd   DateTime?          // do kada je plaćeno
-  graceEndsAt        DateTime?          // currentPeriodEnd (ili trialEndsAt) + 7 dana
+  currentPeriodEnd   DateTime? // do kada je plaćeno
+  graceEndsAt        DateTime? // currentPeriodEnd (ili trialEndsAt) + 7 dana
   billedVehicleCount Int                @default(1)
-  lastReminderDays   Int?               // 7, 3 ili 1
+  lastReminderDays   Int? // 7, 3 ili 1
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
 
@@ -665,12 +750,12 @@ model Invoice {
   kind            InvoiceKind
   planCode        PlanCode
   plan            Plan          @relation(fields: [planCode], references: [code])
-  months          Int           // 1, 3, 6 ili 12
+  months          Int // 1, 3, 6 ili 12
   vehicleCount    Int
   amountEurCents  Int
   amountRsd       Int
   exchangeRate    Decimal       @db.Decimal(10, 4) // srednji kurs NBS na dan predračuna
-  referenceNumber String        // poziv na broj
+  referenceNumber String // poziv na broj
   status          InvoiceStatus @default(ISSUED)
   paidAt          DateTime?
   pdfKey          String?

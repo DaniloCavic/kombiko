@@ -26,14 +26,13 @@ import {
   type PriceList,
   priceRange,
 } from "@/lib/pricing";
-import { CLIENT_CANCEL_REASONS } from "@/lib/jobs";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
-import { getSetting } from "@/lib/settings";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { isDraftPhotoKey, type RequestInput, requestSchema } from "@/lib/validation/request";
 import { normalizePhone } from "@/lib/validation/phone";
 import { dispatchRequest } from "@/server/services/dispatch";
 import { averagePriceList, liveCompanyWhere, stairsFactors } from "@/server/services/estimate";
+import { isPhoneBlocked } from "@/server/services/reputation";
 
 import { type ActionResult, GENERIC_ERROR, invalid } from "./types";
 
@@ -96,13 +95,7 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
   }
 
   // F7: broj sa kojim je klijent 2 puta „nije bio na adresi“ ili otkazao u poslednji čas se blokira.
-  const [strikes, strikeLimit] = await Promise.all([
-    db.job.count({
-      where: { cancelReason: { in: [...CLIENT_CANCEL_REASONS] }, customer: { phone } },
-    }),
-    getSetting<number>("clientNoShowLimit", 2),
-  ]);
-  if (strikes >= strikeLimit) {
+  if (await isPhoneBlocked(phone)) {
     return {
       ok: false,
       error:

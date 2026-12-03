@@ -157,6 +157,11 @@ export type RequestInput = z.input<typeof requestSchema>;
 export type RequestOutput = z.output<typeof requestSchema>;
 
 /** Ključ slike pripada ovom nacrtu upita (sprečava podmetanje tuđih slika). */
+/** Slike oštećenja i dokazi (K7, F12): `private/evidence/<nacrt>/…`. */
+export function isEvidenceKey(key: string, draftId: string): boolean {
+  return key.startsWith(`private/evidence/${draftId}/`) && !key.includes("..");
+}
+
 export function isDraftPhotoKey(key: string, draftId: string): boolean {
   return key.startsWith(`private/requests/drafts/${draftId}/`) && !key.includes("..");
 }

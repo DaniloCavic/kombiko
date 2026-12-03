@@ -8,6 +8,7 @@ export function JobCancelledClientEmail(p: {
   dateText: string;
   reasonText: string;
   clientReason: boolean;
+  objectionUrl: string | null;
   note: string | null;
 }) {
   return (
@@ -20,16 +21,17 @@ export function JobCancelledClientEmail(p: {
       </EmailText>
       {p.clientReason ? (
         <EmailText>
-          Ako to nije tačno, javite nam se u roku od 7 dana. Proverićemo obe strane pre nego što se
-          slučaj računa u ocenu pouzdanosti.
+          Ako to nije tačno, pošaljite prigovor u roku od 7 dana. Proverićemo obe strane; ako je
+          prigovor opravdan, slučaj se briše. Posle dva ovakva slučaja broj telefona privremeno ne
+          može da šalje upite.
         </EmailText>
       ) : (
         <EmailText>
           Ako vam prevoz i dalje treba, pošaljite novi upit – stiže do više firmi.
         </EmailText>
       )}
-      <EmailButton href={`${p.appUrl}/${p.clientReason ? "kontakt" : "zatrazi-ponudu"}`}>
-        {p.clientReason ? "Javite nam se" : "Pošalji novi upit"}
+      <EmailButton href={p.objectionUrl ?? `${p.appUrl}/zatrazi-ponudu`}>
+        {p.objectionUrl ? "Pošalji prigovor" : "Pošalji novi upit"}
       </EmailButton>
       <EmailSmall>Kombiko povezuje klijente i prevoznike; prevoz obavlja firma.</EmailSmall>
     </EmailLayout>

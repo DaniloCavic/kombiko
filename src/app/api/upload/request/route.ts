@@ -39,7 +39,10 @@ export async function POST(request: Request) {
   const type = detectImageType(bytes);
   if (!type) return error("Dozvoljene su samo slike JPG, PNG i WEBP.", 415);
 
-  const key = `private/requests/drafts/${draftId.data}/${randomBytes(12).toString("base64url")}.${IMAGE_EXTENSIONS[type]}`;
+  // „evidence“: slike oštećenja i dokazi u sporovima (vide ih samo firma i/ili admin).
+  const folder =
+    form.get("purpose") === "evidence" ? "private/evidence" : "private/requests/drafts";
+  const key = `${folder}/${draftId.data}/${randomBytes(12).toString("base64url")}.${IMAGE_EXTENSIONS[type]}`;
   try {
     await putObject(key, Buffer.from(bytes), type);
   } catch (e) {

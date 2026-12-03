@@ -19,16 +19,26 @@ export const jobCardSelect = {
   vehicleId: true,
   customer: { select: { name: true, phone: true } },
   vehicle: { select: { name: true } },
-  request: { select: { addresses: { orderBy: { position: "asc" as const }, select: { kind: true, address: true } } } },
+  request: {
+    select: {
+      addresses: { orderBy: { position: "asc" as const }, select: { kind: true, address: true } },
+    },
+  },
 } as const;
 
 type Row = Awaited<ReturnType<typeof loadRows>>[number];
 
 function loadRows(where: Prisma.JobWhereInput) {
-  return db.job.findMany({ where, select: jobCardSelect, orderBy: [{ date: "asc" }, { createdAt: "asc" }] });
+  return db.job.findMany({
+    where,
+    select: jobCardSelect,
+    orderBy: [{ date: "asc" }, { createdAt: "asc" }],
+  });
 }
 
-export function toJobCard(row: Row): JobCardData & { date: Date; createdAt: Date; vehicleId: string | null } {
+export function toJobCard(
+  row: Row,
+): JobCardData & { date: Date; createdAt: Date; vehicleId: string | null } {
   return {
     id: row.id,
     title: row.title,
