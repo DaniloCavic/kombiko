@@ -29,7 +29,7 @@ Oko 14 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu (1
 - [x] Cenovnik sa „primerom obračuna" (F5) i `pricing.ts` sa testovima
 - [x] Admin A1: odobravanje firmi (email firmi)
 
-> Kod je gotov (3.12.2026.), proveren lokalno automatskim prolazom (registracija → onboarding → odobrenje → javni profil). Ostaje provera na staging-u sa Railway bucket-om.
+> Završeno 3.12.2026.: provereno na staging-u sa Railway bucket-om (firma dodata, onboarding sa slikama, admin odobrio, javni profil).
 
 **Gotovo kad:** nova firma prođe onboarding za ~5 minuta, admin je odobri, a profil se vidi na `/f/[slug]` sa vozilima i cenovnikom.
 
