@@ -591,9 +591,11 @@ model ContactEvent {
   companyId String
   company   Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
   kind      ContactEventKind
+  requestId String?          // PHONE_REVEAL: telefon prikazan klijentu za ovaj upit (beleži se jednom)
   createdAt DateTime         @default(now())
 
   @@index([companyId, kind, createdAt])
+  @@index([requestId, companyId])
 }
 
 model NotificationLog {

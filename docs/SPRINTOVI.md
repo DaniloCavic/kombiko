@@ -49,11 +49,11 @@ Oko 14 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu (1
 
 ## Sprint 3 – Upiti i ponude (nedelje 6–7)
 
-- [ ] `matching.ts` sa testovima (uključujući filter po osobinama tereta, SPEC 14); slanje upita izabranoj firmi ili do N firmi
-- [ ] Panel: lista upita sa brojačem, detalj, VIEWED, slanje ponude, odbijanje (F6)
-- [ ] `/upit/[token]`: status, firme sa telefonima (PHONE_REVEAL), ponude, prihvatanje, otkazivanje (K6)
-- [ ] Poređenje ponuda: ocena, broj poslova, poslednje ocene, pouzdanost, sortiranje po ceni ili oceni (K6)
-- [ ] Svi emailovi toka upita + `NotificationLog`
+- [x] `matching.ts` sa testovima (uključujući filter po osobinama tereta, SPEC 14); slanje upita izabranoj firmi ili do N firmi
+- [x] Panel: lista upita sa brojačem, detalj, VIEWED, slanje ponude, odbijanje (F6)
+- [x] `/upit/[token]`: status, firme sa telefonima (PHONE_REVEAL), ponude, prihvatanje, otkazivanje (K6)
+- [x] Poređenje ponuda: ocena, broj poslova, sortiranje po ceni ili oceni (K6) – poslednje ocene i pouzdanost uz ponude dolaze sa ocenama u Sprintu 4
+- [x] Svi emailovi toka upita + `NotificationLog`
 
 **Gotovo kad:** ceo tok upit → 2 ponude → prihvatanje radi sa dva test naloga firmi, svi emailovi stižu, a firma ne može da vidi tuđi upit ni preko izmenjenog URL-a.
 

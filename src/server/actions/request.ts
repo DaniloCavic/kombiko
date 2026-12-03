@@ -30,6 +30,7 @@ import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { isDraftPhotoKey, type RequestInput, requestSchema } from "@/lib/validation/request";
 import { normalizePhone } from "@/lib/validation/phone";
+import { dispatchRequest } from "@/server/services/dispatch";
 import { averagePriceList, liveCompanyWhere, stairsFactors } from "@/server/services/estimate";
 
 import { type ActionResult, GENERIC_ERROR, invalid } from "./types";
@@ -151,8 +152,9 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
   const publicToken = randomBytes(24).toString("base64url");
   const secret = process.env.BETTER_AUTH_SECRET ?? "kombiko";
 
+  let requestId: string;
   try {
-    await db.request.create({
+    const created = await db.request.create({
       data: {
         publicToken,
         serviceTypeId: service.id,
@@ -207,10 +209,19 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
           })),
         },
       },
+      select: { id: true },
     });
+    requestId = created.id;
   } catch (e) {
     console.error("[request] create failed:", e);
     return { ok: false, error: GENERIC_ERROR };
+  }
+
+  // Slanje firmama (Sprint 3). Greška ovde ne poništava upit – klijent ga ima, admin ga vidi.
+  try {
+    await dispatchRequest(requestId);
+  } catch (e) {
+    console.error("[request] dispatch failed:", e);
   }
 
   await sendEmail({

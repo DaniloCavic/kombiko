@@ -1,20 +1,45 @@
-import { CircleCheck, Clock } from "lucide-react";
+import { CircleCheck, Phone, Star } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 
+import { AcceptOfferButton, CancelRequestButton } from "@/components/offers/client-actions";
 import { RequestDetails } from "@/components/requests/request-details";
 import { db } from "@/lib/db";
-import { formatDateOnly, formatRsd } from "@/lib/format";
+import { publicFileUrl } from "@/lib/files";
+import { formatDateOnly, formatRsd, plural, todayInBelgrade, toDateInputValue } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Vaš upit", robots: { index: false, follow: false } };
 
-/** K6 (početna verzija): status i detalji upita. Ponude i telefoni firmi dolaze u Sprintu 3. */
+const STATUS = {
+  NEW: { text: "Čeka ponude", tone: "bg-muted" },
+  OFFERS: { text: "Stigle su ponude", tone: "bg-brand-accent/15 text-brand" },
+  ACCEPTED: { text: "Ponuda prihvaćena", tone: "bg-emerald-100 text-emerald-800" },
+  CANCELLED: { text: "Otkazan", tone: "bg-muted text-muted-foreground" },
+  EXPIRED: { text: "Istekao", tone: "bg-muted text-muted-foreground" },
+} as const;
+
+function phones(c: { phone: string; extraPhones: string[] }) {
+  return [c.phone, ...c.extraPhones].filter(Boolean);
+}
+
+function rating(c: { ratingAvg: number; ratingCount: number }) {
+  return c.ratingCount
+    ? `${c.ratingAvg.toFixed(1).replace(".", ",")} (${c.ratingCount} ${plural(c.ratingCount, ["ocena", "ocene", "ocena"])})`
+    : "Nova firma";
+}
+
+/** K6: status upita, firme kojima je poslat (sa telefonima), ponude, prihvatanje i otkazivanje. */
 export default async function RequestStatusPage({
   params,
   searchParams,
 }: PageProps<"/upit/[token]">) {
   const { token } = await params;
-  const { poslato } = await searchParams;
+  const { poslato, sort } = await searchParams;
+  const byRating = sort === "ocena";
+
   const request = await db.request.findUnique({
     where: { publicToken: token },
     include: {
@@ -22,15 +47,73 @@ export default async function RequestStatusPage({
       city: { select: { name: true } },
       addresses: { orderBy: { position: "asc" } },
       photos: { orderBy: { position: "asc" }, select: { id: true, note: true } },
+      recipients: {
+        where: { status: { not: "DECLINED" } },
+        orderBy: { createdAt: "asc" },
+        select: {
+          companyId: true,
+          company: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              logoUrl: true,
+              phone: true,
+              extraPhones: true,
+              ratingAvg: true,
+              ratingCount: true,
+              _count: { select: { jobs: { where: { status: "DONE" } } } },
+            },
+          },
+        },
+      },
+      offers: { orderBy: { createdAt: "asc" } },
     },
   });
   if (!request) notFound();
-  const target = request.targetCompanyId
-    ? await db.company.findUnique({
-        where: { id: request.targetCompanyId },
-        select: { name: true },
-      })
-    : null;
+
+  const companies = request.recipients.map((r) => r.company);
+  const companyById = new Map(companies.map((c) => [c.id, c]));
+  const today = todayInBelgrade();
+  const open = request.status === "NEW" || request.status === "OFFERS";
+  const offers = request.offers
+    .map((o) => ({
+      ...o,
+      company: companyById.get(o.companyId)!,
+      expired: toDateInputValue(o.validUntil) < today,
+    }))
+    .filter((o) => o.company)
+    .sort((a, b) =>
+      byRating
+        ? b.company.ratingAvg - a.company.ratingAvg || a.amount - b.amount
+        : a.amount - b.amount,
+    );
+  const accepted = offers.find((o) => o.status === "ACCEPTED");
+  const offeredIds = new Set(offers.map((o) => o.companyId));
+  const waiting = companies.filter((c) => !offeredIds.has(c.id));
+
+  // Telefoni firmi se prikazuju klijentu – beležimo jednom po upitu i firmi (statistika za firmu).
+  if (companies.length) {
+    after(async () => {
+      const seen = await db.contactEvent.findMany({
+        where: { requestId: request.id, kind: "PHONE_REVEAL" },
+        select: { companyId: true },
+      });
+      const done = new Set(seen.map((s) => s.companyId));
+      const missing = companies.filter((c) => !done.has(c.id));
+      if (missing.length) {
+        await db.contactEvent.createMany({
+          data: missing.map((c) => ({
+            companyId: c.id,
+            kind: "PHONE_REVEAL" as const,
+            requestId: request.id,
+          })),
+        });
+      }
+    });
+  }
+
+  const status = STATUS[request.status];
 
   return (
     <div className="mx-auto grid max-w-2xl gap-6 px-4 py-8">
@@ -54,30 +137,205 @@ export default async function RequestStatusPage({
           <h2 className="font-semibold">
             {request.serviceType.name} · {request.city.name}
           </h2>
-          <span className="bg-muted inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
-            <Clock className="size-3" aria-hidden /> Primljen
+          <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", status.tone)}>
+            {status.text}
           </span>
         </div>
         <p className="text-muted-foreground text-sm">
           {formatDateOnly(request.date)}{" "}
           {request.flexible ? "(fleksibilno vreme)" : `u ${request.timeFrom}`}
-          {target ? ` · samo za firmu ${target.name}` : " · do 3 firme u gradu"}
         </p>
         {request.estimateMin && request.estimateMax ? (
-          <p className="text-lg font-semibold">
-            Okvirno {formatRsd(request.estimateMin)} – {formatRsd(request.estimateMax)}
+          <p className="text-sm">
+            Okvirna cena:{" "}
+            <b>
+              {formatRsd(request.estimateMin)} – {formatRsd(request.estimateMax)}
+            </b>
           </p>
         ) : null}
-        <p className="text-muted-foreground text-sm">
-          Firme pregledaju upit i šalju ponude. Čim stigne prva, javljamo vam emailom; ponude ćete
-          videti i ovde.
-        </p>
       </section>
+
+      {accepted ? (
+        <section className="grid gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
+          <h2 className="font-semibold">Izabrali ste: {accepted.company.name}</h2>
+          <p className="text-sm">
+            Dogovorena cena {formatRsd(accepted.amount)}. Firma je dobila vaše podatke i javiće vam
+            se da potvrdi termin. Možete i vi da je pozovete:
+          </p>
+          <PhoneLinks numbers={phones(accepted.company)} />
+        </section>
+      ) : null}
+
+      {request.status === "CANCELLED" ? (
+        <p className="bg-muted rounded-xl p-4 text-sm">
+          Otkazali ste ovaj upit. Firme su obaveštene.
+        </p>
+      ) : null}
+      {request.status === "EXPIRED" ? (
+        <p className="bg-muted rounded-xl p-4 text-sm">
+          Upit je istekao.{" "}
+          <Link href="/zatrazi-ponudu" className="text-brand underline">
+            Pošaljite novi upit
+          </Link>
+          .
+        </p>
+      ) : null}
+
+      {open && companies.length === 0 ? (
+        <section className="bg-card grid gap-2 rounded-xl border p-4 text-sm">
+          <h2 className="font-semibold">Tražimo firmu za vas</h2>
+          <p>
+            Trenutno nijedna firma u blizini ne radi ovu vrstu prevoza. Obavestili smo naš tim –
+            javićemo vam se emailom čim pronađemo prevoznika.
+          </p>
+        </section>
+      ) : null}
+
+      {!accepted && offers.length ? (
+        <section className="grid gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">
+              {offers.length} {plural(offers.length, ["ponuda", "ponude", "ponuda"])}
+            </h2>
+            {offers.length > 1 ? (
+              <nav className="flex gap-1 text-sm" aria-label="Redosled ponuda">
+                <Link
+                  href={`/upit/${token}`}
+                  className={cn(
+                    "rounded-full border px-3 py-1",
+                    !byRating && "border-brand bg-brand text-white",
+                  )}
+                >
+                  Najniža cena
+                </Link>
+                <Link
+                  href={`/upit/${token}?sort=ocena`}
+                  className={cn(
+                    "rounded-full border px-3 py-1",
+                    byRating && "border-brand bg-brand text-white",
+                  )}
+                >
+                  Najbolja ocena
+                </Link>
+              </nav>
+            ) : null}
+          </div>
+          <ul className="grid gap-3">
+            {offers.map((o) => (
+              <li key={o.id} className="bg-card grid gap-2 rounded-xl border p-4 text-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <CompanyLine company={o.company} />
+                  <p className="text-xl font-bold whitespace-nowrap">{formatRsd(o.amount)}</p>
+                </div>
+                {o.includes ? <p>Uključeno: {o.includes}</p> : null}
+                {o.note ? <p className="text-muted-foreground">„{o.note}“</p> : null}
+                <p className="text-muted-foreground">
+                  {o.expired ? "Ponuda je istekla" : `Važi do ${formatDateOnly(o.validUntil)}`}
+                </p>
+                <PhoneLinks numbers={phones(o.company)} />
+                {open && !o.expired && o.status === "SENT" ? (
+                  <AcceptOfferButton
+                    token={token}
+                    offerId={o.id}
+                    companyName={o.company.name}
+                    amountText={formatRsd(o.amount)}
+                  />
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {open && waiting.length ? (
+        <section className="bg-card grid gap-3 rounded-xl border p-4 text-sm">
+          <h2 className="font-semibold">
+            {offers.length ? "Još čekamo ponudu od" : "Upit je poslat firmama"}
+          </h2>
+          <p className="text-muted-foreground">
+            Firme obično odgovore u roku od nekoliko sati. Čim stigne ponuda, javljamo vam emailom.
+            Možete ih i pozvati direktno.
+          </p>
+          <ul className="grid gap-3">
+            {waiting.map((c) => (
+              <li key={c.id} className="grid gap-1 border-t pt-3 first:border-t-0 first:pt-0">
+                <CompanyLine company={c} />
+                <PhoneLinks numbers={phones(c)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <RequestDetails
         request={request}
         photoUrl={(id: string) => `/api/request-photo/${token}/${id}`}
       />
+
+      {open ? (
+        <div className="grid gap-2 text-sm">
+          <CancelRequestButton token={token} />
+          <p className="text-muted-foreground">
+            Ako ste se dogovorili telefonom ili vam prevoz više ne treba, otkažite upit da firme ne
+            čekaju.
+          </p>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function CompanyLine({
+  company,
+}: {
+  company: {
+    name: string;
+    slug: string;
+    logoUrl: string | null;
+    ratingAvg: number;
+    ratingCount: number;
+    _count: { jobs: number };
+  };
+}) {
+  const logo = publicFileUrl(company.logoUrl);
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <div className="bg-muted size-10 shrink-0 overflow-hidden rounded-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {logo ? <img src={logo} alt="" className="size-full object-cover" /> : null}
+      </div>
+      <div className="min-w-0">
+        <Link
+          href={`/f/${company.slug}`}
+          target="_blank"
+          className="block truncate font-semibold hover:underline"
+        >
+          {company.name}
+        </Link>
+        <p className="text-muted-foreground flex items-center gap-1 text-xs">
+          <Star className="size-3 fill-amber-400 text-amber-400" aria-hidden />
+          {rating(company)}
+          {company._count.jobs
+            ? ` · ${company._count.jobs} ${plural(company._count.jobs, ["posao", "posla", "poslova"])} preko Kombika`
+            : ""}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function PhoneLinks({ numbers }: { numbers: string[] }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      {numbers.map((n) => (
+        <a
+          key={n}
+          href={`tel:${n}`}
+          className="text-brand inline-flex items-center gap-1 rounded-md border px-2 py-1 font-medium"
+        >
+          <Phone className="size-3.5" aria-hidden /> {n}
+        </a>
+      ))}
     </div>
   );
 }
