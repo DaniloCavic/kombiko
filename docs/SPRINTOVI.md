@@ -35,13 +35,15 @@ Oko 14 nedelja rada (10–15 sati nedeljno) do pilota u Beogradu i Novom Sadu (1
 
 ## Sprint 2 – Javni deo (nedelje 4–5)
 
-- [ ] Početna (K1) i lista firmi po gradu i usluzi sa filterima i sortiranjem (K2), SEO metapodaci, sitemap
-- [ ] `geo.ts`: autocomplete adresa, geokodiranje, km preko OpenRouteService, keš
-- [ ] Formular upita u 6 koraka sa mapom i slikama (K4), Turnstile, limit 3 upita dnevno po telefonu
-- [ ] Detalji adresa: trotoar ili stan, stepenište kad nema lifta, prilaz kombijem; uputstvo šta slikati, kategorija i napomena uz sliku (K4, migracija iz SPEC 13)
-- [ ] Osobine tereta po stvari (`src/lib/cargo.ts` sa testovima), „Ostalo" uz obaveznu napomenu, automatske oznake, spisak zabranjenih stvari (SPEC 14)
-- [ ] Okvirna cena u formularu (K5)
-- [ ] Stranica „Upit je poslat" + email klijentu
+- [x] Početna (K1) i lista firmi po gradu i usluzi sa filterima i sortiranjem (K2), SEO metapodaci, sitemap
+- [x] `geo.ts`: autocomplete adresa, geokodiranje, km preko OpenRouteService, keš
+- [x] Formular upita u 6 koraka sa mapom i slikama (K4), Turnstile, limit 3 upita dnevno po telefonu
+- [x] Detalji adresa: trotoar ili stan, stepenište kad nema lifta, prilaz kombijem; uputstvo šta slikati, kategorija i napomena uz sliku (K4, migracija iz SPEC 13)
+- [x] Osobine tereta po stvari (`src/lib/cargo.ts` sa testovima), „Ostalo" uz obaveznu napomenu, automatske oznake, spisak zabranjenih stvari (SPEC 14)
+- [x] Okvirna cena u formularu (K5)
+- [x] Stranica „Upit je poslat" + email klijentu
+
+> Kod je gotov (3.12.2026.), proveren lokalno automatskim prolazom (forma na telefonu, slike, limit telefona, lista firmi, SEO). Ostaje provera na staging-u sa pravim ORS i Turnstile ključevima.
 
 **Gotovo kad:** sa telefona se upit pošalje za manje od 3 minuta, okvirna cena se vidi pre slanja (sa stepeništem i trotoar/stan), a upit je u bazi sa adresama, km, slikama i oznakama lomljivo/dragoceno.
 

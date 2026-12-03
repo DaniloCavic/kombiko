@@ -44,3 +44,20 @@ describe("datumi", () => {
     expect(toDateInputValue(null)).toBe("");
   });
 });
+
+import { plural } from "./format";
+
+describe("plural", () => {
+  const f: [string, string, string] = ["firma", "firme", "firmi"];
+  it.each([
+    [1, "firma"],
+    [2, "firme"],
+    [4, "firme"],
+    [5, "firmi"],
+    [11, "firmi"],
+    [12, "firmi"],
+    [21, "firma"],
+    [22, "firme"],
+    [0, "firmi"],
+  ])("%d → %s", (n, s) => expect(plural(n, f)).toBe(s));
+});

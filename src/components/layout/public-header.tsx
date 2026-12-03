@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "./logo";
 
 const links = [
+  { href: "/prevoz/beograd", label: "Prevoznici" },
   { href: "/kako-radi", label: "Kako radi" },
   { href: "/za-prevoznike", label: "Za prevoznike" },
   { href: "/cene", label: "Cene" },

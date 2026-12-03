@@ -1,7 +1,12 @@
 import "server-only";
 
 import { db } from "@/lib/db";
-import { DEFAULT_PRICE_LIST, DEFAULT_STAIRS_FACTORS, type PriceList, type StairsFactors } from "@/lib/pricing";
+import {
+  DEFAULT_PRICE_LIST,
+  DEFAULT_STAIRS_FACTORS,
+  type PriceList,
+  type StairsFactors,
+} from "@/lib/pricing";
 import { getSetting } from "@/lib/settings";
 
 const LIVE_STATUSES = ["TRIAL", "ACTIVE", "GRACE"] as const;

@@ -105,7 +105,8 @@ U servisu **web → Variables** dodaj:
 | `EMAIL_FROM` | vidi napomenu o domenu ispod |
 | `CRON_SECRET` | nov nasumičan string (koristi se od Sprinta 5) |
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` | podaci bucket-a **uploads** – vidi „Bucket za slike“ ispod |
-| `ORS_API_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | od Sprinta 2 |
+| `ORS_API_KEY` | ključ sa openrouteservice.org (Dashboard → Request a token); bez njega km su procena |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare → Turnstile → Add widget (hostname = adresa okruženja); bez njih rade test ključevi |
 
 Na staging-u, ako želiš demo firme: `SEED_DEMO=1` i `ALLOW_DEMO_IN_PRODUCTION=1`. **Na produkciji nikad.**
 
