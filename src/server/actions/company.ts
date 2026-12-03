@@ -113,15 +113,24 @@ export async function saveCompanyServices(
   if (!parsed.success) return invalid(parsed.error);
   const d = parsed.data;
 
-  const services = await db.serviceType.count({
+  // Samo aktivne usluge; ugašene (npr. „Bela tehnika“) se tiho izbacuju umesto greške.
+  const active = await db.serviceType.findMany({
     where: { id: { in: d.serviceIds }, isActive: true },
+    select: { id: true },
   });
-  if (services !== new Set(d.serviceIds).size) return { ok: false, error: GENERIC_ERROR };
+  const serviceIds = active.map((s) => s.id);
+  if (serviceIds.length === 0) {
+    return {
+      ok: false,
+      error: "Izaberite bar jednu uslugu.",
+      fieldErrors: { serviceIds: "Izaberite bar jednu uslugu." },
+    };
+  }
 
   await db.$transaction([
     db.companyService.deleteMany({ where: { companyId } }),
     db.companyService.createMany({
-      data: [...new Set(d.serviceIds)].map((serviceTypeId) => ({ companyId, serviceTypeId })),
+      data: serviceIds.map((serviceTypeId) => ({ companyId, serviceTypeId })),
     }),
     db.company.update({
       where: { id: companyId },

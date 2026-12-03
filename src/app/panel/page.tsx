@@ -23,6 +23,7 @@ async function loadDashboard(companyId: string) {
       id: true,
       slug: true,
       status: true,
+      subscription: { select: { status: true } },
       onboardingStep: true,
       rejectReason: true,
       ratingAvg: true,
@@ -102,6 +103,17 @@ export default async function PanelHomePage() {
         <h1 className="text-2xl font-semibold">Zdravo, {firstName}</h1>
         <p className="text-muted-foreground">{active.companyName}</p>
       </div>
+
+      {company.subscription?.status === "EXPIRED" ? (
+        <div className="border-destructive/40 bg-destructive/5 rounded-xl border p-4 text-sm">
+          <p className="font-semibold">Profil se ne vidi u pretrazi i ne prima upite</p>
+          <p className="mt-1">
+            Probni period je već iskorišćen za ovaj PIB ili broj telefona (dobija se jednom). Da bi
+            firma bila vidljiva, potreban je paket – izbor paketa i plaćanje stižu uskoro u meniju
+            „Paket“. Do tada nam pišite preko stranice Kontakt.
+          </p>
+        </div>
+      ) : null}
 
       <CompanyStatusCard
         companyId={company.id}

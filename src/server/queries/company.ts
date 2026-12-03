@@ -10,7 +10,7 @@ export async function getCompanyForPanel(companyId: string) {
     where: { id: companyId },
     include: {
       city: { select: { id: true, name: true } },
-      services: { select: { serviceTypeId: true } },
+      services: { select: { serviceTypeId: true, serviceType: { select: { isActive: true } } } },
 
       vehicles: {
         orderBy: { createdAt: "asc" },
@@ -52,7 +52,8 @@ export function basicsInitial(c: PanelCompany) {
 
 export function servicesInitial(c: PanelCompany) {
   return {
-    serviceIds: c.services.map((s) => s.serviceTypeId),
+    // samo aktivne usluge (ugašene se ne prikazuju u formi)
+    serviceIds: c.services.filter((s) => s.serviceType.isActive).map((s) => s.serviceTypeId),
     otherServices: c.otherServices ?? "",
     serviceRadiusKm: c.serviceRadiusKm as 30 | 50 | 100 | 200 | null,
     worksWeekends: c.worksWeekends,
