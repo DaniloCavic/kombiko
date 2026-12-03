@@ -472,6 +472,7 @@ export function RequestForm({
                   <AddressAutocomplete
                     id={`address-${i}`}
                     near={center}
+                    cityName={city?.name}
                     invalid={Boolean(e?.address)}
                     value={{
                       address: a?.address ?? "",

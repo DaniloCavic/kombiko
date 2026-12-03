@@ -3,6 +3,8 @@
  * Mrežni pozivi su samo na serveru; čiste funkcije su ispod i imaju testove.
  */
 
+import { toLatin } from "./translit";
+
 export type LatLng = { lat: number; lng: number };
 
 const EARTH_RADIUS_KM = 6371;
@@ -32,7 +34,7 @@ export function allWithinRadius(points: LatLng[], center: LatLng, radiusKm: numb
 
 export type AddressSuggestion = { label: string; lat: number; lng: number };
 
-type PhotonFeature = {
+export type PhotonFeature = {
   geometry: { coordinates: [number, number] };
   properties: {
     name?: string;
@@ -43,28 +45,49 @@ type PhotonFeature = {
     village?: string;
     district?: string;
     postcode?: string;
+    countrycode?: string;
+    type?: string;
   };
 };
 
-/** Photon odgovor → čitljive adrese („Bulevar kralja Aleksandra 100, Beograd"). */
-export function formatPhotonFeatures(features: PhotonFeature[]): AddressSuggestion[] {
+/** Kućni broj koji je klijent ukucao („Futoška 10“ → „10“, „Krunska 12a, Beograd“ → „12a“). */
+export function typedHouseNumber(query: string): string | null {
+  const m = query.split(",")[0].match(/\s(\d{1,4}[a-zA-Z]?)\s*$/);
+  return m ? m[1] : null;
+}
+
+/**
+ * Photon odgovor → čitljive adrese latinicom („Bulevar kralja Aleksandra 100, Beograd“).
+ * Samo Srbija. Ako ulica u mapi nema kućni broj, zadržava se broj koji je klijent ukucao.
+ * Kad je zadata tačka `near`, najbliži predlozi su prvi.
+ */
+export function formatPhotonFeatures(
+  features: PhotonFeature[],
+  opts: { typedNumber?: string | null; near?: LatLng } = {},
+): AddressSuggestion[] {
   const seen = new Set<string>();
-  const out: AddressSuggestion[] = [];
+  const out: (AddressSuggestion & { d: number })[] = [];
   for (const f of features) {
     const p = f.properties;
-    const streetPart = p.street ? [p.street, p.housenumber].filter(Boolean).join(" ") : undefined;
+    if (p.countrycode && p.countrycode !== "RS") continue;
+    const street = p.street ?? (p.type === "street" ? p.name : undefined);
+    const number = p.housenumber ?? (street ? opts.typedNumber : undefined);
+    const streetPart = street ? [street, number].filter(Boolean).join(" ") : undefined;
     const main =
-      streetPart && p.name && p.name !== p.street
+      streetPart && p.name && p.name !== street && p.type !== "street"
         ? `${p.name}, ${streetPart}`
         : (streetPart ?? p.name);
     const place = p.city ?? p.town ?? p.village ?? p.district;
     if (!main) continue;
-    const label = [main, place && place !== main ? place : undefined].filter(Boolean).join(", ");
+    const label = toLatin(
+      [main, place && place !== main ? place : undefined].filter(Boolean).join(", "),
+    );
     if (seen.has(label)) continue;
     seen.add(label);
-    out.push({ label, lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] });
+    const point = { lng: f.geometry.coordinates[0], lat: f.geometry.coordinates[1] };
+    out.push({ label, ...point, d: opts.near ? haversineKm(opts.near, point) : 0 });
   }
-  return out;
+  return out.sort((a, b) => a.d - b.d).map(({ label, lat, lng }) => ({ label, lat, lng }));
 }
 
 // Srbija (približno), da predlozi ne bi bili iz drugih zemalja.

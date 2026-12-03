@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { allWithinRadius, estimateRouteKm, formatPhotonFeatures, haversineKm } from "./geo";
+import {
+  allWithinRadius,
+  estimateRouteKm,
+  formatPhotonFeatures,
+  haversineKm,
+  typedHouseNumber,
+} from "./geo";
 
 const bg = { lat: 44.8125, lng: 20.4612 };
 const ns = { lat: 45.2671, lng: 19.8335 };
@@ -50,4 +56,42 @@ describe("formatPhotonFeatures", () => {
       { label: "Ušće, Bulevar Mihajla Pupina 4, Beograd", lat: 44.8, lng: 20.48 },
     ]);
   });
+});
+
+describe("formatPhotonFeatures – pravi podaci iz Srbije", () => {
+  const f = (props: object, c: [number, number]) => ({
+    geometry: { coordinates: c },
+    properties: props,
+  });
+  const ns = { lat: 45.2671, lng: 19.8335 };
+
+  it("latinica, samo Srbija, najbliže prvo, ukucan kućni broj se zadržava", () => {
+    const out = formatPhotonFeatures(
+      [
+        f(
+          {
+            countrycode: "BA",
+            street: "Jurija Gagarina",
+            housenumber: "50",
+            city: "Bijeljina",
+            type: "house",
+          },
+          [19.21, 44.76],
+        ),
+        f({ countrycode: "RS", name: "Футошка", city: "Нови Сад", type: "street" }, [19.81, 45.25]),
+        f({ countrycode: "RS", name: "Футошка", city: "Сомбор", type: "street" }, [19.11, 45.77]),
+      ],
+      { typedNumber: "10", near: ns },
+    );
+    expect(out.map((o) => o.label)).toEqual(["Futoška 10, Novi Sad", "Futoška 10, Sombor"]);
+  });
+});
+
+describe("typedHouseNumber", () => {
+  it.each([
+    ["Futoška 10", "10"],
+    ["Krunska 12a, Beograd", "12a"],
+    ["Bulevar oslobođenja", null],
+    ["Ulica 1. maja", null],
+  ])("%s → %s", (q, n) => expect(typedHouseNumber(q)).toBe(n));
 });

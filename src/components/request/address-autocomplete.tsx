@@ -11,12 +11,14 @@ export function AddressAutocomplete({
   id,
   value,
   near,
+  cityName,
   invalid,
   onChange,
 }: {
   id: string;
   value: { address: string; lat: number | null; lng: number | null };
   near?: LatLng;
+  cityName?: string;
   invalid?: boolean;
   onChange: (v: { address: string; lat: number | null; lng: number | null }) => void;
 }) {
@@ -44,6 +46,7 @@ export function AddressAutocomplete({
           params.set("lat", String(near.lat));
           params.set("lng", String(near.lng));
         }
+        if (cityName) params.set("city", cityName);
         const res = await fetch(`/api/geo/search?${params}`);
         const json = (await res.json()) as { results?: AddressSuggestion[] };
         setResults(json.results ?? []);
@@ -58,7 +61,7 @@ export function AddressAutocomplete({
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [query, near]);
+  }, [query, near, cityName]);
 
   function choose(s: AddressSuggestion) {
     skipNext.current = true;
