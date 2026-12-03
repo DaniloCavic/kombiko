@@ -421,7 +421,7 @@ export function RequestForm({
             ))}
           </NativeSelect>
         </FormField>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <FormField id="date" label="Datum" error={errors.date?.message}>
             <Input id="date" type="date" min={today} max={maxDate} {...register("date")} />
           </FormField>

@@ -194,7 +194,7 @@ export function ManualJobForm({
 
       <section className="bg-card grid gap-4 rounded-xl border p-4">
         <h2 className="font-semibold">Termin, vozilo i cena</h2>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
           <FormField id="date" label="Datum" error={errors.date?.message}>
             <Input id="date" type="date" {...register("date")} />
           </FormField>
