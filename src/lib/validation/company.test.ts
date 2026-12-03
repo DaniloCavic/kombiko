@@ -89,12 +89,12 @@ describe("vehicleSchema", () => {
     plate: "bg-123-ab",
     payloadKg: 1400,
     volumeM3: "",
-    lengthCm: NaN,
-    widthCm: undefined,
-    heightCm: 190,
+    lengthM: NaN,
+    widthM: undefined,
+    heightM: 1.9,
+    bodyType: "VAN",
     hasLift: false,
     isRefrigerated: false,
-    hasTarp: true,
     isActive: true,
     photos: [],
     documents: [{ type: "REGISTRATION", expiresAt: "2027-05-01" }],
@@ -105,7 +105,14 @@ describe("vehicleSchema", () => {
     expect(r.success).toBe(true);
     expect(r.data?.plate).toBe("BG-123-AB");
     expect(r.data?.volumeM3).toBeUndefined();
-    expect(r.data?.lengthCm).toBeUndefined();
+    expect(r.data?.lengthM).toBeUndefined();
+  });
+
+  it("dimenzije u metrima: 5 cm umesto 5 m se odbija sa objašnjenjem", () => {
+    const r = vehicleSchema.safeParse({ ...v, lengthM: 0.05 });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0].message).toContain("metrima");
+    expect(vehicleSchema.safeParse({ ...v, volumeM3: 1000 }).success).toBe(false);
   });
 
   it("nosivost je obavezna; dokument „Ostalo“ traži naziv", () => {

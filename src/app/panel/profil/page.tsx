@@ -55,11 +55,11 @@ export default async function ProfilePage() {
         <BasicsForm companyId={company.id} initial={basicsInitial(company)} />
       </FormSection>
 
-      <FormSection title="Usluge, gradovi i šta prevozimo">
+      <FormSection title="Usluge, oblast rada i šta prevozimo">
         <ServicesForm
           companyId={company.id}
           services={catalog.services}
-          cities={catalog.cities}
+          baseCityName={company.city.name}
           suggested={suggestedCapabilities(company)}
           initial={servicesInitial(company)}
         />

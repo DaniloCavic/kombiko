@@ -12,6 +12,7 @@ import { BasicsForm } from "./basics-form";
 import { ONBOARDING_STEPS } from "./onboarding-steps";
 import { PriceListForm } from "./price-list-form";
 import { ServicesForm } from "./services-form";
+import { SkipPriceList } from "./skip-price-list";
 import { VehicleForm } from "./vehicle-form";
 
 export function OnboardingWizard(props: {
@@ -19,9 +20,9 @@ export function OnboardingWizard(props: {
   step: number;
   completed: number;
   hasVehicle: boolean;
+  baseCityName: string;
   catalog: {
     services: { id: string; name: string }[];
-    cities: { id: string; name: string; isPilot: boolean }[];
   };
   basics: CompanyBasicsInput;
   services: CompanyServicesInput;
@@ -94,7 +95,7 @@ export function OnboardingWizard(props: {
           <ServicesForm
             companyId={props.companyId}
             services={props.catalog.services}
-            cities={props.catalog.cities}
+            baseCityName={props.baseCityName}
             suggested={props.suggested}
             initial={props.services}
             onboarding
@@ -114,12 +115,15 @@ export function OnboardingWizard(props: {
             <VehicleForm companyId={props.companyId} onboarding onSaved={() => go(4)} />
           )
         ) : (
-          <PriceListForm
-            companyId={props.companyId}
-            initial={props.priceList}
-            onboarding
-            onSaved={() => go(5)}
-          />
+          <div className="grid gap-4">
+            <PriceListForm
+              companyId={props.companyId}
+              initial={props.priceList}
+              onboarding
+              onSaved={() => go(5)}
+            />
+            <SkipPriceList companyId={props.companyId} onDone={() => go(5)} />
+          </div>
         )}
       </div>
     </div>

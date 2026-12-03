@@ -102,7 +102,7 @@ export async function saveCompanyBasics(
   return { ok: true };
 }
 
-/** Onboarding korak 2 / profil: usluge, gradovi rada, vikend, šta prevozimo. */
+/** Onboarding korak 2 / profil: usluge, koliko daleko ide, vikend, šta prevozimo. */
 export async function saveCompanyServices(
   companyId: string,
   input: CompanyServicesInput,
@@ -113,28 +113,23 @@ export async function saveCompanyServices(
   if (!parsed.success) return invalid(parsed.error);
   const d = parsed.data;
 
-  const [services, cities] = await Promise.all([
-    db.serviceType.count({ where: { id: { in: d.serviceIds }, isActive: true } }),
-    db.city.count({ where: { id: { in: d.areaCityIds }, isActive: true } }),
-  ]);
-  if (services !== new Set(d.serviceIds).size || cities !== new Set(d.areaCityIds).size) {
-    return { ok: false, error: GENERIC_ERROR };
-  }
+  const services = await db.serviceType.count({
+    where: { id: { in: d.serviceIds }, isActive: true },
+  });
+  if (services !== new Set(d.serviceIds).size) return { ok: false, error: GENERIC_ERROR };
 
   await db.$transaction([
     db.companyService.deleteMany({ where: { companyId } }),
     db.companyService.createMany({
       data: [...new Set(d.serviceIds)].map((serviceTypeId) => ({ companyId, serviceTypeId })),
     }),
-    db.companyArea.deleteMany({ where: { companyId } }),
-    db.companyArea.createMany({
-      data: [...new Set(d.areaCityIds)].map((cityId) => ({ companyId, cityId })),
-    }),
     db.company.update({
       where: { id: companyId },
       data: {
         worksWeekends: d.worksWeekends,
         cargoCapabilities: [...new Set(d.cargoCapabilities)],
+        serviceRadiusKm: d.serviceRadiusKm,
+        otherServices: d.otherServices || null,
       },
     }),
   ]);
@@ -206,6 +201,15 @@ export async function resubmitCompany(companyId: string): Promise<ActionResult> 
   await db.notificationLog.deleteMany({
     where: { template: "admin_company_pending", entityId: companyId },
   });
+  await notifyAdminIfReady(companyId);
+  revalidatePath("/panel", "layout");
+  return { ok: true };
+}
+
+/** Onboarding korak 4 bez cenovnika: „Cenu dajem po upitu“ (SPEC 12, cenovnik je opcion). */
+export async function skipPriceList(companyId: string): Promise<ActionResult> {
+  await requireCompanyMember(companyId);
+  await advanceOnboarding(companyId, 4);
   await notifyAdminIfReady(companyId);
   revalidatePath("/panel", "layout");
   return { ok: true };

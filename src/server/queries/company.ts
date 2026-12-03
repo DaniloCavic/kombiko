@@ -11,7 +11,7 @@ export async function getCompanyForPanel(companyId: string) {
     include: {
       city: { select: { id: true, name: true } },
       services: { select: { serviceTypeId: true } },
-      areas: { select: { cityId: true } },
+
       vehicles: {
         orderBy: { createdAt: "asc" },
         include: { documents: { orderBy: { expiresAt: "asc" } } },
@@ -53,7 +53,8 @@ export function basicsInitial(c: PanelCompany) {
 export function servicesInitial(c: PanelCompany) {
   return {
     serviceIds: c.services.map((s) => s.serviceTypeId),
-    areaCityIds: c.areas.map((a) => a.cityId),
+    otherServices: c.otherServices ?? "",
+    serviceRadiusKm: c.serviceRadiusKm as 30 | 50 | 100 | 200 | null,
     worksWeekends: c.worksWeekends,
     cargoCapabilities: c.cargoCapabilities,
   };

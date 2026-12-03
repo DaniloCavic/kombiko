@@ -7,13 +7,14 @@ import { useState } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { NativeSelect, ToggleRow } from "@/components/forms/controls";
+import { CheckCard, NativeSelect, ToggleRow } from "@/components/forms/controls";
 import { FormError, FormField } from "@/components/forms/form-field";
 import { ImageUpload } from "@/components/forms/image-upload";
 import { applyServerErrors } from "@/components/forms/server-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  VEHICLE_BODY_TYPES,
   VEHICLE_DOCUMENT_TYPES,
   type VehicleInput,
   type VehicleOutput,
@@ -26,12 +27,12 @@ export const EMPTY_VEHICLE: VehicleInput = {
   plate: "",
   payloadKg: "",
   volumeM3: "",
-  lengthCm: "",
-  widthCm: "",
-  heightCm: "",
+  lengthM: "",
+  widthM: "",
+  heightM: "",
+  bodyType: "VAN",
   hasLift: false,
   isRefrigerated: false,
-  hasTarp: false,
   isActive: true,
   photos: [],
   documents: [],
@@ -112,7 +113,12 @@ export function VehicleForm({
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <FormField id="payloadKg" label="Nosivost (kg)" error={errors.payloadKg?.message}>
+        <FormField
+          id="payloadKg"
+          label="Nosivost (kg)"
+          error={errors.payloadKg?.message}
+          hint="Kombi: obično 800–1.500 kg"
+        >
           <Input
             id="payloadKg"
             type="number"
@@ -121,7 +127,12 @@ export function VehicleForm({
             {...register("payloadKg", num)}
           />
         </FormField>
-        <FormField id="volumeM3" label="Zapremina (m³)" error={errors.volumeM3?.message}>
+        <FormField
+          id="volumeM3"
+          label="Zapremina (m³)"
+          error={errors.volumeM3?.message}
+          hint="Kombi: obično 8–20 m³"
+        >
           <Input
             id="volumeM3"
             type="number"
@@ -133,41 +144,73 @@ export function VehicleForm({
       </div>
 
       <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-medium">Tovarni prostor (cm, opciono)</legend>
+        <legend className="mb-2 text-sm font-medium">Tip vozila</legend>
+        <Controller
+          control={control}
+          name="bodyType"
+          render={({ field }) => (
+            <div className="grid gap-2 sm:grid-cols-3">
+              {VEHICLE_BODY_TYPES.map((t) => (
+                <CheckCard
+                  key={t.key}
+                  type="radio"
+                  name="bodyType"
+                  label={t.label}
+                  hint={t.hint}
+                  checked={field.value === t.key}
+                  onChange={() => field.onChange(t.key)}
+                />
+              ))}
+            </div>
+          )}
+        />
+      </fieldset>
+
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-sm font-medium">Tovarni prostor u metrima (opciono)</legend>
+        <p className="text-muted-foreground text-sm">
+          Npr. 3,6 × 1,8 × 1,9 m. Pomaže klijentu da proceni da li sve staje.
+        </p>
         <div className="grid grid-cols-3 gap-2">
           <Input
             type="number"
-            inputMode="numeric"
+            step="0.01"
+            inputMode="decimal"
             placeholder="Dužina"
-            aria-label="Dužina u cm"
-            {...register("lengthCm", num)}
+            aria-label="Dužina u metrima"
+            {...register("lengthM", num)}
           />
           <Input
             type="number"
-            inputMode="numeric"
+            step="0.01"
+            inputMode="decimal"
             placeholder="Širina"
-            aria-label="Širina u cm"
-            {...register("widthCm", num)}
+            aria-label="Širina u metrima"
+            {...register("widthM", num)}
           />
           <Input
             type="number"
-            inputMode="numeric"
+            step="0.01"
+            inputMode="decimal"
             placeholder="Visina"
-            aria-label="Visina u cm"
-            {...register("heightCm", num)}
+            aria-label="Visina u metrima"
+            {...register("heightM", num)}
           />
         </div>
-        {errors.lengthCm || errors.widthCm || errors.heightCm ? (
+        {errors.lengthM || errors.widthM || errors.heightM ? (
           <p className="text-destructive text-sm">
-            {errors.lengthCm?.message ?? errors.widthCm?.message ?? errors.heightCm?.message}
+            {errors.lengthM?.message ?? errors.widthM?.message ?? errors.heightM?.message}
           </p>
         ) : null}
       </fieldset>
 
       <div className="grid divide-y rounded-lg border px-3">
-        <ToggleRow label="Rampa ili lift" {...register("hasLift")} />
+        <ToggleRow
+          label="Hidraulična rampa (podizna platforma)"
+          hint="Za teške stvari: klavir, sef, palete"
+          {...register("hasLift")}
+        />
         <ToggleRow label="Hladnjača" {...register("isRefrigerated")} />
-        <ToggleRow label="Cerada / zatvoren tovarni prostor" {...register("hasTarp")} />
         <ToggleRow
           label="Aktivno"
           hint="Samo aktivna vozila se naplaćuju i prikazuju na profilu."

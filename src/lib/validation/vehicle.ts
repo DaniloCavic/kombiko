@@ -3,16 +3,26 @@ import { z } from "zod";
 const emptyToUndefined = (v: unknown) =>
   v === "" || v === null || (typeof v === "number" && Number.isNaN(v)) ? undefined : v;
 
-const optionalInt = (min: number, max: number, label: string) =>
+const optionalMeters = (min: number, max: number, label: string, typical: string) =>
   z.preprocess(
     emptyToUndefined,
     z
-      .number({ error: `${label}: unesite broj.` })
-      .int(`${label}: ceo broj.`)
-      .min(min, `${label}: najmanje ${min}.`)
-      .max(max, `${label}: najviše ${max}.`)
+      .number({ error: `${label}: unesite broj u metrima.` })
+      .min(min, `${label} se unosi u metrima (${typical}).`)
+      .max(max, `${label} se unosi u metrima (${typical}).`)
       .optional(),
   );
+
+export const VEHICLE_BODY_TYPES = [
+  { key: "VAN", label: "Furgon (zatvoren lim)", hint: "Master, Ducato, Sprinter…" },
+  { key: "TARP", label: "Kamionet sa ceradom", hint: "Sanduk sa platnenim krovom" },
+  { key: "OPEN", label: "Otvoreni kamionet", hint: "Sanduk bez krova" },
+] as const;
+
+/** cm iz baze → metri za formu (2 decimale). */
+export const cmToM = (cm: number | null | undefined) => (cm ? Math.round(cm) / 100 : "");
+/** metri iz forme → cm za bazu. */
+export const mToCm = (m: number | undefined) => (m === undefined ? null : Math.round(m * 100));
 
 export const VEHICLE_DOCUMENT_TYPES = [
   { key: "REGISTRATION", label: "Registracija" },
@@ -44,19 +54,24 @@ export const vehicleSchema = z.object({
     z
       .number({ error: "Unesite nosivost u kg." })
       .int("Nosivost: ceo broj.")
-      .min(100, "Nosivost: najmanje 100 kg.")
-      .max(10000, "Nosivost: najviše 10.000 kg."),
+      .min(100, "Nosivost kombija je obično 800–1.500 kg.")
+      .max(10000, "Nosivost kombija je obično 800–1.500 kg."),
   ),
   volumeM3: z.preprocess(
     emptyToUndefined,
-    z.number({ error: "Zapremina: unesite broj." }).min(0.5).max(80).optional(),
+    z
+      .number({ error: "Zapremina: unesite broj." })
+      .min(1, "Zapremina kombija je obično 8–20 m³.")
+      .max(60, "Zapremina kombija je obično 8–20 m³.")
+      .optional(),
   ),
-  lengthCm: optionalInt(50, 1500, "Dužina"),
-  widthCm: optionalInt(50, 300, "Širina"),
-  heightCm: optionalInt(50, 400, "Visina"),
+  // Dimenzije tovarnog prostora u metrima (u bazi se čuvaju u cm).
+  lengthM: optionalMeters(0.5, 15, "Dužina", "obično 2,5–4,5 m"),
+  widthM: optionalMeters(0.5, 3, "Širina", "obično 1,5–2 m"),
+  heightM: optionalMeters(0.5, 4, "Visina", "obično 1,4–2,2 m"),
+  bodyType: z.enum(["VAN", "TARP", "OPEN"]),
   hasLift: z.boolean(),
   isRefrigerated: z.boolean(),
-  hasTarp: z.boolean(),
   isActive: z.boolean(),
   photos: z.array(z.string().max(300)).max(6, "Najviše 6 slika vozila."),
   documents: z.array(vehicleDocumentSchema).max(10),

@@ -7,11 +7,13 @@ import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { capabilityLabel } from "@/lib/cargo";
+import { radiusLabel } from "@/lib/coverage";
 import { db } from "@/lib/db";
 import { publicFileUrl } from "@/lib/files";
 import { formatDate, formatRsd } from "@/lib/format";
 import { getCompanyAccess, getCurrentUser } from "@/lib/permissions";
 import { hasFeature, isSubscriptionLive } from "@/lib/plans";
+import { VEHICLE_BODY_TYPES } from "@/lib/validation/vehicle";
 import { summarizeHours } from "@/lib/working-hours";
 import { getPublicCompany } from "@/server/queries/public-company";
 
@@ -55,7 +57,6 @@ export default async function CompanyProfilePage({ params }: Props) {
     .map((s) => s.serviceType)
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((s) => s.name);
-  const areas = company.areas.map((a) => a.city.name).sort((a, b) => a.localeCompare(b, "sr"));
   const hours = summarizeHours(company.workingHours);
   const maxPayload = Math.max(0, ...company.vehicles.map((v) => v.payloadKg));
   const pl = company.priceList;
@@ -155,9 +156,11 @@ export default async function CompanyProfilePage({ params }: Props) {
                           : ""}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1">
-                        {v.hasLift ? <Badge variant="outline">Rampa/lift</Badge> : null}
+                        <Badge variant="outline">
+                          {VEHICLE_BODY_TYPES.find((t) => t.key === v.bodyType)?.label}
+                        </Badge>
+                        {v.hasLift ? <Badge variant="outline">Hidraulična rampa</Badge> : null}
                         {v.isRefrigerated ? <Badge variant="outline">Hladnjača</Badge> : null}
-                        {v.hasTarp ? <Badge variant="outline">Zatvoren / cerada</Badge> : null}
                       </div>
                     </div>
                   </li>
@@ -234,7 +237,15 @@ export default async function CompanyProfilePage({ params }: Props) {
                       <dt className="text-muted-foreground">Sprat bez lifta</dt>
                       <dd>{formatRsd(pl.perFloorNoLift)}</dd>
                     </>
-                  ) : null}
+                  ) : (
+                    <section className="bg-card rounded-xl border p-5">
+                      <h2 className="font-semibold">Cena</h2>
+                      <p className="text-brand mt-1 text-xl font-bold">Po dogovoru</p>
+                      <p className="text-muted-foreground mt-1 text-sm">
+                        Firma daje cenu u ponudi, po vašem upitu.
+                      </p>
+                    </section>
+                  )}
                   {pl.assemblyFee ? (
                     <>
                       <dt className="text-muted-foreground">Demontaža i montaža</dt>
@@ -257,11 +268,16 @@ export default async function CompanyProfilePage({ params }: Props) {
             <section className="bg-card grid gap-3 rounded-xl border p-5 text-sm">
               <div>
                 <h2 className="font-semibold">Usluge</h2>
-                <p className="text-muted-foreground">{services.join(", ") || "–"}</p>
+                <p className="text-muted-foreground">
+                  {services.join(", ") || "–"}
+                  {company.otherServices ? `. ${company.otherServices}` : ""}
+                </p>
               </div>
               <div>
-                <h2 className="font-semibold">Gradovi</h2>
-                <p className="text-muted-foreground">{areas.join(", ") || "–"}</p>
+                <h2 className="font-semibold">Oblast rada</h2>
+                <p className="text-muted-foreground">
+                  {radiusLabel(company.serviceRadiusKm, company.city.name)}
+                </p>
               </div>
               {company.cargoCapabilities.length ? (
                 <div>

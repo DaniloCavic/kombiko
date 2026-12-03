@@ -7,7 +7,7 @@ import { isCompanyPublicKey } from "@/lib/files";
 import { fromDateInputValue } from "@/lib/format";
 import { requireCompanyMember } from "@/lib/permissions";
 import { notifyAdminIfReady } from "@/server/services/company";
-import { type VehicleInput, vehicleSchema } from "@/lib/validation/vehicle";
+import { mToCm, type VehicleInput, vehicleSchema } from "@/lib/validation/vehicle";
 
 import { type ActionResult, GENERIC_ERROR, invalid } from "./types";
 
@@ -17,12 +17,13 @@ function vehicleData(d: ReturnType<typeof vehicleSchema.parse>) {
     plate: d.plate,
     payloadKg: d.payloadKg,
     volumeM3: d.volumeM3 ?? null,
-    lengthCm: d.lengthCm ?? null,
-    widthCm: d.widthCm ?? null,
-    heightCm: d.heightCm ?? null,
+    lengthCm: mToCm(d.lengthM),
+    widthCm: mToCm(d.widthM),
+    heightCm: mToCm(d.heightM),
+    bodyType: d.bodyType,
     hasLift: d.hasLift,
     isRefrigerated: d.isRefrigerated,
-    hasTarp: d.hasTarp,
+
     isActive: d.isActive,
     photos: d.photos,
   };

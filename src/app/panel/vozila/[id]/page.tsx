@@ -5,6 +5,7 @@ import { VehicleForm } from "@/components/company/vehicle-form";
 import { db } from "@/lib/db";
 import { toDateInputValue } from "@/lib/format";
 import { requireActiveCompany } from "@/lib/permissions";
+import { cmToM } from "@/lib/validation/vehicle";
 
 export const metadata: Metadata = { title: "Vozilo" };
 
@@ -30,12 +31,12 @@ export default async function EditVehiclePage({ params }: PageProps<"/panel/vozi
             plate: vehicle.plate ?? "",
             payloadKg: vehicle.payloadKg,
             volumeM3: vehicle.volumeM3 ?? "",
-            lengthCm: vehicle.lengthCm ?? "",
-            widthCm: vehicle.widthCm ?? "",
-            heightCm: vehicle.heightCm ?? "",
+            lengthM: cmToM(vehicle.lengthCm),
+            widthM: cmToM(vehicle.widthCm),
+            heightM: cmToM(vehicle.heightCm),
+            bodyType: vehicle.bodyType,
             hasLift: vehicle.hasLift,
             isRefrigerated: vehicle.isRefrigerated,
-            hasTarp: vehicle.hasTarp,
             isActive: vehicle.isActive,
             photos: vehicle.photos,
             documents: vehicle.documents.map((d) => ({

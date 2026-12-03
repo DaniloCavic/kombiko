@@ -73,7 +73,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 **F1. Registracija `/registracija`**: email, lozinka, ime, naziv firme, telefon, grad; PIB i MB opciono. Potvrda emaila. Pri registraciji nastaju `Company` (PENDING), `CompanyMember` (OWNER) i `Subscription` (TRIAL, plan PRO, `trialEndsAt` = +30 dana), osim ako PIB ili telefon već postoje u `TrialClaim`: tada nema probnog perioda i firma odmah bira paket. Takva firma dobija `Subscription` sa statusom `EXPIRED` i `trialEndsAt` = trenutak registracije, pa do uplate vidi panel i `/panel/paket` (vidi 12).
 
-**F2. Onboarding čarobnjak** (može da se nastavi kasnije, `onboardingStep`): 1) logo, opis, radno vreme; 2) usluge i gradovi rada, vikend; 3) bar jedno vozilo; 4) cenovnik. Profil ide adminu na odobrenje kad ima vozilo i cenovnik.
+**F2. Onboarding čarobnjak** (može da se nastavi kasnije, `onboardingStep`): 1) logo, opis, radno vreme; 2) usluge, oblast rada (krug od sedišta), vikend, šta prevozimo; 3) bar jedno vozilo; 4) cenovnik (može da se preskoči). Profil ide adminu na odobrenje kad ima vozilo (odluka 3.12.2026.).
 
 **F3. Profil `/panel/profil`**: sva javna polja, **„Šta prevozimo"** (osobine tereta koje firma prihvata, odeljak 14; deo se popunjava sam iz vozila: hladnjača, cerada/zatvoren, rampa/lift), galerija (Osnovni do 10 slika, Pro do 30), dugme „Podeli profil" (Viber, WhatsApp, Facebook, kopiraj link).
 
@@ -238,6 +238,8 @@ Ne menja se sada ručno: svaka dopuna ide kroz `prisma migrate dev` u sprintu u 
 | `RequestAddress` | `handover` (`CURB` / `DOOR`), `stairsType` (`STANDARD` / `NARROW` / `SPIRAL` / `OUTSIDE`, null ako ima lifta), `vanAccess` (`YES` / `LIMITED` / `NO`), `accessNote` | 2 |
 | `Request` | `items` JSON po stavci: `key`, `qty`, `attributes` (ključevi iz odeljka 14), `note` (obavezna uz `other`); `valuablesNote`; `returnTripId` (veza sa praznom turom) | 2, 6 |
 | `Company` | `cargoCapabilities` (lista ključeva iz odeljka 14 koje firma prihvata) | 1 |
+| `Company` | `serviceRadiusKm` (null = cela Srbija), `otherServices`; ukida se `CompanyArea` | 2 |
+| `Vehicle` | `bodyType` (`VAN` / `TARP` / `OPEN`) umesto `hasTarp` | 2 |
 | `RequestPhoto` | `category` (`ACCESS` / `STAIRS` / `LARGE_ITEM` / `FRAGILE` / `OTHER`), `note` | 2 |
 | `Review` | `damageReported`, `damageDescription`, `damagePhotoKeys`, `replyPhotoKeys`; status spora | 4 |
 | `Incident` (novi) | `jobId` ili `requestId`, `companyId`, `kind` (`CLIENT_NO_SHOW` / `CLIENT_LATE_CANCEL` / `COMPANY_NO_SHOW` / `COMPANY_LATE_CANCEL`), opis, odgovor druge strane, `status` (`OPEN` / `CONFIRMED` / `DISMISSED`), `customerPhone` (interno, za blokadu) | 4 |
@@ -274,3 +276,9 @@ Ključevi su u kodu (`src/lib/cargo.ts`, Sprint 2), tekstovi za korisnika na srp
 - **3.12.2026. – Odbijena firma** ostaje PENDING sa `rejectReason`; posle ispravke šalje profil ponovo („Pošalji ponovo na proveru“).
 - **3.12.2026. – Forma upita:** šalje se samo za pilot gradove; slanje firmama je u Sprintu 3, a do tada se upit sačuva sa statusom NEW i klijent dobija email i stranicu `/upit/[token]` sa statusom „Primljen“. Slike upita idu u `private/requests/drafts/<nacrt>/…` (anonimni upload, limit po IP-u); nedovršeni nacrti se brišu dnevnim čistačem (Sprint 5).
 - **3.12.2026. – Bez ključeva:** bez `ORS_API_KEY` kilometraža je procena (vazdušna linija × 1,3, oznaka „procena“); bez Turnstile ključeva koriste se Cloudflare test ključevi. Na produkciji oba ključa moraju biti postavljena.
+- **3.12.2026. – Oblast rada (sedište + krug):** umesto izbora gradova firma bira sedište i koliko daleko ide (`Company.serviceRadiusKm`: 30, 50, 100, 200 km ili prazno = cela Srbija). Upit stiže firmi ako je preuzimanje ili dostava u tom krugu (vazdušnom linijom od centra grada sedišta); firma sama odlučuje da li šalje ponudu. Lista `/prevoz/[grad]` prikazuje firme čiji krug pokriva taj grad. `CompanyArea` se ukida.
+- **3.12.2026. – Upiti iz cele Srbije:** forma prima bilo koji grad i adrese u Srbiji. Pilot (Beograd, Novi Sad) ostaje fokus marketinga i SEO-a (`City.isPilot`).
+- **3.12.2026. – Usluge:** „Bela tehnika“ se uklanja sa liste (`isActive = false`). Nova firma ima sve usluge unapred uključene (može da isključi), plus slobodan unos „Ostale usluge“ (`Company.otherServices`). Klijent i dalje bira uslugu u upitu.
+- **3.12.2026. – Cenovnik je opcion:** firma može da preskoči cenovnik („Cenu dajem po upitu“); profil tada piše „Cena po dogovoru“. Okvirna cena za klijenta ostaje (prosek firmi koje pokrivaju grad, ili podrazumevani cenovnik). Za odobrenje profila dovoljno je vozilo.
+- **3.12.2026. – Tip vozila:** `Vehicle.bodyType` = furgon (zatvoren lim), kamionet sa ceradom ili otvoreni kamionet; posebno hidraulična rampa i hladnjača. Dimenzije tovarnog prostora se unose u metrima (čuvaju se u cm). „Zatvoren kombi ili cerada“ (`covered`) se predlaže za furgon i ceradu.
+- **3.12.2026. – Vreme:** svuda 24-časovni prikaz (izbor iz liste 00:00–23:30), nezavisno od jezika telefona ili računara.

@@ -15,13 +15,18 @@ export function NativeSelect({ className, ...props }: ComponentProps<"select">) 
   );
 }
 
-/** Čekboks sa tekstom; cela kartica je klikabilna (lako na telefonu). */
+/** Čekboks (ili radio) sa tekstom; cela kartica je klikabilna (lako na telefonu). */
 export function CheckCard({
   label,
   hint,
   className,
+  type = "checkbox",
   ...props
-}: Omit<ComponentProps<"input">, "type"> & { label: ReactNode; hint?: ReactNode }) {
+}: Omit<ComponentProps<"input">, "type"> & {
+  label: ReactNode;
+  hint?: ReactNode;
+  type?: "checkbox" | "radio";
+}) {
   return (
     <label
       className={cn(
@@ -29,7 +34,7 @@ export function CheckCard({
         className,
       )}
     >
-      <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]" {...props} />
+      <input type={type} className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]" {...props} />
       <span>
         <span className="font-medium">{label}</span>
         {hint ? <span className="text-muted-foreground mt-0.5 block">{hint}</span> : null}

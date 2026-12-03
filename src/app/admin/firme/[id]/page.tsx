@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { CompanyReviewActions } from "@/components/admin/company-review-actions";
 import { Badge } from "@/components/ui/badge";
 import { capabilityLabel } from "@/lib/cargo";
+import { radiusLabel } from "@/lib/coverage";
 import { db } from "@/lib/db";
 import { publicFileUrl } from "@/lib/files";
 import { formatDate, formatDateOnly, formatRsd } from "@/lib/format";
@@ -39,7 +40,6 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
           },
         },
         services: { include: { serviceType: true } },
-        areas: { include: { city: true } },
         vehicles: { include: { documents: true } },
         priceList: true,
         subscription: true,
@@ -123,7 +123,8 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
           <h2 className="mb-2 font-semibold">Usluge i gradovi</h2>
           <p>{company.services.map((s) => s.serviceType.name).join(", ") || "–"}</p>
           <p className="text-muted-foreground mt-2">
-            {company.areas.map((a) => a.city.name).join(", ") || "–"}
+            {radiusLabel(company.serviceRadiusKm, company.city.name)}
+            {company.otherServices ? ` · Ostalo: ${company.otherServices}` : ""}
           </p>
           <p className="mt-2">
             {company.cargoCapabilities.map(capabilityLabel).join(", ") ||

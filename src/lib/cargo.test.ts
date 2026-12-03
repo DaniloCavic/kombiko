@@ -29,10 +29,11 @@ describe("suggestCapabilities", () => {
   it("predlaže iz aktivnih vozila", () => {
     expect(
       suggestCapabilities([
-        { hasTarp: false, isRefrigerated: true },
-        { hasTarp: true, isRefrigerated: false, isActive: false },
+        { bodyType: "OPEN", isRefrigerated: true },
+        { bodyType: "VAN", isRefrigerated: false, isActive: false },
       ]).sort(),
     ).toEqual(["covered", "refrigerated"]);
-    expect(suggestCapabilities([{ hasTarp: false, isRefrigerated: false }])).toEqual([]);
+    expect(suggestCapabilities([{ bodyType: "VAN", isRefrigerated: false }])).toEqual(["covered"]);
+    expect(suggestCapabilities([{ bodyType: "OPEN", isRefrigerated: false }])).toEqual([]);
   });
 });

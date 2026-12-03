@@ -34,6 +34,12 @@ enum MemberRole {
   DISPATCHER
 }
 
+enum VehicleBody {
+  VAN // furgon, zatvoren lim
+  TARP // kamionet sa ceradom
+  OPEN // otvoreni kamionet / sanduk
+}
+
 enum VehicleDocumentType {
   REGISTRATION
   INSPECTION
@@ -236,7 +242,6 @@ model City {
   updatedAt DateTime @updatedAt
 
   companies     Company[]
-  areas         CompanyArea[]
   requests      Request[]
 }
 
@@ -284,6 +289,8 @@ model Company {
   workingHours  Json?         // npr. { "mon": ["08:00","20:00"], ... }
   gallery       String[]      @default([]) // ključevi slika u bucket-u
   cargoCapabilities String[]  @default([]) // SPEC 14: heavy, covered, refrigerated, flammable
+  serviceRadiusKm Int?        @default(100) // koliko daleko od sedišta ide; null = cela Srbija
+  otherServices String?       // slobodan opis ostalih usluga
   ratingAvg     Float         @default(0)
   ratingCount   Int           @default(0)
   onboardingStep Int          @default(0)
@@ -292,7 +299,6 @@ model Company {
 
   members       CompanyMember[]
   services      CompanyService[]
-  areas         CompanyArea[]
   vehicles      Vehicle[]
   priceList     PriceList?
   recipients    RequestRecipient[]
@@ -330,15 +336,6 @@ model CompanyService {
   @@id([companyId, serviceTypeId])
 }
 
-model CompanyArea {
-  companyId String
-  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  cityId    String
-  city      City    @relation(fields: [cityId], references: [id])
-
-  @@id([companyId, cityId])
-}
-
 model Vehicle {
   id             String   @id @default(uuid())
   companyId      String
@@ -350,9 +347,9 @@ model Vehicle {
   lengthCm       Int?
   widthCm        Int?
   heightCm       Int?
-  hasLift        Boolean  @default(false) // rampa ili lift
+  bodyType       VehicleBody @default(VAN)
+  hasLift        Boolean  @default(false) // hidraulična rampa (podizna platforma)
   isRefrigerated Boolean  @default(false)
-  hasTarp        Boolean  @default(false) // cerada
   photos         String[] @default([]) // ključevi slika u bucket-u
   isActive       Boolean  @default(true)  // samo aktivna vozila se naplaćuju
   createdAt      DateTime @default(now())

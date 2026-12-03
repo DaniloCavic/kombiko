@@ -40,6 +40,11 @@ export async function createCompanyWithSubscription(data: NewCompanyData) {
       Boolean(await tx.company.findUnique({ where: { slug: s }, select: { id: true } })),
     );
 
+    // Nova firma ima sve usluge unapred uključene (SPEC 12); isključuje ono što ne radi.
+    const services = await tx.serviceType.findMany({
+      where: { isActive: true },
+      select: { id: true },
+    });
     const sub = initialSubscription({
       trialAlreadyClaimed: Boolean(claim),
       now: new Date(),
@@ -56,7 +61,7 @@ export async function createCompanyWithSubscription(data: NewCompanyData) {
         pib: data.pib,
         mb: data.mb,
         members: { create: { userId: data.userId, role: "OWNER" } },
-        areas: { create: { cityId: data.cityId } },
+        services: { create: services.map((s) => ({ serviceTypeId: s.id })) },
         subscription: {
           create: { status: sub.status, planCode: sub.planCode, trialEndsAt: sub.trialEndsAt },
         },
@@ -76,11 +81,8 @@ export async function createCompanyWithSubscription(data: NewCompanyData) {
 
 /** Da li firma ima sve što treba da ide adminu na odobrenje (F2: vozilo i cenovnik). */
 export async function isReadyForReview(companyId: string): Promise<boolean> {
-  const [vehicles, priceList] = await Promise.all([
-    db.vehicle.count({ where: { companyId } }),
-    db.priceList.findUnique({ where: { companyId }, select: { id: true } }),
-  ]);
-  return vehicles > 0 && Boolean(priceList);
+  // Cenovnik je opcion (SPEC 12): dovoljno je vozilo.
+  return (await db.vehicle.count({ where: { companyId } })) > 0;
 }
 
 /** Kad firma ima vozilo i cenovnik i završen onboarding, admin dobija email (jednom). */

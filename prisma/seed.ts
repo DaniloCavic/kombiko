@@ -70,10 +70,11 @@ const cities: {
   { slug: "stara-pazova", name: "Stara Pazova", lat: 44.985, lng: 20.1608, radiusKm: 6 },
 ];
 
-const services = [
+const services: { slug: string; name: string; isActive?: boolean }[] = [
   { slug: "selidba-stana", name: "Selidba stana" },
   { slug: "prevoz-namestaja", name: "Prevoz nameštaja" },
-  { slug: "bela-tehnika", name: "Bela tehnika" },
+  // „Bela tehnika“ je uklonjena sa liste (SPEC 12, 3.12.2026.) – ostaje u bazi zbog starih upita.
+  { slug: "bela-tehnika", name: "Bela tehnika", isActive: false },
   { slug: "prevoz-robe", name: "Prevoz robe" },
   { slug: "odnosenje-na-deponiju", name: "Odnošenje na deponiju" },
   { slug: "ostalo", name: "Ostalo" },
@@ -110,7 +111,7 @@ async function seedBase() {
     await db.serviceType.upsert({
       where: { slug: service.slug },
       create: { ...service, sortOrder: index },
-      update: { name: service.name },
+      update: { name: service.name, isActive: service.isActive ?? true },
     });
   }
 
@@ -200,7 +201,13 @@ type DemoCompany = {
   status: "ACTIVE" | "PENDING";
   isVerified: boolean;
   subscription: { planCode: "BASIC" | "PRO"; status: "TRIAL" | "ACTIVE" | "GRACE" | "EXPIRED" };
-  vehicles: { name: string; payloadKg: number; volumeM3: number; hasLift?: boolean }[];
+  vehicles: {
+    name: string;
+    payloadKg: number;
+    volumeM3: number;
+    hasLift?: boolean;
+    bodyType?: "VAN" | "TARP" | "OPEN";
+  }[];
   price: { baseCity: number; perKm: number; workerPerHour: number; minPrice: number };
   rating: [number, number];
 };
@@ -212,7 +219,7 @@ const demoCompanies: DemoCompany[] = [
     city: "beograd",
     phone: "+381641110001",
     description: "Selidbe stanova i kancelarija po celom Beogradu, sa radnicima i ambalažom.",
-    services: ["selidba-stana", "prevoz-namestaja", "bela-tehnika"],
+    services: ["selidba-stana", "prevoz-namestaja", "prevoz-robe"],
     worksWeekends: true,
     status: "ACTIVE",
     isVerified: true,
@@ -245,7 +252,7 @@ const demoCompanies: DemoCompany[] = [
     city: "beograd",
     phone: "+381641110003",
     description: "Porodična firma, 15 godina iskustva u selidbama.",
-    services: ["selidba-stana", "bela-tehnika", "ostalo"],
+    services: ["selidba-stana", "prevoz-robe", "ostalo"],
     worksWeekends: true,
     status: "ACTIVE",
     isVerified: true,
@@ -293,7 +300,7 @@ const demoCompanies: DemoCompany[] = [
     city: "novi-sad",
     phone: "+381641110006",
     description: "Nova firma, čeka odobrenje.",
-    services: ["prevoz-robe", "bela-tehnika"],
+    services: ["prevoz-robe", "prevoz-namestaja"],
     worksWeekends: true,
     status: "PENDING",
     isVerified: false,
@@ -355,7 +362,7 @@ async function seedDemo() {
         onboardingStep: 4,
         cargoCapabilities: index % 2 === 0 ? ["heavy", "covered"] : ["covered"],
         members: { create: { userId: owner.id, role: "OWNER" } },
-        areas: { create: [{ cityId: city.id }] },
+        serviceRadiusKm: index % 3 === 0 ? null : 100,
         services: {
           create: demo.services.map((slug) => ({ serviceTypeId: serviceBySlug[slug].id })),
         },

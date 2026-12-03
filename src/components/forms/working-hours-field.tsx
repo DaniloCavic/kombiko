@@ -3,7 +3,7 @@
 import type { WorkingHoursForm } from "@/lib/working-hours";
 import { WEEKDAYS } from "@/lib/working-hours";
 
-import { Input } from "@/components/ui/input";
+import { TimeSelect } from "./time-select";
 
 export function WorkingHoursField({
   value,
@@ -37,19 +37,17 @@ export function WorkingHoursField({
             </label>
             {day.open ? (
               <div className="flex items-center gap-2">
-                <Input
-                  type="time"
+                <TimeSelect
                   value={day.from}
                   onChange={(e) => set({ from: e.target.value })}
-                  className="h-9 w-28"
+                  className="h-9 w-24"
                   aria-label={`${label} od`}
                 />
                 <span className="text-muted-foreground">–</span>
-                <Input
-                  type="time"
+                <TimeSelect
                   value={day.to}
                   onChange={(e) => set({ to: e.target.value })}
-                  className="h-9 w-28"
+                  className="h-9 w-24"
                   aria-label={`${label} do`}
                 />
               </div>

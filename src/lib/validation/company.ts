@@ -78,10 +78,20 @@ export const companyBasicsSchema = z.object({
 });
 export type CompanyBasicsInput = z.input<typeof companyBasicsSchema>;
 
-/** Onboarding korak 2 i deo profila: usluge, gradovi rada, vikend, šta prevozimo. */
+/** Onboarding korak 2 i deo profila: usluge, koliko daleko idete, vikend, šta prevozimo. */
+export const RADIUS_VALUES = [30, 50, 100, 200] as const;
+
 export const companyServicesSchema = z.object({
   serviceIds: z.array(z.uuid()).min(1, "Izaberite bar jednu uslugu."),
-  areaCityIds: z.array(z.uuid()).min(1, "Izaberite bar jedan grad u kom radite."),
+  otherServices: z.string().trim().max(300, "Najviše 300 znakova."),
+  // null = cela Srbija
+  serviceRadiusKm: z.union([
+    z.literal(30),
+    z.literal(50),
+    z.literal(100),
+    z.literal(200),
+    z.null(),
+  ]),
   worksWeekends: z.boolean(),
   cargoCapabilities: z.array(z.enum(CAPABILITY_KEYS as [string, ...string[]])),
 });

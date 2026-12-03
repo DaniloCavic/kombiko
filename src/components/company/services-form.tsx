@@ -6,15 +6,17 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { CheckCard, ToggleRow } from "@/components/forms/controls";
-import { FormError } from "@/components/forms/form-field";
+import { FormError, FormField } from "@/components/forms/form-field";
 import { applyServerErrors } from "@/components/forms/server-errors";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { CAPABILITIES } from "@/lib/cargo";
+import { RADIUS_OPTIONS } from "@/lib/coverage";
+import { cn } from "@/lib/utils";
 import { type CompanyServicesInput, companyServicesSchema } from "@/lib/validation/company";
 import { saveCompanyServices } from "@/server/actions/company";
 
 type Option = { id: string; name: string };
-type CityOption = Option & { isPilot: boolean };
 
 function toggle(list: string[], id: string, on: boolean) {
   return on ? [...new Set([...list, id])] : list.filter((x) => x !== id);
@@ -22,16 +24,16 @@ function toggle(list: string[], id: string, on: boolean) {
 
 export function ServicesForm({
   companyId,
+  baseCityName,
   services,
-  cities,
   suggested,
   initial,
   onboarding,
   onSaved,
 }: {
   companyId: string;
+  baseCityName: string;
   services: Option[];
-  cities: CityOption[];
   suggested: string[];
   initial: CompanyServicesInput;
   onboarding?: boolean;
@@ -46,7 +48,11 @@ export function ServicesForm({
     formState: { errors, isSubmitting },
   } = useForm<CompanyServicesInput>({
     resolver: zodResolver(companyServicesSchema),
-    defaultValues: initial,
+    // Nova firma: sve usluge unapred uključene (SPEC 12).
+    defaultValues: {
+      ...initial,
+      serviceIds: initial.serviceIds.length ? initial.serviceIds : services.map((s) => s.id),
+    },
   });
 
   async function onSubmit(values: CompanyServicesInput) {
@@ -58,13 +64,41 @@ export function ServicesForm({
     onSaved?.();
   }
 
-  const pilot = cities.filter((c) => c.isPilot);
-  const others = cities.filter((c) => !c.isPilot);
-
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6" noValidate>
       <fieldset className="grid gap-2">
-        <legend className="mb-2 text-sm font-medium">Usluge koje nudite</legend>
+        <legend className="mb-1 text-sm font-medium">Koliko daleko idete?</legend>
+        <p className="text-muted-foreground text-sm">
+          Od sedišta ({baseCityName}). Upit stiže ako je preuzimanje ili dostava u ovom krugu – npr.
+          selidba iz vašeg grada do bilo kog mesta u Srbiji. Vi odlučujete da li šaljete ponudu.
+        </p>
+        <Controller
+          control={control}
+          name="serviceRadiusKm"
+          render={({ field }) => (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+              {RADIUS_OPTIONS.map((o) => (
+                <button
+                  key={String(o.value)}
+                  type="button"
+                  aria-pressed={field.value === o.value}
+                  onClick={() => field.onChange(o.value)}
+                  className={cn(
+                    "bg-background rounded-lg border px-3 py-2 text-sm",
+                    field.value === o.value && "border-brand bg-brand/5 text-brand font-semibold",
+                  )}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          )}
+        />
+      </fieldset>
+
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-sm font-medium">Usluge</legend>
+        <p className="text-muted-foreground text-sm">Isključite samo ono što ne radite.</p>
         <Controller
           control={control}
           name="serviceIds"
@@ -86,58 +120,14 @@ export function ServicesForm({
         ) : null}
       </fieldset>
 
-      <fieldset className="grid gap-2">
-        <legend className="mb-1 text-sm font-medium">Gradovi u kojima radite</legend>
-        <p className="text-muted-foreground text-sm">
-          Upite za sada primamo u Beogradu i Novom Sadu; ostali gradovi se uključuju posle pilota.
-        </p>
-        <Controller
-          control={control}
-          name="areaCityIds"
-          render={({ field }) => (
-            <>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {pilot.map((c) => (
-                  <CheckCard
-                    key={c.id}
-                    label={c.name}
-                    hint="Pilot – primate upite"
-                    checked={field.value.includes(c.id)}
-                    onChange={(e) => field.onChange(toggle(field.value, c.id, e.target.checked))}
-                  />
-                ))}
-              </div>
-              <details
-                className="rounded-lg border p-3"
-                open={field.value.some((id) => others.some((o) => o.id === id))}
-              >
-                <summary className="cursor-pointer text-sm font-medium">
-                  Ostali gradovi (
-                  {field.value.filter((id) => others.some((o) => o.id === id)).length} izabrano)
-                </summary>
-                <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
-                  {others.map((c) => (
-                    <label key={c.id} className="flex items-center gap-2 py-1 text-sm">
-                      <input
-                        type="checkbox"
-                        className="size-4 accent-[var(--brand)]"
-                        checked={field.value.includes(c.id)}
-                        onChange={(e) =>
-                          field.onChange(toggle(field.value, c.id, e.target.checked))
-                        }
-                      />
-                      {c.name}
-                    </label>
-                  ))}
-                </div>
-              </details>
-            </>
-          )}
-        />
-        {errors.areaCityIds ? (
-          <p className="text-destructive text-sm">{errors.areaCityIds.message}</p>
-        ) : null}
-      </fieldset>
+      <FormField
+        id="otherServices"
+        label="Ostale usluge (opciono)"
+        error={errors.otherServices?.message}
+        hint="Napišite šta još radite, npr. odvoz šuta, prevoz bicikala, selidbe kancelarija."
+      >
+        <Textarea id="otherServices" rows={2} maxLength={300} {...register("otherServices")} />
+      </FormField>
 
       <ToggleRow label="Radimo i vikendom" hint="Subota i nedelja" {...register("worksWeekends")} />
 

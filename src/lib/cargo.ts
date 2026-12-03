@@ -50,11 +50,16 @@ export function canCarry(capabilities: readonly string[], attributes: readonly s
 
 /** Predlog sposobnosti iz opreme vozila (firma potvrđuje u profilu). */
 export function suggestCapabilities(
-  vehicles: { isActive?: boolean; hasTarp: boolean; isRefrigerated: boolean }[],
+  vehicles: {
+    isActive?: boolean;
+    bodyType: "VAN" | "TARP" | "OPEN";
+    isRefrigerated: boolean;
+    hasLift?: boolean;
+  }[],
 ): CapabilityKey[] {
   const active = vehicles.filter((v) => v.isActive !== false);
   const out = new Set<CapabilityKey>();
-  if (active.some((v) => v.hasTarp || v.isRefrigerated)) out.add("covered");
+  if (active.some((v) => v.bodyType !== "OPEN" || v.isRefrigerated)) out.add("covered");
   if (active.some((v) => v.isRefrigerated)) out.add("refrigerated");
   return [...out];
 }

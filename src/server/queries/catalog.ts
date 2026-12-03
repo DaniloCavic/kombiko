@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 export const getCityBySlug = cache((slug: string) =>
   db.city.findFirst({
     where: { slug, isActive: true },
-    select: { id: true, name: true, slug: true, isPilot: true },
+    select: { id: true, name: true, slug: true, isPilot: true, lat: true, lng: true },
   }),
 );
 

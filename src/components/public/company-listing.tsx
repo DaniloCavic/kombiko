@@ -21,12 +21,15 @@ export async function CompanyListing({
   services,
   filters,
 }: {
-  city: { id: string; name: string; slug: string; isPilot: boolean };
+  city: { id: string; name: string; slug: string; isPilot: boolean; lat: number; lng: number };
   service: { id: string; name: string; slug: string } | null;
   services: { id: string; name: string; slug: string }[];
   filters: ListingFilters;
 }) {
-  const all = await listingCards({ cityId: city.id, serviceId: service?.id });
+  const all = await listingCards({
+    point: { lat: city.lat, lng: city.lng },
+    serviceId: service?.id,
+  });
   const cards = sortCards(applyFilters(all, filters), filters.sort);
   const base = service ? `/prevoz/${city.slug}/${service.slug}` : `/prevoz/${city.slug}`;
   const title = service ? `${service.name} – ${city.name}` : `Kombi prevoz ${city.name}`;
@@ -40,19 +43,13 @@ export async function CompanyListing({
             ? `${all.length} ${plural(all.length, ["firma", "firme", "firmi"])} sa kombijem u gradu ${city.name}. Uporedite ocene i cene ili pošaljite jedan upit za više ponuda.`
             : `Još nema firmi za ${service ? service.name.toLowerCase() : "kombi prevoz"} u gradu ${city.name}.`}
         </p>
-        {city.isPilot ? (
-          <Button asChild className="w-full sm:w-fit">
-            <Link
-              href={`/zatrazi-ponudu?grad=${city.slug}${service ? `&usluga=${service.slug}` : ""}`}
-            >
-              Pošalji upit do 3 firme
-            </Link>
-          </Button>
-        ) : (
-          <p className="bg-muted rounded-lg p-3 text-sm">
-            Upite za {city.name} uključujemo uskoro; za sada pogledajte profile firmi.
-          </p>
-        )}
+        <Button asChild className="w-full sm:w-fit">
+          <Link
+            href={`/zatrazi-ponudu?grad=${city.slug}${service ? `&usluga=${service.slug}` : ""}`}
+          >
+            Pošalji upit do 3 firme
+          </Link>
+        </Button>
       </div>
 
       <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Usluge">
@@ -162,7 +159,7 @@ export async function CompanyListing({
 
         <div className="grid h-fit gap-3">
           {cards.length ? (
-            cards.map((c) => <CompanyCard key={c.id} card={c} canRequest={city.isPilot} />)
+            cards.map((c) => <CompanyCard key={c.id} card={c} canRequest />)
           ) : (
             <p className="bg-card text-muted-foreground rounded-xl border p-6 text-center">
               {all.length

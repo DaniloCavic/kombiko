@@ -25,7 +25,8 @@ export const getPublicCompany = cache(async (slug: string) => {
       cargoCapabilities: true,
       city: { select: { name: true } },
       services: { select: { serviceType: { select: { name: true, sortOrder: true } } } },
-      areas: { select: { city: { select: { name: true, isPilot: true } } } },
+      serviceRadiusKm: true,
+      otherServices: true,
       vehicles: {
         where: { isActive: true },
         orderBy: { createdAt: "asc" },
@@ -39,7 +40,7 @@ export const getPublicCompany = cache(async (slug: string) => {
           heightCm: true,
           hasLift: true,
           isRefrigerated: true,
-          hasTarp: true,
+          bodyType: true,
           photos: true,
         },
       },

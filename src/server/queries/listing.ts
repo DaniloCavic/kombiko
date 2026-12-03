@@ -1,23 +1,24 @@
 import "server-only";
 
+import { coversPoint } from "@/lib/coverage";
 import { db } from "@/lib/db";
+import type { LatLng } from "@/lib/geo";
 import type { ListingCard } from "@/lib/listing";
 import { hasFeature } from "@/lib/plans";
 import { liveCompanyWhere } from "@/server/services/estimate";
 
-/** Firme koje se vide javno i rade u gradu (i nude uslugu, ako je data). */
+/** Firme koje se vide javno (i nude uslugu, ako je data). */
 export async function listingCards(opts: {
-  cityId?: string;
+  point?: LatLng; // centar grada: firme čiji krug rada ga pokriva
   serviceId?: string;
   take?: number;
 }): Promise<ListingCard[]> {
   const rows = await db.company.findMany({
     where: {
       ...liveCompanyWhere,
-      ...(opts.cityId ? { areas: { some: { cityId: opts.cityId } } } : {}),
       ...(opts.serviceId ? { services: { some: { serviceTypeId: opts.serviceId } } } : {}),
     },
-    take: opts.take ?? 200,
+    take: opts.point ? 1000 : (opts.take ?? 200),
     select: {
       id: true,
       slug: true,
@@ -28,14 +29,19 @@ export async function listingCards(opts: {
       isVerified: true,
       isFeatured: true,
       worksWeekends: true,
-      city: { select: { name: true } },
+      city: { select: { name: true, lat: true, lng: true } },
+      serviceRadiusKm: true,
       priceList: { select: { minPrice: true, workerPerHour: true } },
       vehicles: { where: { isActive: true }, select: { payloadKg: true } },
       subscription: { select: { status: true, planCode: true } },
       _count: { select: { jobs: { where: { status: "DONE" } } } },
     },
   });
-  return rows.map((r) => ({
+  const point = opts.point;
+  const covering = point
+    ? rows.filter((r) => coversPoint({ base: r.city, radiusKm: r.serviceRadiusKm }, point))
+    : rows;
+  return covering.slice(0, opts.take ?? 200).map((r) => ({
     id: r.id,
     slug: r.slug,
     name: r.name,

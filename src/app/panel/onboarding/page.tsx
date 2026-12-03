@@ -32,6 +32,7 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/panel
       step={step}
       completed={company.onboardingStep}
       hasVehicle={company.vehicles.length > 0}
+      baseCityName={company.city.name}
       catalog={catalog}
       basics={basicsInitial(company)}
       services={servicesInitial(company)}

@@ -1,6 +1,8 @@
 import "server-only";
 
+import { type CoverageCompany, coversPoint } from "@/lib/coverage";
 import { db } from "@/lib/db";
+import type { LatLng } from "@/lib/geo";
 import {
   DEFAULT_PRICE_LIST,
   DEFAULT_STAIRS_FACTORS,
@@ -17,28 +19,58 @@ export const liveCompanyWhere = {
   subscription: { status: { in: [...LIVE_STATUSES] } },
 };
 
-/**
- * Prosečan cenovnik aktivnih firmi koje rade u gradu (K5). Ako firmi još nema,
- * podrazumevani cenovnik, da klijent ipak vidi okvirnu cenu.
- */
-export async function averagePriceList(cityId: string): Promise<PriceList> {
-  const lists = await db.priceList.findMany({
-    where: { company: { ...liveCompanyWhere, areas: { some: { cityId } } } },
+type PricedCompany = CoverageCompany & { priceList: PriceList };
+
+/** Aktivne firme sa cenovnikom i oblašću rada (za okvirnu cenu, K5). */
+async function pricedCompanies(): Promise<PricedCompany[]> {
+  const rows = await db.company.findMany({
+    where: { ...liveCompanyWhere, priceList: { isNot: null } },
     select: {
-      baseCity: true,
-      perKm: true,
-      workerPerHour: true,
-      minPrice: true,
-      perFloorNoLift: true,
-      assemblyFee: true,
-      weekendPct: true,
+      serviceRadiusKm: true,
+      city: { select: { lat: true, lng: true } },
+      priceList: {
+        select: {
+          baseCity: true,
+          perKm: true,
+          workerPerHour: true,
+          minPrice: true,
+          perFloorNoLift: true,
+          assemblyFee: true,
+          weekendPct: true,
+        },
+      },
     },
   });
+  return rows.map((r) => ({
+    base: { lat: r.city.lat, lng: r.city.lng },
+    radiusKm: r.serviceRadiusKm,
+    priceList: r.priceList!,
+  }));
+}
+
+function average(lists: PriceList[]): PriceList {
   if (lists.length === 0) return { ...DEFAULT_PRICE_LIST };
-  const keys = Object.keys(lists[0]) as (keyof PriceList)[];
+  const keys = Object.keys(DEFAULT_PRICE_LIST) as (keyof PriceList)[];
   return Object.fromEntries(
     keys.map((k) => [k, Math.round(lists.reduce((sum, l) => sum + l[k], 0) / lists.length)]),
   ) as PriceList;
+}
+
+/**
+ * Prosečan cenovnik firmi čiji krug pokriva tačku (K5). Ako ih nema, podrazumevani cenovnik,
+ * da klijent ipak vidi okvirnu cenu.
+ */
+export async function averagePriceList(point: LatLng): Promise<PriceList> {
+  const companies = await pricedCompanies();
+  return average(companies.filter((c) => coversPoint(c, point)).map((c) => c.priceList));
+}
+
+/** Isto, za više tačaka odjednom (jedan upit u bazu). */
+export async function averagePriceListsFor(points: LatLng[]): Promise<PriceList[]> {
+  const companies = await pricedCompanies();
+  return points.map((p) =>
+    average(companies.filter((c) => coversPoint(c, p)).map((c) => c.priceList)),
+  );
 }
 
 export async function stairsFactors(): Promise<StairsFactors> {

@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { headers } from "next/headers";
 import { createElement } from "react";
 
+import { coversAny } from "@/lib/coverage";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email/send";
 import { RequestReceivedEmail } from "@/lib/email/templates/request-received";
@@ -71,7 +72,7 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
   const [city, service] = await Promise.all([
     db.city.findFirst({
       where: { id: d.cityId, isActive: true },
-      select: { id: true, name: true, lat: true, lng: true, radiusKm: true, isPilot: true },
+      select: { id: true, name: true, lat: true, lng: true, radiusKm: true },
     }),
     db.serviceType.findFirst({
       where: { id: d.serviceTypeId, isActive: true },
@@ -79,29 +80,6 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
     }),
   ]);
   if (!city || !service) return { ok: false, error: GENERIC_ERROR };
-  if (!city.isPilot)
-    return { ok: false, error: "Upite za sada primamo samo za Beograd i Novi Sad." };
-
-  let target: { id: string; priceList: PriceList | null } | null = null;
-  if (d.targetCompanySlug) {
-    const company = await db.company.findFirst({
-      where: { slug: d.targetCompanySlug, ...liveCompanyWhere },
-      select: { id: true, areas: { select: { cityId: true } }, priceList: true },
-    });
-    if (!company)
-      return {
-        ok: false,
-        error: "Izabrana firma trenutno ne prima upite. Pošaljite upit firmama u gradu.",
-      };
-    if (!company.areas.some((a) => a.cityId === city.id)) {
-      return {
-        ok: false,
-        error: "Izabrana firma ne radi u tom gradu. Izaberite drugi grad ili više firmi.",
-      };
-    }
-    target = { id: company.id, priceList: company.priceList };
-  }
-
   const phone = normalizePhone(d.customerPhone)!;
   const recent = await db.request.count({
     where: { customerPhone: phone, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
@@ -123,12 +101,39 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
     a.lat !== null && a.lng !== null ? { lat: a.lat, lng: a.lng } : center,
   );
   const missingCoords = d.addresses.some((a) => a.lat === null || a.lng === null);
+
+  // Upit za jednu firmu: preuzimanje ili dostava mora biti u njenom krugu rada (SPEC 12).
+  let target: { id: string; priceList: PriceList | null } | null = null;
+  if (d.targetCompanySlug) {
+    const company = await db.company.findFirst({
+      where: { slug: d.targetCompanySlug, ...liveCompanyWhere },
+      select: {
+        id: true,
+        serviceRadiusKm: true,
+        city: { select: { lat: true, lng: true } },
+        priceList: true,
+      },
+    });
+    if (!company) {
+      return {
+        ok: false,
+        error: "Izabrana firma trenutno ne prima upite. Pošaljite upit firmama u blizini.",
+      };
+    }
+    if (!coversAny({ base: company.city, radiusKm: company.serviceRadiusKm }, points)) {
+      return {
+        ok: false,
+        error: "Izabrana firma ne radi na ovoj relaciji. Pošaljite upit firmama u blizini.",
+      };
+    }
+    target = { id: company.id, priceList: company.priceList };
+  }
   const route = await routeDistanceKm(points);
   const outside = allWithinRadius(points, center, city.radiusKm)
     ? 0
     : kmOutsideCity(route.km, city.radiusKm);
 
-  const priceList = target?.priceList ?? (await averagePriceList(city.id));
+  const priceList = target?.priceList ?? (await averagePriceList(points[0]));
   const price = calculatePrice(
     priceList,
     {

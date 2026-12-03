@@ -11,6 +11,7 @@ import { Controller, type FieldPath, useFieldArray, useForm, useWatch } from "re
 import { CheckCard, NativeSelect, ToggleRow } from "@/components/forms/controls";
 import { FormError, FormField } from "@/components/forms/form-field";
 import { applyServerErrors } from "@/components/forms/server-errors";
+import { TimeSelect } from "@/components/forms/time-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -51,7 +52,7 @@ export type FormService = { id: string; name: string; slug: string };
 export type FormTarget = {
   slug: string;
   name: string;
-  cityIds: string[];
+  baseCityId: string;
   priceList: PriceList | null;
 } | null;
 
@@ -147,7 +148,8 @@ export function RequestForm({
     defaultValues: {
       serviceTypeId: initialServiceId ?? "",
       cityId:
-        initialCityId ?? (target && cities.find((c) => target.cityIds.includes(c.id))?.id) ?? "",
+        initialCityId ??
+        (target && cities.some((c) => c.id === target.baseCityId) ? target.baseCityId : ""),
       date: "",
       timeFrom: "",
       flexible: false,
@@ -406,19 +408,17 @@ export function RequestForm({
         </fieldset>
         <FormField
           id="cityId"
-          label="Grad"
+          label="Grad preuzimanja"
           error={errors.cityId?.message}
-          hint="Upite za sada primamo u Beogradu i Novom Sadu."
+          hint="Grad u kom se stvari preuzimaju. Dostava može biti bilo gde u Srbiji."
         >
           <NativeSelect id="cityId" {...register("cityId")}>
             <option value="">Izaberite grad</option>
-            {cities
-              .filter((c) => !target || target.cityIds.includes(c.id))
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
+            {cities.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </NativeSelect>
         </FormField>
         <div className="grid grid-cols-2 gap-3">
@@ -426,10 +426,11 @@ export function RequestForm({
             <Input id="date" type="date" min={today} max={maxDate} {...register("date")} />
           </FormField>
           <FormField id="timeFrom" label="Vreme" error={errors.timeFrom?.message}>
-            <Input
+            <TimeSelect
               id="timeFrom"
-              type="time"
-              step={900}
+              from="06:00"
+              to="22:00"
+              placeholder="Izaberite"
               disabled={Boolean(values.flexible)}
               {...register("timeFrom")}
             />
