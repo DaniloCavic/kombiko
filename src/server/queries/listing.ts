@@ -6,6 +6,7 @@ import type { LatLng } from "@/lib/geo";
 import type { ListingCard } from "@/lib/listing";
 import { hasFeature } from "@/lib/plans";
 import { liveCompanyWhere } from "@/server/services/estimate";
+import { reliabilityFor } from "@/server/services/reputation";
 
 /** Firme koje se vide javno (i nude uslugu, ako je data). */
 export async function listingCards(opts: {
@@ -34,14 +35,16 @@ export async function listingCards(opts: {
       priceList: { select: { minPrice: true, workerPerHour: true } },
       vehicles: { where: { isActive: true }, select: { payloadKg: true } },
       subscription: { select: { status: true, planCode: true } },
-      _count: { select: { jobs: { where: { status: "DONE" } } } },
+      _count: { select: { jobs: { where: { status: "DONE", requestId: { not: null } } } } },
     },
   });
   const point = opts.point;
   const covering = point
     ? rows.filter((r) => coversPoint({ base: r.city, radiusKm: r.serviceRadiusKm }, point))
     : rows;
-  return covering.slice(0, opts.take ?? 200).map((r) => ({
+  const shown = covering.slice(0, opts.take ?? 200);
+  const reliability = await reliabilityFor(shown.map((r) => r.id));
+  return shown.map((r) => ({
     id: r.id,
     slug: r.slug,
     name: r.name,
@@ -50,6 +53,10 @@ export async function listingCards(opts: {
     ratingAvg: r.ratingAvg,
     ratingCount: r.ratingCount,
     jobsDone: r._count.jobs,
+    issues: (() => {
+      const x = reliability.get(r.id);
+      return x ? x.damage + x.companyCancels : 0;
+    })(),
     isVerified: r.isVerified,
     featured: r.isFeatured || hasFeature(r.subscription, "featured_badge"),
     worksWeekends: r.worksWeekends,

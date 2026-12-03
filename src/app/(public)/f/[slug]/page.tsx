@@ -4,18 +4,20 @@ import Link from "next/link";
 import { after } from "next/server";
 import { notFound } from "next/navigation";
 
+import { ReliabilityList, ReviewItem } from "@/components/reviews/reliability";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { capabilityLabel } from "@/lib/cargo";
 import { radiusLabel } from "@/lib/coverage";
 import { db } from "@/lib/db";
 import { publicFileUrl } from "@/lib/files";
-import { formatDate, formatRsd } from "@/lib/format";
+import { formatRsd, plural } from "@/lib/format";
 import { getCompanyAccess, getCurrentUser } from "@/lib/permissions";
 import { hasFeature, isSubscriptionLive } from "@/lib/plans";
 import { VEHICLE_BODY_TYPES } from "@/lib/validation/vehicle";
 import { summarizeHours } from "@/lib/working-hours";
 import { getPublicCompany } from "@/server/queries/public-company";
+import { reliabilityFor } from "@/server/services/reputation";
 
 type Props = PageProps<"/f/[slug]">;
 
@@ -52,6 +54,7 @@ export default async function CompanyProfilePage({ params }: Props) {
     after(() => db.contactEvent.create({ data: { companyId: company.id, kind: "PROFILE_VIEW" } }));
   }
 
+  const reliability = (await reliabilityFor([company.id])).get(company.id)!;
   const featured = hasFeature(company.subscription, "featured_badge");
   const services = company.services
     .map((s) => s.serviceType)
@@ -100,10 +103,13 @@ export default async function CompanyProfilePage({ params }: Props) {
               <span className="inline-flex items-center gap-1">
                 <Star className="size-4 fill-amber-400 text-amber-400" aria-hidden />
                 {company.ratingCount
-                  ? `${company.ratingAvg.toFixed(1).replace(".", ",")} (${company.ratingCount} ${company.ratingCount === 1 ? "ocena" : "ocena"})`
+                  ? `${company.ratingAvg.toFixed(1).replace(".", ",")} (${company.ratingCount} ${plural(company.ratingCount, ["ocena", "ocene", "ocena"])})`
                   : "Još nema ocena"}
               </span>
-              <span>{company._count.jobs} poslova preko Kombika</span>
+              <span>
+                {company._count.jobs} {plural(company._count.jobs, ["posao", "posla", "poslova"])}{" "}
+                preko Kombika
+              </span>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
               {company.isVerified ? (
@@ -188,27 +194,20 @@ export default async function CompanyProfilePage({ params }: Props) {
             ) : null}
 
             <section className="bg-card rounded-xl border p-5">
+              <h2 className="mb-3 font-semibold">Pouzdanost</h2>
+              <ReliabilityList reliability={reliability} />
+              <p className="text-muted-foreground mt-2 text-xs">
+                Poslednjih 12 meseci, samo poslovi dogovoreni preko Kombika.
+              </p>
+            </section>
+
+            <section className="bg-card rounded-xl border p-5">
               <h2 className="mb-3 font-semibold">Ocene</h2>
               {company.reviews.length ? (
                 <ul className="grid gap-4">
                   {company.reviews.map((r) => (
                     <li key={r.id} className="border-b pb-4 last:border-0 last:pb-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <b>{r.authorName}</b>
-                        <span className="text-amber-500" aria-label={`${r.rating} od 5`}>
-                          {"★".repeat(r.rating)}
-                          <span className="text-muted">{"★".repeat(5 - r.rating)}</span>
-                        </span>
-                      </div>
-                      {r.comment ? (
-                        <p className="text-muted-foreground mt-1">„{r.comment}“</p>
-                      ) : null}
-                      <p className="text-muted-foreground text-xs">{formatDate(r.createdAt)}</p>
-                      {r.reply ? (
-                        <p className="bg-muted mt-2 rounded-md p-2 text-sm">
-                          <b>Odgovor firme:</b> {r.reply}
-                        </p>
-                      ) : null}
+                      <ReviewItem review={r} />
                     </li>
                   ))}
                 </ul>
@@ -237,15 +236,7 @@ export default async function CompanyProfilePage({ params }: Props) {
                       <dt className="text-muted-foreground">Sprat bez lifta</dt>
                       <dd>{formatRsd(pl.perFloorNoLift)}</dd>
                     </>
-                  ) : (
-                    <section className="bg-card rounded-xl border p-5">
-                      <h2 className="font-semibold">Cena</h2>
-                      <p className="text-brand mt-1 text-xl font-bold">Po dogovoru</p>
-                      <p className="text-muted-foreground mt-1 text-sm">
-                        Firma daje cenu u ponudi, po vašem upitu.
-                      </p>
-                    </section>
-                  )}
+                  ) : null}
                   {pl.assemblyFee ? (
                     <>
                       <dt className="text-muted-foreground">Demontaža i montaža</dt>
@@ -263,7 +254,15 @@ export default async function CompanyProfilePage({ params }: Props) {
                   Tačnu cenu firma daje u ponudi, po vašem upitu.
                 </p>
               </section>
-            ) : null}
+            ) : (
+              <section className="bg-card rounded-xl border p-5">
+                <h2 className="font-semibold">Cena</h2>
+                <p className="text-brand mt-1 text-xl font-bold">Po dogovoru</p>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  Firma daje cenu u ponudi, po vašem upitu.
+                </p>
+              </section>
+            )}
 
             <section className="bg-card grid gap-3 rounded-xl border p-5 text-sm">
               <div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { publicFileUrl } from "@/lib/files";
-import { formatRsd } from "@/lib/format";
+import { formatRsd, plural } from "@/lib/format";
 import type { ListingCard } from "@/lib/listing";
 
 export function CompanyCard({ card, canRequest }: { card: ListingCard; canRequest: boolean }) {
@@ -46,7 +46,18 @@ export function CompanyCard({ card, canRequest }: { card: ListingCard; canReques
           </span>
           {card.maxPayload ? <span>do {card.maxPayload.toLocaleString("sr-RS")} kg</span> : null}
           {card.worksWeekends ? <span>radi vikendom</span> : null}
-          {card.jobsDone ? <span>{card.jobsDone} poslova</span> : null}
+          {card.jobsDone ? (
+            <span>
+              {card.jobsDone} {plural(card.jobsDone, ["posao", "posla", "poslova"])} preko Kombika
+            </span>
+          ) : null}
+          {card.issues ? (
+            <span className="text-amber-700">
+              {card.issues} {plural(card.issues, ["prijava", "prijave", "prijava"])}
+            </span>
+          ) : card.jobsDone ? (
+            <span className="text-emerald-700">bez prijava</span>
+          ) : null}
         </p>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
           <p className="text-brand font-semibold">

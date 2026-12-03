@@ -56,10 +56,13 @@ export const getPublicCompany = cache(async (slug: string) => {
           comment: true,
           authorName: true,
           reply: true,
+          damageReported: true,
+          damageDescription: true,
+          isReported: true,
           createdAt: true,
         },
       },
-      _count: { select: { jobs: { where: { status: "DONE" } } } },
+      _count: { select: { jobs: { where: { status: "DONE", requestId: { not: null } } } } },
     },
   });
 });

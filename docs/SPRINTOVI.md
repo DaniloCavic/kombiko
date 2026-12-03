@@ -66,11 +66,11 @@ Radi se u dva dela: **A** poslovi, kalendar, plan dana, PDF-ovi i klijenti; **B*
 - [x] Plan dana za vozača (redosled, „Sledeće“, „Vodi me“, Krenuo/Završeno) i PDF plana dana
 - [x] PDF potvrda o preuzimanju i predaji (tovarni list) sa potpisima
 - [x] Klijenti (F8)
-- [ ] Ocene: email sa linkom, `/ocena/[token]`, preračun proseka, odgovor firme (K7, F12)
-- [ ] Prijava oštećenja uz ocenu (opis javno, slike privatno) i „firma nije došla" na `/upit/[token]` (K6, K7)
-- [x] Otkazivanje posla sa razlogom; „klijent nije bio na adresi / otkazao u poslednji čas", email klijentu, blokada broja posle 2 slučaja (F7) – skidanje blokade i prigovor klijenta idu sa sporovima (deo B)
-- [ ] Pouzdanost firme na profilu, kartici i uz ponude (K9)
-- [ ] Sporovi: „Zatraži uklanjanje" sa dokazima, oznaka „Osporeno", admin odluka i emailovi (F12, A4)
+- [x] Ocene: email sa linkom, `/ocena/[token]`, preračun proseka, odgovor firme (K7, F12)
+- [x] Prijava oštećenja uz ocenu (opis javno, slike privatno) i „firma nije došla" na `/upit/[token]` (K6, K7)
+- [x] Otkazivanje posla sa razlogom; „klijent nije bio na adresi / otkazao u poslednji čas", email klijentu, blokada broja posle 2 slučaja (F7), prigovor klijenta i skidanje blokade (admin)
+- [x] Pouzdanost firme na profilu, kartici i uz ponude (K9)
+- [x] Sporovi: „Zatraži uklanjanje" sa dokazima, oznaka „Osporeno", admin odluka i emailovi (F12, A4)
 
 **Gotovo kad:** firma može da vodi i poslove dobijene telefonom; posle završenog posla klijent ostavlja ocenu (i prijavu oštećenja) koja se vidi na profilu; firma odgovara ili osporava, a admin rešava spor.
 

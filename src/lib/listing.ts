@@ -8,7 +8,8 @@ export type ListingCard = {
   cityName: string;
   ratingAvg: number;
   ratingCount: number;
-  jobsDone: number;
+  jobsDone: number; // završeni poslovi preko Kombika
+  issues: number; // K9: prijavljena oštećenja + „firma nije došla / otkazala“ (12 meseci)
   isVerified: boolean;
   featured: boolean;
   worksWeekends: boolean;

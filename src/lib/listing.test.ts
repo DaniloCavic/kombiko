@@ -11,6 +11,7 @@ const card = (p: Partial<ListingCard>): ListingCard => ({
   ratingAvg: 0,
   ratingCount: 0,
   jobsDone: 0,
+  issues: 0,
   isVerified: false,
   featured: false,
   worksWeekends: false,

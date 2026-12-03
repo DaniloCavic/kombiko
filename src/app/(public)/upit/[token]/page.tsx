@@ -6,10 +6,14 @@ import { after } from "next/server";
 
 import { AcceptOfferButton, CancelRequestButton } from "@/components/offers/client-actions";
 import { RequestDetails } from "@/components/requests/request-details";
+import { CompanyIncidentForm } from "@/components/reviews/company-incident-form";
+import { ReliabilityList, ReviewItem } from "@/components/reviews/reliability";
 import { db } from "@/lib/db";
 import { publicFileUrl } from "@/lib/files";
 import { formatDateOnly, formatRsd, plural, todayInBelgrade, toDateInputValue } from "@/lib/format";
+import { appointmentPassed } from "@/lib/reliability";
 import { cn } from "@/lib/utils";
+import { latestReviewsFor, reliabilityFor } from "@/server/services/reputation";
 
 export const metadata: Metadata = { title: "Vaš upit", robots: { index: false, follow: false } };
 
@@ -62,12 +66,27 @@ export default async function RequestStatusPage({
               extraPhones: true,
               ratingAvg: true,
               ratingCount: true,
-              _count: { select: { jobs: { where: { status: "DONE" } } } },
+              isVerified: true,
+              _count: { select: { jobs: { where: { status: "DONE", requestId: { not: null } } } } },
             },
           },
         },
       },
       offers: { orderBy: { createdAt: "asc" } },
+      job: {
+        select: {
+          status: true,
+          date: true,
+          time: true,
+          reviewToken: true,
+          cancelReason: true,
+          review: { select: { id: true } },
+          incidents: {
+            where: { kind: { in: ["COMPANY_NO_SHOW", "COMPANY_LATE_CANCEL"] } },
+            select: { kind: true },
+          },
+        },
+      },
     },
   });
   if (!request) notFound();
@@ -89,6 +108,12 @@ export default async function RequestStatusPage({
         : a.amount - b.amount,
     );
   const accepted = offers.find((o) => o.status === "ACCEPTED");
+  const offerCompanyIds = accepted ? [] : offers.map((o) => o.companyId);
+  const [reliability, reviews] = await Promise.all([
+    reliabilityFor(offerCompanyIds),
+    latestReviewsFor(offerCompanyIds, 2),
+  ]);
+  const job = request.job;
   const offeredIds = new Set(offers.map((o) => o.companyId));
   const waiting = companies.filter((c) => !offeredIds.has(c.id));
 
@@ -163,6 +188,7 @@ export default async function RequestStatusPage({
             se da potvrdi termin. Možete i vi da je pozovete:
           </p>
           <PhoneLinks numbers={phones(accepted.company)} />
+          {job ? <JobState job={job} token={token} /> : null}
         </section>
       ) : null}
 
@@ -233,6 +259,26 @@ export default async function RequestStatusPage({
                   {o.expired ? "Ponuda je istekla" : `Važi do ${formatDateOnly(o.validUntil)}`}
                 </p>
                 <PhoneLinks numbers={phones(o.company)} />
+                <details className="rounded-lg border px-3 py-2">
+                  <summary className="cursor-pointer font-medium">
+                    Pouzdanost i poslednje ocene
+                  </summary>
+                  <div className="mt-2 grid gap-3">
+                    {reliability.get(o.companyId) ? (
+                      <ReliabilityList reliability={reliability.get(o.companyId)!} />
+                    ) : null}
+                    {(reviews.get(o.companyId) ?? []).map((r) => (
+                      <ReviewItem key={r.id} review={r} compact />
+                    ))}
+                    <Link
+                      href={`/f/${o.company.slug}`}
+                      target="_blank"
+                      className="text-brand underline"
+                    >
+                      Ceo profil firme
+                    </Link>
+                  </div>
+                </details>
                 {open && !o.expired && o.status === "SENT" ? (
                   <AcceptOfferButton
                     token={token}
@@ -294,6 +340,7 @@ function CompanyLine({
     logoUrl: string | null;
     ratingAvg: number;
     ratingCount: number;
+    isVerified: boolean;
     _count: { jobs: number };
   };
 }) {
@@ -319,6 +366,9 @@ function CompanyLine({
             ? ` · ${company._count.jobs} ${plural(company._count.jobs, ["posao", "posla", "poslova"])} preko Kombika`
             : ""}
         </p>
+        {company.isVerified ? (
+          <span className="text-brand text-xs font-medium">Registrovana firma</span>
+        ) : null}
       </div>
     </div>
   );
@@ -338,4 +388,46 @@ function PhoneLinks({ numbers }: { numbers: string[] }) {
       ))}
     </div>
   );
+}
+
+function JobState({
+  job,
+  token,
+}: {
+  job: {
+    status: string;
+    date: Date;
+    time: string | null;
+    reviewToken: string | null;
+    review: { id: string } | null;
+    incidents: { kind: string }[];
+  };
+  token: string;
+}) {
+  if (job.status === "DONE") {
+    return job.review ? (
+      <p className="text-sm font-medium">Prevoz je završen. Hvala na oceni!</p>
+    ) : job.reviewToken ? (
+      <Link href={`/ocena/${job.reviewToken}`} className="text-brand text-sm font-medium underline">
+        Prevoz je završen – ocenite firmu
+      </Link>
+    ) : null;
+  }
+  if (job.status === "CANCELLED") {
+    return (
+      <p className="text-sm font-medium">
+        Firma je otkazala prevoz. Detalje smo vam poslali emailom.
+      </p>
+    );
+  }
+  if (job.incidents.length) {
+    return (
+      <p className="text-sm font-medium">
+        Poslali ste prijavu. Firma može da odgovori, a mi proveravamo slučaj.
+      </p>
+    );
+  }
+  return appointmentPassed(toDateInputValue(job.date), job.time, new Date()) ? (
+    <CompanyIncidentForm token={token} />
+  ) : null;
 }
