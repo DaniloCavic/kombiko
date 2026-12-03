@@ -55,3 +55,20 @@ export function toDateInputValue(date: Date | string | null | undefined): string
 export function fromDateInputValue(value: string): Date {
   return new Date(`${value}T00:00:00.000Z`);
 }
+
+/** Današnji datum u Beogradu kao „yyyy-mm-dd". */
+export function todayInBelgrade(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+/** „yyyy-mm-dd" + n dana. */
+export function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}

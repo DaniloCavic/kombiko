@@ -55,6 +55,32 @@ enum AddressKind {
   STOP
 }
 
+enum Handover {
+  CURB // ispred zgrade / na trotoaru
+  DOOR // u stanu / kući
+}
+
+enum StairsType {
+  STANDARD
+  NARROW
+  SPIRAL
+  OUTSIDE
+}
+
+enum VanAccess {
+  YES
+  LIMITED
+  NO
+}
+
+enum PhotoCategory {
+  ACCESS
+  STAIRS
+  LARGE_ITEM
+  FRAGILE
+  OTHER
+}
+
 enum RecipientStatus {
   SENT
   VIEWED
@@ -382,7 +408,9 @@ model Request {
   timeFrom      String?       // "09:00"
   flexible      Boolean       @default(false)
   description   String?
-  items         Json?         // [{ "key": "frizider", "qty": 1 }, ...]
+  items         Json?         // [{ key, qty, attributes: [...SPEC 14], note }]
+  valuablesNote String?
+  targetCompanyId String?     // upit samo za jednu firmu (?firma=slug); null = do N firmi
   workers       Int           @default(0)
   needsAssembly Boolean       @default(false)
   needsPacking  Boolean       @default(false)
@@ -391,6 +419,7 @@ model Request {
   customerEmail String
   note          String?
   distanceKm    Float?
+  distanceIsEstimate Boolean @default(false) // vazdušna linija × 1,3 kad ruta nije dostupna
   estimateMin   Int?          // din
   estimateMax   Int?          // din
   status        RequestStatus @default(NEW)
@@ -420,6 +449,10 @@ model RequestAddress {
   lng              Float?
   floor            Int         @default(0)
   hasElevator      Boolean     @default(false)
+  handover         Handover    @default(DOOR)
+  stairsType       StairsType? // samo kad nema lifta
+  vanAccess        VanAccess   @default(YES)
+  accessNote       String?
   parkingDistanceM Int?
 
   @@index([requestId])
@@ -431,6 +464,8 @@ model RequestPhoto {
   request   Request @relation(fields: [requestId], references: [id], onDelete: Cascade)
   key       String  // ključ u privatnom bucket-u
   position  Int     @default(0)
+  category  PhotoCategory @default(OTHER)
+  note      String?
 
   @@index([requestId])
 }
