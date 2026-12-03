@@ -337,7 +337,15 @@ export function RequestForm({
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit, () => setFormError("Proverite označena polja."))}
+      onSubmit={(e) => {
+        // Enter u polju ili klik pre poslednjeg koraka ide na sledeći korak, nikad ne šalje upit.
+        if (step < STEPS.length - 1) {
+          e.preventDefault();
+          void next();
+          return;
+        }
+        void handleSubmit(onSubmit, () => setFormError("Proverite označena polja."))(e);
+      }}
       className="grid gap-6 pb-28 sm:pb-6"
       noValidate
     >
@@ -922,11 +930,11 @@ export function RequestForm({
           </Button>
         ) : null}
         {step < STEPS.length - 1 ? (
-          <Button type="button" size="lg" className="flex-1" onClick={next}>
+          <Button key="next" type="button" size="lg" className="flex-1" onClick={next}>
             Dalje
           </Button>
         ) : (
-          <Button type="submit" size="lg" className="flex-1" disabled={isSubmitting}>
+          <Button key="submit" type="submit" size="lg" className="flex-1" disabled={isSubmitting}>
             {isSubmitting ? "Šaljem upit…" : "Pošalji upit"}
           </Button>
         )}
