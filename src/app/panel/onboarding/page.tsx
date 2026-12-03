@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { OnboardingWizard } from "@/components/company/onboarding-wizard";
-import { DEFAULT_PRICE_LIST } from "@/components/company/price-list-form";
+import { DEFAULT_PRICE_LIST } from "@/lib/pricing";
 import { requireActiveCompany } from "@/lib/permissions";
 import {
   basicsInitial,

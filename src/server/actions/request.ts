@@ -1,0 +1,231 @@
+"use server";
+
+import { createHash, randomBytes } from "node:crypto";
+
+import { headers } from "next/headers";
+import { createElement } from "react";
+
+import { db } from "@/lib/db";
+import { sendEmail } from "@/lib/email/send";
+import { RequestReceivedEmail } from "@/lib/email/templates/request-received";
+import { appUrl } from "@/lib/env";
+import {
+  formatDateOnly,
+  formatRsd,
+  fromDateInputValue,
+  todayInBelgrade,
+  addDays,
+} from "@/lib/format";
+import { allWithinRadius, type LatLng } from "@/lib/geo";
+import { routeDistanceKm } from "@/lib/geo-server";
+import {
+  calculatePrice,
+  isWeekendOrNight,
+  kmOutsideCity,
+  type PriceList,
+  priceRange,
+} from "@/lib/pricing";
+import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
+import { isDraftPhotoKey, type RequestInput, requestSchema } from "@/lib/validation/request";
+import { normalizePhone } from "@/lib/validation/phone";
+import { averagePriceList, liveCompanyWhere, stairsFactors } from "@/server/services/estimate";
+
+import { type ActionResult, GENERIC_ERROR, invalid } from "./types";
+
+const ipLimiter = createRateLimiter({ windowMs: 60 * 60 * 1000, max: 10 });
+const MAX_REQUESTS_PER_PHONE_PER_DAY = 3;
+
+/**
+ * Slanje upita (K4). Provere: Turnstile, limit po IP-u, najviše 3 upita dnevno po telefonu,
+ * pilot grad, slike samo iz ovog nacrta. Ruta i okvirna cena se računaju ponovo na serveru.
+ * Slanje firmama (izbor firmi) je u Sprintu 3.
+ */
+export async function submitRequest(input: RequestInput): Promise<ActionResult<{ token: string }>> {
+  const h = await headers();
+  const ip = clientIp(h);
+  if (!ipLimiter.check(ip).ok) {
+    return { ok: false, error: "Previše upita sa ove mreže. Pokušajte ponovo za sat vremena." };
+  }
+
+  const parsed = requestSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const d = parsed.data;
+
+  if (!(await verifyTurnstile(d.turnstileToken, ip))) {
+    return {
+      ok: false,
+      error: "Provera da niste robot nije uspela. Osvežite stranicu i pokušajte ponovo.",
+    };
+  }
+
+  const today = todayInBelgrade();
+  if (d.date < today || d.date > addDays(today, 180)) {
+    return {
+      ok: false,
+      error: "Datum mora biti od danas do 6 meseci unapred.",
+      fieldErrors: { date: "Izaberite drugi datum." },
+    };
+  }
+
+  const [city, service] = await Promise.all([
+    db.city.findFirst({
+      where: { id: d.cityId, isActive: true },
+      select: { id: true, name: true, lat: true, lng: true, radiusKm: true, isPilot: true },
+    }),
+    db.serviceType.findFirst({
+      where: { id: d.serviceTypeId, isActive: true },
+      select: { id: true, name: true },
+    }),
+  ]);
+  if (!city || !service) return { ok: false, error: GENERIC_ERROR };
+  if (!city.isPilot)
+    return { ok: false, error: "Upite za sada primamo samo za Beograd i Novi Sad." };
+
+  let target: { id: string; priceList: PriceList | null } | null = null;
+  if (d.targetCompanySlug) {
+    const company = await db.company.findFirst({
+      where: { slug: d.targetCompanySlug, ...liveCompanyWhere },
+      select: { id: true, areas: { select: { cityId: true } }, priceList: true },
+    });
+    if (!company)
+      return {
+        ok: false,
+        error: "Izabrana firma trenutno ne prima upite. Pošaljite upit firmama u gradu.",
+      };
+    if (!company.areas.some((a) => a.cityId === city.id)) {
+      return {
+        ok: false,
+        error: "Izabrana firma ne radi u tom gradu. Izaberite drugi grad ili više firmi.",
+      };
+    }
+    target = { id: company.id, priceList: company.priceList };
+  }
+
+  const phone = normalizePhone(d.customerPhone)!;
+  const recent = await db.request.count({
+    where: { customerPhone: phone, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+  });
+  if (recent >= MAX_REQUESTS_PER_PHONE_PER_DAY) {
+    return {
+      ok: false,
+      error:
+        "Sa ovim brojem telefona danas su već poslata 3 upita. Pokušajte sutra ili nas kontaktirajte.",
+    };
+  }
+
+  if (!d.photos.every((p) => isDraftPhotoKey(p.key, d.draftId)))
+    return { ok: false, error: GENERIC_ERROR };
+
+  // Ruta: adrese bez koordinata (servis za adrese nije odgovorio) računaju se od centra grada.
+  const center: LatLng = { lat: city.lat, lng: city.lng };
+  const points = d.addresses.map((a) =>
+    a.lat !== null && a.lng !== null ? { lat: a.lat, lng: a.lng } : center,
+  );
+  const missingCoords = d.addresses.some((a) => a.lat === null || a.lng === null);
+  const route = await routeDistanceKm(points);
+  const outside = allWithinRadius(points, center, city.radiusKm)
+    ? 0
+    : kmOutsideCity(route.km, city.radiusKm);
+
+  const priceList = target?.priceList ?? (await averagePriceList(city.id));
+  const price = calculatePrice(
+    priceList,
+    {
+      totalKm: route.km,
+      kmOutsideCity: outside,
+      workers: d.workers,
+      addresses: d.addresses,
+      assembly: d.needsAssembly,
+      weekendOrNight: isWeekendOrNight(d.date, d.flexible ? null : d.timeFrom),
+    },
+    await stairsFactors(),
+  );
+  const range = priceRange(price);
+
+  const publicToken = randomBytes(24).toString("base64url");
+  const secret = process.env.BETTER_AUTH_SECRET ?? "kombiko";
+
+  try {
+    await db.request.create({
+      data: {
+        publicToken,
+        serviceTypeId: service.id,
+        cityId: city.id,
+        date: fromDateInputValue(d.date),
+        timeFrom: d.flexible ? null : d.timeFrom,
+        flexible: d.flexible,
+        description: d.description || null,
+        items: d.items.map((i) => ({
+          key: i.key,
+          qty: i.qty,
+          attributes: i.attributes,
+          note: i.note || null,
+        })),
+        valuablesNote: d.valuablesNote || null,
+        workers: d.workers,
+        needsAssembly: d.needsAssembly,
+        needsPacking: d.needsPacking,
+        customerName: d.customerName,
+        customerPhone: phone,
+        customerEmail: d.customerEmail.toLowerCase(),
+        note: d.note || null,
+        distanceKm: route.km,
+        distanceIsEstimate: route.isEstimate || missingCoords,
+        estimateMin: range.min,
+        estimateMax: range.max,
+        targetCompanyId: target?.id ?? null,
+        consentAt: new Date(),
+        ipHash: createHash("sha256").update(`${ip}|${secret}`).digest("hex").slice(0, 32),
+        addresses: {
+          create: d.addresses.map((a, position) => ({
+            position,
+            kind: a.kind,
+            address: a.address,
+            lat: a.lat,
+            lng: a.lng,
+            floor: a.floor,
+            hasElevator: a.hasElevator,
+            handover: a.handover,
+            stairsType: a.hasElevator ? null : a.stairsType,
+            vanAccess: a.vanAccess,
+            accessNote: a.accessNote || null,
+            parkingDistanceM: a.parkingDistanceM,
+          })),
+        },
+        photos: {
+          create: d.photos.map((p, position) => ({
+            key: p.key,
+            position,
+            category: p.category as "ACCESS" | "STAIRS" | "LARGE_ITEM" | "FRAGILE" | "OTHER",
+            note: p.note || null,
+          })),
+        },
+      },
+    });
+  } catch (e) {
+    console.error("[request] create failed:", e);
+    return { ok: false, error: GENERIC_ERROR };
+  }
+
+  await sendEmail({
+    to: d.customerEmail.toLowerCase(),
+    subject: "Vaš upit je poslat – Kombiko",
+    template: "request_received",
+    entityId: publicToken,
+    once: true,
+    react: createElement(RequestReceivedEmail, {
+      name: d.customerName.split(" ")[0],
+      serviceName: service.name,
+      cityName: city.name,
+      dateText: d.flexible
+        ? `${formatDateOnly(fromDateInputValue(d.date))} (fleksibilno)`
+        : `${formatDateOnly(fromDateInputValue(d.date))} u ${d.timeFrom}`,
+      estimateText: `${formatRsd(range.min)} – ${formatRsd(range.max)}`,
+      trackUrl: `${appUrl()}/upit/${publicToken}`,
+      appUrl: appUrl(),
+    }),
+  });
+
+  return { ok: true, data: { token: publicToken } };
+}

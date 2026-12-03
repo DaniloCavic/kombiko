@@ -1,5 +1,6 @@
 import { BadgeCheck, Clock, MapPin, Star, Truck } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { after } from "next/server";
 import { notFound } from "next/navigation";
 
@@ -114,8 +115,10 @@ export default async function CompanyProfilePage({ params }: Props) {
             </div>
           </div>
           <div className="sm:pt-3">
-            <Button size="lg" disabled className="w-full sm:w-auto">
-              Zatraži ponudu – uskoro
+            <Button asChild size="lg" className="w-full sm:w-auto">
+              <Link href={`/zatrazi-ponudu?firma=${company.slug}`}>
+                Zatraži ponudu od ove firme
+              </Link>
             </Button>
           </div>
         </header>

@@ -17,6 +17,17 @@ export type PriceList = {
   weekendPct: number;
 };
 
+/** Podrazumevani cenovnik: predlog u onboardingu i rezerva za okvirnu cenu kad u gradu nema firmi. */
+export const DEFAULT_PRICE_LIST: PriceList = {
+  baseCity: 3500,
+  perKm: 75,
+  workerPerHour: 1100,
+  minPrice: 4000,
+  perFloorNoLift: 300,
+  assemblyFee: 2000,
+  weekendPct: 20,
+};
+
 export type Handover = "CURB" | "DOOR";
 export type StairsType = "STANDARD" | "NARROW" | "SPIRAL" | "OUTSIDE";
 

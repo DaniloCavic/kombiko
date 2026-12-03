@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
-import { DEFAULT_PRICE_LIST, PriceListForm } from "@/components/company/price-list-form";
+import { PriceListForm } from "@/components/company/price-list-form";
+import { DEFAULT_PRICE_LIST } from "@/lib/pricing";
 import { requireActiveCompany } from "@/lib/permissions";
 import { getCompanyForPanel, priceListInitial } from "@/server/queries/company";
 

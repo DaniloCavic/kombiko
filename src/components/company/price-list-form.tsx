@@ -25,15 +25,7 @@ import {
 } from "@/lib/validation/price-list";
 import { savePriceList } from "@/server/actions/price-list";
 
-export const DEFAULT_PRICE_LIST: PriceListInput = {
-  baseCity: 3500,
-  perKm: 75,
-  workerPerHour: 1100,
-  minPrice: 4000,
-  perFloorNoLift: 300,
-  assemblyFee: 2000,
-  weekendPct: 20,
-};
+export { DEFAULT_PRICE_LIST } from "@/lib/pricing";
 
 const FIELDS: { name: keyof PriceListInput; label: string; hint: string; suffix: string }[] = [
   {
