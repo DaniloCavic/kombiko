@@ -11,12 +11,15 @@ export function AppShell({
   user,
   sidebarTop,
   banner,
+  counts,
   children,
 }: {
   section: NavSection;
   user: { name: string; email: string; isAdmin: boolean };
   sidebarTop?: ReactNode;
   banner?: ReactNode;
+  /** Brojači uz stavke menija, po href-u (npr. novi upiti). */
+  counts?: Record<string, number>;
   children: ReactNode;
 }) {
   const home = section === "admin" ? "/admin" : "/panel";
@@ -33,7 +36,7 @@ export function AppShell({
         </div>
         {sidebarTop ? <div className="border-b px-4 py-3">{sidebarTop}</div> : null}
         <div className="flex-1 overflow-y-auto">
-          <SideNav section={section} />
+          <SideNav section={section} counts={counts} />
         </div>
       </aside>
 
@@ -51,7 +54,7 @@ export function AppShell({
         <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 pb-24 md:pb-8">{children}</main>
       </div>
 
-      <BottomNav section={section} />
+      <BottomNav section={section} counts={counts} />
     </div>
   );
 }

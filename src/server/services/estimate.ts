@@ -2,10 +2,14 @@ import "server-only";
 
 import { type CoverageCompany, coversPoint } from "@/lib/coverage";
 import { db } from "@/lib/db";
-import type { LatLng } from "@/lib/geo";
+import { toDateInputValue } from "@/lib/format";
+import { allWithinRadius, type LatLng } from "@/lib/geo";
 import {
+  calculatePrice,
   DEFAULT_PRICE_LIST,
   DEFAULT_STAIRS_FACTORS,
+  isWeekendOrNight,
+  kmOutsideCity,
   type PriceList,
   type StairsFactors,
 } from "@/lib/pricing";
@@ -79,4 +83,51 @@ export async function stairsFactors(): Promise<StairsFactors> {
     getSetting<number>("stairsFactorSpiral", DEFAULT_STAIRS_FACTORS.spiral),
   ]);
   return { narrow, spiral };
+}
+
+/** Procena po cenovniku jedne firme za već poslat upit (F6: predlog iznosa u formi za ponudu). */
+export async function estimateForCompany(
+  priceList: PriceList | null,
+  request: {
+    date: Date;
+    timeFrom: string | null;
+    flexible: boolean;
+    workers: number;
+    needsAssembly: boolean;
+    distanceKm: number | null;
+    city: { lat: number; lng: number; radiusKm: number };
+    addresses: {
+      lat: number | null;
+      lng: number | null;
+      floor: number;
+      hasElevator: boolean;
+      handover: "CURB" | "DOOR";
+      stairsType: "STANDARD" | "NARROW" | "SPIRAL" | "OUTSIDE" | null;
+    }[];
+  },
+): Promise<number> {
+  const center = { lat: request.city.lat, lng: request.city.lng };
+  const points = request.addresses.map((a) =>
+    a.lat !== null && a.lng !== null ? { lat: a.lat, lng: a.lng } : center,
+  );
+  const km = request.distanceKm ?? 0;
+  const outside = allWithinRadius(points, center, request.city.radiusKm)
+    ? 0
+    : kmOutsideCity(km, request.city.radiusKm);
+  const list = priceList ?? (await averagePriceList(points[0] ?? center));
+  return calculatePrice(
+    list,
+    {
+      totalKm: km,
+      kmOutsideCity: outside,
+      workers: request.workers,
+      addresses: request.addresses,
+      assembly: request.needsAssembly,
+      weekendOrNight: isWeekendOrNight(
+        toDateInputValue(request.date),
+        request.flexible ? null : request.timeFrom,
+      ),
+    },
+    await stairsFactors(),
+  );
 }

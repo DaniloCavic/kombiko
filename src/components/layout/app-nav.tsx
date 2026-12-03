@@ -18,7 +18,13 @@ import { isNavItemActive, type NavItem, navBySection, type NavSection } from "./
 const rootHref: Record<NavSection, string> = { panel: "/panel", admin: "/admin" };
 
 /** Bočni meni (tablet i računar). */
-export function SideNav({ section }: { section: NavSection }) {
+export function SideNav({
+  section,
+  counts,
+}: {
+  section: NavSection;
+  counts?: Record<string, number>;
+}) {
   const pathname = usePathname();
   const items = navBySection[section];
 
@@ -30,6 +36,7 @@ export function SideNav({ section }: { section: NavSection }) {
           <>
             <item.icon className="size-4" aria-hidden />
             <span>{item.label}</span>
+            {counts?.[item.href] ? <CountBadge n={counts[item.href]} className="ml-auto" /> : null}
             {!item.ready ? (
               <Badge variant="outline" className="ml-auto text-[10px] font-normal">
                 uskoro
@@ -62,10 +69,35 @@ export function SideNav({ section }: { section: NavSection }) {
   );
 }
 
-function BottomNavLink({ item, active }: { item: NavItem; active: boolean }) {
+function CountBadge({ n, className }: { n: number; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "bg-brand-accent min-w-5 rounded-full px-1.5 text-center text-[11px] leading-5 font-semibold text-white",
+        className,
+      )}
+      aria-label={`${n} novih`}
+    >
+      {n > 99 ? "99+" : n}
+    </span>
+  );
+}
+
+function BottomNavLink({
+  item,
+  active,
+  count,
+}: {
+  item: NavItem;
+  active: boolean;
+  count?: number;
+}) {
   const inner = (
     <>
-      <item.icon className="size-5" aria-hidden />
+      <span className="relative">
+        <item.icon className="size-5" aria-hidden />
+        {count ? <CountBadge n={count} className="absolute -top-2 left-3" /> : null}
+      </span>
       <span>{item.label}</span>
     </>
   );
@@ -85,7 +117,13 @@ function BottomNavLink({ item, active }: { item: NavItem; active: boolean }) {
 }
 
 /** Donji meni na telefonu: 4 glavne stavke + „Više". */
-export function BottomNav({ section }: { section: NavSection }) {
+export function BottomNav({
+  section,
+  counts,
+}: {
+  section: NavSection;
+  counts?: Record<string, number>;
+}) {
   const pathname = usePathname();
   const items = navBySection[section];
   const primary = items.filter((item) => item.mobile);
@@ -100,6 +138,7 @@ export function BottomNav({ section }: { section: NavSection }) {
         <BottomNavLink
           key={item.href}
           item={item}
+          count={counts?.[item.href]}
           active={isNavItemActive(item.href, pathname, rootHref[section])}
         />
       ))}

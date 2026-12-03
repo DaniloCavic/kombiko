@@ -9,6 +9,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { db } from "@/lib/db";
 import { formatDateOnly } from "@/lib/format";
 import { getActiveCompany, requireUser } from "@/lib/permissions";
+import { countNewRequests } from "@/server/queries/requests";
 
 export const metadata: Metadata = { title: "Panel" };
 
@@ -43,7 +44,7 @@ async function loadDashboard(companyId: string) {
     },
   });
 
-  return { company, now };
+  return { company, now, newRequests: await countNewRequests(companyId) };
 }
 
 export default async function PanelHomePage() {
@@ -73,7 +74,7 @@ export default async function PanelHomePage() {
     );
   }
 
-  const { company, now } = await loadDashboard(active.companyId);
+  const { company, now, newRequests } = await loadDashboard(active.companyId);
   const reminders = company.vehicles.flatMap((v) =>
     v.documents.map((d) => ({ ...d, vehicle: v.name })),
   );
@@ -85,7 +86,7 @@ export default async function PanelHomePage() {
   };
 
   const tiles = [
-    { label: "Novi upiti", value: "0", icon: Inbox },
+    { label: "Novi upiti", value: String(newRequests), icon: Inbox, href: "/panel/upiti" },
     { label: "Poslovi ove nedelje", value: "0", icon: CalendarDays },
     { label: "Vozila", value: String(company._count.vehicles), icon: Truck },
     {
@@ -124,13 +125,28 @@ export default async function PanelHomePage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((t) => (
-          <div key={t.label} className="bg-card rounded-xl border p-4">
-            <t.icon className="text-brand-accent size-5" aria-hidden />
-            <p className="text-muted-foreground mt-2 text-sm">{t.label}</p>
-            <p className="text-xl font-semibold">{t.value}</p>
-          </div>
-        ))}
+        {tiles.map((t) => {
+          const body = (
+            <>
+              <t.icon className="text-brand-accent size-5" aria-hidden />
+              <p className="text-muted-foreground mt-2 text-sm">{t.label}</p>
+              <p className="text-xl font-semibold">{t.value}</p>
+            </>
+          );
+          return "href" in t && t.href ? (
+            <Link
+              key={t.label}
+              href={t.href}
+              className="bg-card hover:border-brand rounded-xl border p-4"
+            >
+              {body}
+            </Link>
+          ) : (
+            <div key={t.label} className="bg-card rounded-xl border p-4">
+              {body}
+            </div>
+          );
+        })}
       </div>
 
       <section className="grid gap-2">
