@@ -87,3 +87,25 @@
     margin: 0;
   }
 }
+
+/* Info stranice: liste i pasusi u tekstu (uslovi, privatnost, kako radi) */
+.info-prose p,
+.info-prose li {
+  line-height: 1.65;
+}
+.info-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.info-prose ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.info-prose a {
+  color: var(--brand);
+  text-decoration: underline;
+}

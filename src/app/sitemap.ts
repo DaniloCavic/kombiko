@@ -32,6 +32,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/`, changeFrequency: "daily", priority: 1 },
     { url: `${base}/zatrazi-ponudu`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${base}/prazne-ture`, changeFrequency: "daily", priority: 0.8 },
+    ...["kako-radi", "za-prevoznike", "cene", "kontakt", "uslovi", "privatnost"].map((p) => ({
+      url: `${base}/${p}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.4,
+    })),
     ...[...routes].map((r) => ({
       url: `${base}/prazne-ture/${r}`,
       changeFrequency: "daily" as const,
