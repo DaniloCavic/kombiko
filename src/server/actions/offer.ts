@@ -15,6 +15,7 @@ import {
   type OfferInput,
   offerSchema,
 } from "@/lib/validation/offer";
+import { subscriptionView } from "@/server/services/billing";
 
 import { type ActionResult, invalid } from "./types";
 
@@ -52,6 +53,12 @@ export async function sendOffer(
   if (recipient.status === "OFFERED")
     return { ok: false, error: "Već ste poslali ponudu za ovaj upit." };
   if (recipient.status === "DECLINED") return { ok: false, error: "Odbili ste ovaj upit." };
+  if ((await subscriptionView(companyId))?.state.status === "EXPIRED") {
+    return {
+      ok: false,
+      error: "Paket je istekao. Produžite ga na stranici Paket da biste slali ponude.",
+    };
+  }
 
   const parsed = offerSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);

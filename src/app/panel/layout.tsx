@@ -1,17 +1,22 @@
 import { AppShell } from "@/components/layout/app-shell";
 import { CompanySwitcher } from "@/components/layout/company-switcher";
 import { getActiveCompany, requireUser } from "@/lib/permissions";
+import { SubscriptionBanner } from "@/components/billing/subscription-status";
 import { countNewRequests } from "@/server/queries/requests";
+import { subscriptionView } from "@/server/services/billing";
 
 export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
   const user = await requireUser({ returnTo: "/panel" });
   const { active, memberships } = await getActiveCompany(user);
-  const newRequests = active ? await countNewRequests(active.companyId) : 0;
+  const [newRequests, subscription] = active
+    ? await Promise.all([countNewRequests(active.companyId), subscriptionView(active.companyId)])
+    : [0, null];
 
   return (
     <AppShell
       section="panel"
       counts={{ "/panel/upiti": newRequests }}
+      banner={subscription ? <SubscriptionBanner state={subscription.state} /> : null}
       user={{ name: user.name, email: user.email, isAdmin: user.role === "ADMIN" }}
       sidebarTop={
         active ? (

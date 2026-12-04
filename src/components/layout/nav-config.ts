@@ -41,7 +41,7 @@ export const panelNav: NavItem[] = [
   { href: "/panel/troskovi", label: "Troškovi", icon: Wallet, ready: false },
   { href: "/panel/ocene", label: "Ocene", icon: Star, ready: true },
   { href: "/panel/profil", label: "Profil firme", icon: Building2, ready: true },
-  { href: "/panel/paket", label: "Paket", icon: CreditCard, ready: false },
+  { href: "/panel/paket", label: "Paket", icon: CreditCard, ready: true },
 ];
 
 export const adminNav: NavItem[] = [
