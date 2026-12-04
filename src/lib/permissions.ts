@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { DRIVER_IDLE_MS } from "@/lib/driver-rules";
 import { db } from "@/lib/db";
 import { type FeatureKey, hasFeature, type SubscriptionLike } from "@/lib/plans";
 
@@ -41,8 +42,7 @@ export function assignedDriver(userId: string) {
   return { is: { userId, role: "DRIVER" as const, isActive: true } };
 }
 
-/** Prijava vozača ističe posle 12 h bez korišćenja (jedan uređaj po vozaču). */
-export const DRIVER_IDLE_MS = 12 * 60 * 60 * 1000;
+export { DRIVER_IDLE_MS } from "@/lib/driver-rules";
 
 export type CompanyMembership = {
   companyId: string;

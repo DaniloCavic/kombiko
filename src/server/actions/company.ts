@@ -6,7 +6,12 @@ import { z } from "zod";
 
 import { db } from "@/lib/db";
 import { isCompanyPublicKey } from "@/lib/files";
-import { ACTIVE_COMPANY_COOKIE, requireCompanyMember, requireUser } from "@/lib/permissions";
+import {
+  ACTIVE_COMPANY_COOKIE,
+  getDriverMembership,
+  requireCompanyMember,
+  requireUser,
+} from "@/lib/permissions";
 import { hasFeature } from "@/lib/plans";
 import {
   type CompanyBasicsInput,
@@ -42,6 +47,10 @@ export async function setActiveCompany(companyId: string): Promise<void> {
 /** Nova firma za prijavljenog korisnika (vlasnik može imati više firmi). */
 export async function createCompany(input: NewCompanyInput): Promise<ActionResult<{ id: string }>> {
   const user = await requireUser();
+  // Nalog vozača ne može da otvori firmu (firma se registruje posebnim nalogom vlasnika).
+  if (await getDriverMembership(user.id)) {
+    return { ok: false, error: "Nalog vozača ne može da registruje firmu." };
+  }
   const parsed = newCompanySchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
 

@@ -8,10 +8,9 @@ import { createElement } from "react";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email/send";
 import { JobCancelledClientEmail } from "@/lib/email/templates/job";
-import { ReviewRequestEmail } from "@/lib/email/templates/reputation";
 import { appUrl } from "@/lib/env";
 import { formatDateOnly, fromDateInputValue, toDateInputValue } from "@/lib/format";
-import { canDo, CANCEL_REASONS, isWithin24h, type JobStatusKey } from "@/lib/jobs";
+import { canDo, CANCEL_REASONS, isWithin24h, type JobStatusKey, nearbyJobs } from "@/lib/jobs";
 import { requireCompanyMember } from "@/lib/permissions";
 import {
   type CancelJobInput,
@@ -25,6 +24,7 @@ import {
   manualJobSchema,
 } from "@/lib/validation/job";
 import { normalizePhone } from "@/lib/validation/phone";
+import { completeJobCore, startJobCore } from "@/server/services/job-run";
 
 import { type ActionResult, GENERIC_ERROR, invalid } from "./types";
 
@@ -39,6 +39,7 @@ async function companyJob(companyId: string, jobId: string) {
       id: true,
       status: true,
       requestId: true,
+      vehicleId: true,
       date: true,
       time: true,
       company: { select: { name: true } },
@@ -57,11 +58,52 @@ async function checkVehicle(companyId: string, vehicleId: string): Promise<strin
   return v ? v.id : false;
 }
 
+/** Vozač mora biti aktivan vozač iste firme (ili prazno). */
+async function checkDriver(companyId: string, driverId: string): Promise<string | null | false> {
+  if (!driverId) return null;
+  const m = await db.companyMember.findFirst({
+    where: { id: driverId, companyId, role: "DRIVER", isActive: true },
+    select: { id: true },
+  });
+  return m ? m.id : false;
+}
+
+/** Upozorenje (ne zabrana) kad isti kombi ili vozač ima drugi posao blizu po vremenu istog dana. */
+async function planWarning(
+  companyId: string,
+  job: {
+    id?: string;
+    date: Date;
+    time: string | null;
+    vehicleId: string | null;
+    driverId: string | null;
+  },
+): Promise<string | undefined> {
+  if (!job.vehicleId && !job.driverId) return undefined;
+  const others = await db.job.findMany({
+    where: {
+      companyId,
+      date: job.date,
+      status: { in: ["SCHEDULED", "IN_PROGRESS"] },
+      ...(job.id ? { id: { not: job.id } } : {}),
+      OR: [
+        ...(job.vehicleId ? [{ vehicleId: job.vehicleId }] : []),
+        ...(job.driverId ? [{ driverId: job.driverId }] : []),
+      ],
+    },
+    select: { time: true, title: true },
+  });
+  const near = nearbyJobs(job.time, others);
+  if (near.length === 0) return undefined;
+  const list = near.map((o) => `${o.time ?? "bez vremena"} – ${o.title}`).join("; ");
+  return `Isti kombi ili vozač ima još posao tog dana u blizini ovog termina: ${list}. Proverite da li stiže.`;
+}
+
 /** F7: ručno dodat posao (klijent je zvao telefonom). Klijent se spaja po broju telefona. */
 export async function createJob(
   companyId: string,
   input: ManualJobInput,
-): Promise<ActionResult<{ id: string }>> {
+): Promise<ActionResult<{ id: string; warning?: string }>> {
   await requireCompanyMember(companyId);
   const parsed = manualJobSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
@@ -69,6 +111,8 @@ export async function createJob(
 
   const vehicleId = await checkVehicle(companyId, d.vehicleId);
   if (vehicleId === false) return { ok: false, error: GENERIC_ERROR };
+  const driverId = await checkDriver(companyId, d.driverId);
+  if (driverId === false) return { ok: false, error: GENERIC_ERROR };
 
   let customerId: string;
   if (d.customerId) {
@@ -104,6 +148,7 @@ export async function createJob(
       companyId,
       customerId,
       vehicleId,
+      driverId,
       date: fromDateInputValue(d.date),
       time: d.time || null,
       title: d.title,
@@ -114,8 +159,15 @@ export async function createJob(
     },
     select: { id: true },
   });
+  const warning = await planWarning(companyId, {
+    id: job.id,
+    date: fromDateInputValue(d.date),
+    time: d.time || null,
+    vehicleId,
+    driverId,
+  });
   refresh();
-  return { ok: true, data: { id: job.id } };
+  return { ok: true, data: { id: job.id, warning } };
 }
 
 /** Termin, vozilo, cena, napomena (i za posao iz upita). */
@@ -123,7 +175,7 @@ export async function updateJobPlan(
   companyId: string,
   jobId: string,
   input: JobPlanInput,
-): Promise<ActionResult> {
+): Promise<ActionResult<{ warning?: string }>> {
   await requireCompanyMember(companyId);
   const job = await companyJob(companyId, jobId);
   if (!job) return { ok: false, error: GENERIC_ERROR };
@@ -134,28 +186,39 @@ export async function updateJobPlan(
   const d = parsed.data;
   const vehicleId = await checkVehicle(companyId, d.vehicleId);
   if (vehicleId === false) return { ok: false, error: GENERIC_ERROR };
+  const driverId = await checkDriver(companyId, d.driverId);
+  if (driverId === false) return { ok: false, error: GENERIC_ERROR };
+  // Posao u toku ne menja kombi (brava „jedan posao u toku po kombiju“).
+  if (job.status === "IN_PROGRESS" && job.vehicleId !== vehicleId) {
+    return { ok: false, error: "Posao je u toku – kombi može da se promeni tek posle završetka." };
+  }
   await db.job.update({
     where: { id: job.id },
     data: {
       date: fromDateInputValue(d.date),
       time: d.time || null,
       vehicleId,
+      driverId,
       agreedAmount: d.agreedAmount ?? null,
       note: d.note || null,
     },
   });
+  const warning = await planWarning(companyId, {
+    id: job.id,
+    date: fromDateInputValue(d.date),
+    time: d.time || null,
+    vehicleId,
+    driverId,
+  });
   refresh();
-  return { ok: true };
+  return { ok: true, data: { warning } };
 }
 
 /** Plan vozača: „Krenuo“. */
 export async function startJob(companyId: string, jobId: string): Promise<ActionResult> {
   await requireCompanyMember(companyId);
-  const r = await db.job.updateMany({
-    where: { id: jobId, companyId, status: "SCHEDULED" },
-    data: { status: "IN_PROGRESS", startedAt: new Date() },
-  });
-  if (r.count !== 1) return { ok: false, error: "Posao je već pokrenut, završen ili otkazan." };
+  const r = await startJobCore(jobId, { companyId });
+  if (!r.ok) return r;
   refresh();
   return { ok: true };
 }
@@ -169,43 +232,8 @@ export async function completeJob(
   await requireCompanyMember(companyId);
   const parsed = completeJobSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const r = await db.job.updateMany({
-    where: { id: jobId, companyId, status: { in: ["SCHEDULED", "IN_PROGRESS"] } },
-    data: {
-      status: "DONE",
-      paidAmount: parsed.data.paidAmount,
-      paymentMethod: parsed.data.paymentMethod,
-      completedAt: new Date(),
-      reviewToken: randomBytes(24).toString("base64url"),
-    },
-  });
-  if (r.count !== 1) return { ok: false, error: "Posao je već završen ili otkazan." };
-
-  // K7: link za ocenu samo za posao preko Kombika (ručne poslove firma unosi sama, pa bi ocene mogle biti lažne).
-  const job = await db.job.findUnique({
-    where: { id: jobId },
-    select: {
-      requestId: true,
-      reviewToken: true,
-      company: { select: { name: true } },
-      customer: { select: { name: true, email: true } },
-    },
-  });
-  if (job?.requestId && job.customer?.email && job.reviewToken) {
-    await sendEmail({
-      to: job.customer.email,
-      subject: `Kako je prošlo sa firmom ${job.company.name}?`,
-      template: "review_request_client",
-      entityId: jobId,
-      once: true,
-      react: createElement(ReviewRequestEmail, {
-        name: job.customer.name.split(" ")[0],
-        companyName: job.company.name,
-        url: `${appUrl()}/ocena/${job.reviewToken}`,
-        appUrl: appUrl(),
-      }),
-    });
-  }
+  const r = await completeJobCore(jobId, { companyId }, parsed.data);
+  if (!r.ok) return r;
   refresh();
   return { ok: true };
 }

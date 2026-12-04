@@ -12,6 +12,9 @@ const messages: Record<string, string> = {
   INVALID_TOKEN: "Link nije ispravan ili je istekao. Zatražite novi.",
   TOKEN_EXPIRED: "Link je istekao. Zatražite novi.",
   INVALID_PHONE: "Broj telefona nije ispravan.",
+  DRIVER_ALREADY_SIGNED_IN:
+    "Na ovaj nalog je već neko prijavljen sa drugog uređaja. Dva uređaja ne mogu biti prijavljena u isto vreme. Ako ste to vi na novom telefonu, zamolite vlasnika firme da vas odjavi sa svih uređaja ili promenite lozinku preko „Zaboravili ste lozinku“.",
+  DRIVER_INACTIVE: "Nalog vozača je isključen. Javite se vlasniku firme.",
 };
 
 const fallback = "Došlo je do greške. Pokušajte ponovo.";

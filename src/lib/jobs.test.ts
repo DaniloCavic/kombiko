@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { canDo, isWithin24h, jobAddresses, sortDayJobs, weekDays, weekStart } from "./jobs";
+import {
+  canDo,
+  isWithin24h,
+  jobAddresses,
+  nearbyJobs,
+  sortDayJobs,
+  weekDays,
+  weekStart,
+} from "./jobs";
 
 describe("canDo", () => {
   it("prelazi statusa", () => {
@@ -63,5 +71,24 @@ describe("jobAddresses", () => {
       [{ kind: "DROPOFF", address: "B" }],
     );
     expect(jobAddresses({ addresses: "x" })).toEqual([]);
+  });
+});
+
+describe("nearbyJobs", () => {
+  const jobs = [
+    { time: "08:00", title: "A" },
+    { time: "10:30", title: "B" },
+    { time: "15:00", title: "C" },
+    { time: null, title: "D" },
+  ];
+  it("vraća poslove u roku od 3 h i one bez vremena", () => {
+    expect(nearbyJobs("09:00", jobs).map((j) => j.title)).toEqual(["A", "B", "D"]);
+    expect(nearbyJobs("17:00", jobs).map((j) => j.title)).toEqual(["C", "D"]);
+  });
+  it("posao bez vremena je blizu svima", () => {
+    expect(nearbyJobs(null, jobs)).toHaveLength(4);
+  });
+  it("tačno 3 h razmaka nije preklapanje", () => {
+    expect(nearbyJobs("11:00", [{ time: "08:00" }])).toHaveLength(0);
   });
 });

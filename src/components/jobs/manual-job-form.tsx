@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 
 import { NativeSelect } from "@/components/forms/controls";
 import { FormError, FormField } from "@/components/forms/form-field";
@@ -22,12 +23,14 @@ export function ManualJobForm({
   companyId,
   customers,
   vehicles,
+  drivers,
   date,
   customerId,
 }: {
   companyId: string;
   customers: { id: string; name: string; phone: string | null }[];
   vehicles: { id: string; name: string }[];
+  drivers: { id: string; name: string }[];
   date: string;
   customerId?: string;
 }) {
@@ -55,6 +58,7 @@ export function ManualJobForm({
       date,
       time: "",
       vehicleId: vehicles.length === 1 ? vehicles[0].id : "",
+      driverId: "",
       agreedAmount: "" as unknown as number,
       note: "",
     },
@@ -67,7 +71,10 @@ export function ManualJobForm({
     const result = await createJob(companyId, values);
     const err = applyServerErrors(result, setError);
     if (err) return setFormError(err);
-    if (result.ok && result.data) router.push(`/panel/poslovi/${result.data.id}`);
+    if (result.ok && result.data) {
+      if (result.data.warning) toast.warning(result.data.warning, { duration: 10000 });
+      router.push(`/panel/poslovi/${result.data.id}`);
+    }
   }
 
   return (
@@ -208,12 +215,30 @@ export function ManualJobForm({
             />
           </FormField>
         </div>
-        <FormField id="vehicleId" label="Vozilo">
+        <FormField id="vehicleId" label="Kombi">
           <NativeSelect id="vehicleId" {...register("vehicleId")}>
             <option value="">Nije dodeljeno</option>
             {vehicles.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </FormField>
+        <FormField
+          id="driverId"
+          label="Vozač"
+          hint={
+            drivers.length === 0
+              ? "Vozače dodajete na stranici Vozači."
+              : "Vidi posao na svom telefonu."
+          }
+        >
+          <NativeSelect id="driverId" {...register("driverId")}>
+            <option value="">Nije dodeljen</option>
+            {drivers.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
               </option>
             ))}
           </NativeSelect>

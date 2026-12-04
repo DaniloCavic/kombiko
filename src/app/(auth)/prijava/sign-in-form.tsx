@@ -46,7 +46,7 @@ export function SignInForm({ next }: { next: string | null }) {
     <Card>
       <CardHeader>
         <CardTitle className="text-xl">Prijava</CardTitle>
-        <CardDescription>Prijavite se na panel svoje firme.</CardDescription>
+        <CardDescription>Prijavite se kao firma ili vozač.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>

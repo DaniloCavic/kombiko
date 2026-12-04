@@ -1,6 +1,8 @@
 import { AppShell } from "@/components/layout/app-shell";
 import { CompanySwitcher } from "@/components/layout/company-switcher";
-import { getActiveCompany, requireUser } from "@/lib/permissions";
+import { redirect } from "next/navigation";
+
+import { getActiveCompany, getDriverMembership, requireUser } from "@/lib/permissions";
 import { SubscriptionBanner } from "@/components/billing/subscription-status";
 import { countNewRequests } from "@/server/queries/requests";
 import { subscriptionView } from "@/server/services/billing";
@@ -8,6 +10,8 @@ import { subscriptionView } from "@/server/services/billing";
 export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
   const user = await requireUser({ returnTo: "/panel" });
   const { active, memberships } = await getActiveCompany(user);
+  // Vozač nema panel firme – ima svoj ekran sa poslovima.
+  if (!active && (await getDriverMembership(user.id))) redirect("/vozac");
   const [newRequests, subscription] = active
     ? await Promise.all([countNewRequests(active.companyId), subscriptionView(active.companyId)])
     : [0, null];

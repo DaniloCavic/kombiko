@@ -116,3 +116,24 @@ export const ADDRESS_KIND_LABELS = {
 export function navigationUrl(address: string): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
 }
+
+const toMinutes = (t: string) => {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+};
+
+/**
+ * Poslovi istog kombija (ili vozača) istog dana koji su blizu po vremenu (podrazumevano ±3 h).
+ * Posao bez vremena se uvek smatra blizu. Služi za upozorenje u planu, ne za zabranu –
+ * prava brava je pri „Krenuo“ (jedan posao u toku po kombiju).
+ */
+export function nearbyJobs<T extends { time: string | null }>(
+  time: string | null,
+  others: T[],
+  windowMin = 180,
+): T[] {
+  return others.filter(
+    (o) =>
+      time === null || o.time === null || Math.abs(toMinutes(time) - toMinutes(o.time)) < windowMin,
+  );
+}

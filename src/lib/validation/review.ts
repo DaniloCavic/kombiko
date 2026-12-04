@@ -10,6 +10,8 @@ export const reviewSchema = z
     comment: z.string().trim().max(1000),
     authorName: z.string().trim().min(2, "Unesite ime za prikaz.").max(40),
     damageReported: z.boolean(),
+    /** „Da li je došao kombi BG-123-AB?“ – samo kad je posao imao kombi sa tablicama. */
+    vehicleMatched: z.boolean().nullable().optional(),
     damageDescription: z.string().trim().max(1000),
     photoKeys: keys,
     draftId,

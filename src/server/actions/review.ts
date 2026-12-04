@@ -52,9 +52,23 @@ export async function submitReview(token: string, input: ReviewInput): Promise<A
 
   const job = await db.job.findUnique({
     where: { reviewToken: token },
-    select: { id: true, companyId: true, status: true, review: { select: { id: true } } },
+    select: {
+      id: true,
+      companyId: true,
+      status: true,
+      review: { select: { id: true } },
+      vehicle: { select: { plate: true } },
+    },
   });
   if (!job || job.status !== "DONE") return { ok: false, error: "Link za ocenu nije ispravan." };
+  const askedVehicle = !!job.vehicle?.plate;
+  if (askedVehicle && typeof d.vehicleMatched !== "boolean") {
+    return {
+      ok: false,
+      error: "Odgovorite da li je došao navedeni kombi.",
+      fieldErrors: { vehicleMatched: "Odgovorite na pitanje." },
+    };
+  }
   if (job.review) return { ok: false, error: "Ovaj prevoz je već ocenjen. Hvala!" };
 
   try {
@@ -66,6 +80,7 @@ export async function submitReview(token: string, input: ReviewInput): Promise<A
         comment: d.comment || null,
         authorName: d.authorName,
         damageReported: d.damageReported,
+        vehicleMatched: askedVehicle ? d.vehicleMatched : null,
         damageDescription: d.damageReported ? d.damageDescription : null,
         damagePhotoKeys: d.damageReported ? d.photoKeys : [],
       },

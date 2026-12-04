@@ -80,6 +80,8 @@ export default async function RequestStatusPage({
           time: true,
           reviewToken: true,
           cancelReason: true,
+          vehicle: { select: { name: true, plate: true } },
+          driver: { select: { user: { select: { name: true, phone: true } } } },
           review: { select: { id: true } },
           incidents: {
             where: { kind: { in: ["COMPANY_NO_SHOW", "COMPANY_LATE_CANCEL"] } },
@@ -188,6 +190,43 @@ export default async function RequestStatusPage({
             se da potvrdi termin. Možete i vi da je pozovete:
           </p>
           <PhoneLinks numbers={phones(accepted.company)} />
+          {job && (job.status === "SCHEDULED" || job.status === "IN_PROGRESS") ? (
+            job.vehicle || job.driver ? (
+              <div className="bg-card grid gap-1 rounded-lg border p-3 text-sm">
+                <p className="font-semibold">Ko dolazi</p>
+                {job.vehicle ? (
+                  <p>
+                    Kombi: {job.vehicle.name}
+                    {job.vehicle.plate ? (
+                      <>
+                        , tablice <b>{job.vehicle.plate}</b>
+                      </>
+                    ) : null}
+                  </p>
+                ) : null}
+                {job.driver ? (
+                  <p>
+                    Vozač: {job.driver.user.name}
+                    {job.driver.user.phone ? (
+                      <>
+                        {" "}
+                        –{" "}
+                        <a
+                          href={`tel:${job.driver.user.phone}`}
+                          className="text-brand font-medium underline"
+                        >
+                          {job.driver.user.phone}
+                        </a>
+                      </>
+                    ) : null}
+                  </p>
+                ) : null}
+                <p className="text-muted-foreground text-xs">
+                  Ako dođe drugi kombi, recite nam to u oceni posle prevoza.
+                </p>
+              </div>
+            ) : null
+          ) : null}
           {job ? <JobState job={job} token={token} /> : null}
         </section>
       ) : null}
