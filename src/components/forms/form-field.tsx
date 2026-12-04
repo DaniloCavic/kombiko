@@ -16,8 +16,9 @@ export function FormField({
   hint?: string;
   children: ReactNode;
 }) {
+  // content-start: u dve kolone polja ostaju u istoj ravni i kad jedno ima napomenu ispod.
   return (
-    <div className="grid gap-2">
+    <div className="grid content-start gap-2">
       <Label htmlFor={id}>{label}</Label>
       {children}
       {error ? (
