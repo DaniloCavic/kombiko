@@ -42,6 +42,7 @@ export async function dispatchRequest(requestId: string): Promise<number> {
       city: { select: { lat: true, lng: true } },
       serviceType: { select: { name: true } },
       addresses: { orderBy: { position: "asc" } },
+      returnTrip: { select: { fromName: true, toName: true } },
     },
   });
 
@@ -141,7 +142,9 @@ export async function dispatchRequest(requestId: string): Promise<number> {
   for (const c of companies) {
     await sendEmail({
       to: c.email,
-      subject: `Novi upit: ${request.serviceType.name}, ${formatDateOnly(request.date)}`,
+      subject: request.returnTrip
+        ? `Upit sa prazne ture ${request.returnTrip.fromName} → ${request.returnTrip.toName}, ${formatDateOnly(request.date)}`
+        : `Novi upit: ${request.serviceType.name}, ${formatDateOnly(request.date)}`,
       template: "new_request_company",
       entityId: `${request.id}:${c.id}`,
       once: true,

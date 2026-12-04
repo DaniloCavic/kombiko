@@ -17,6 +17,8 @@ import { getCompanyAccess, getCurrentUser } from "@/lib/permissions";
 import { hasFeature, isSubscriptionLive } from "@/lib/plans";
 import { VEHICLE_BODY_TYPES } from "@/lib/validation/vehicle";
 import { getPublicCompany } from "@/server/queries/public-company";
+import { openTrips } from "@/server/queries/public-trips";
+import { TripCard } from "@/components/trips/trip-card";
 import { reliabilityFor } from "@/server/services/reputation";
 
 type Props = PageProps<"/f/[slug]">;
@@ -54,7 +56,11 @@ export default async function CompanyProfilePage({ params }: Props) {
     after(() => db.contactEvent.create({ data: { companyId: company.id, kind: "PROFILE_VIEW" } }));
   }
 
-  const reliability = (await reliabilityFor([company.id])).get(company.id)!;
+  const [reliabilityMap, trips] = await Promise.all([
+    reliabilityFor([company.id]),
+    isPublic ? openTrips({ companyId: company.id, take: 10 }) : Promise.resolve([]),
+  ]);
+  const reliability = reliabilityMap.get(company.id)!;
   const featured = hasFeature(company.subscription, "featured_badge");
   const services = company.services
     .map((s) => s.serviceType)
@@ -135,6 +141,15 @@ export default async function CompanyProfilePage({ params }: Props) {
               <section className="bg-card rounded-xl border p-5">
                 <h2 className="mb-2 font-semibold">O nama</h2>
                 <p className="text-muted-foreground whitespace-pre-line">{company.description}</p>
+              </section>
+            ) : null}
+
+            {trips.length ? (
+              <section className="grid gap-3">
+                <h2 className="font-semibold">Prazne ture (jeftiniji prevoz)</h2>
+                {trips.map((t) => (
+                  <TripCard key={t.id} trip={t} showCompany={false} />
+                ))}
               </section>
             ) : null}
 

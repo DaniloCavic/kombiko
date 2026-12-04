@@ -76,6 +76,15 @@ export async function acceptOffer(token: string, offerId: string): Promise<Actio
         data: { status: "ACCEPTED" },
       });
       if (closed.count !== 1) throw new Conflict();
+      // F14: prihvaćena ponuda za upit sa prazne ture → tura je rezervisana (v1: jedna rezervacija).
+      await tx.returnTrip.updateMany({
+        where: {
+          requests: { some: { id: request.id } },
+          companyId: offer.companyId,
+          status: "OPEN",
+        },
+        data: { status: "BOOKED" },
+      });
       await tx.offer.update({ where: { id: offer.id }, data: { status: "ACCEPTED" } });
       await tx.offer.updateMany({
         where: { requestId: request.id, id: { not: offer.id }, status: "SENT" },

@@ -66,6 +66,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/panel/u
           timeFrom: true,
           flexible: true,
           customerName: true,
+          returnTripId: true,
           serviceType: { select: { name: true } },
           addresses: { orderBy: { position: "asc" }, select: { kind: true, address: true } },
           offers: {
@@ -142,7 +143,14 @@ export default async function RequestsPage({ searchParams }: PageProps<"/panel/u
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold">{q.serviceType.name}</span>
+                    <span className="font-semibold">
+                      {q.serviceType.name}
+                      {q.returnTripId ? (
+                        <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
+                          Prazna tura
+                        </span>
+                      ) : null}
+                    </span>
                     {b ? (
                       <span
                         className={cn(

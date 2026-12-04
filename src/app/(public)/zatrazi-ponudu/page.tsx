@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import { RequestForm } from "@/components/request/request-form";
 import { db } from "@/lib/db";
-import { addDays, todayInBelgrade } from "@/lib/format";
+import { addDays, formatRsd, toDateInputValue, todayInBelgrade } from "@/lib/format";
+import { tripPriceLabel, tripWindowLabel } from "@/lib/return-trips";
 import { averagePriceListsFor, liveCompanyWhere, stairsFactors } from "@/server/services/estimate";
 
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-ponudu">) {
-  const { firma, firme, grad, usluga, datum } = await searchParams;
+  const { firma, firme, grad, usluga, datum, tura } = await searchParams;
 
   // Upiti iz cele Srbije (SPEC 12): svi aktivni gradovi, pilot gradovi prvi.
   const [allCities, services, stairs] = await Promise.all([
@@ -59,6 +60,27 @@ export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-
       })
     : [];
 
+  // Upit za praznu turu (?tura=id): samo otvorena tura firme koja se vidi javno.
+  const tripRow =
+    typeof tura === "string" && /^[0-9a-f-]{36}$/.test(tura)
+      ? await db.returnTrip.findFirst({
+          where: { id: tura, status: "OPEN", company: liveCompanyWhere },
+          include: { company: { select: { name: true } } },
+        })
+      : null;
+  const trip = tripRow
+    ? {
+        id: tripRow.id,
+        companyName: tripRow.company.name,
+        route: `${tripRow.fromName} → ${tripRow.toName}`,
+        when: tripWindowLabel(
+          toDateInputValue(tripRow.departFrom),
+          toDateInputValue(tripRow.departTo),
+        ),
+        price: tripPriceLabel(tripRow, formatRsd),
+      }
+    : null;
+
   const today = todayInBelgrade();
   const initialDate =
     typeof datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(datum) && datum >= today
@@ -77,7 +99,8 @@ export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-
           typeof grad === "string" ? cities.find((c) => c.slug === grad)?.id : undefined
         }
         initialDate={initialDate}
-        picked={picked}
+        picked={trip ? [] : picked}
+        trip={trip}
         initialServiceId={
           typeof usluga === "string" ? services.find((s) => s.slug === usluga)?.id : undefined
         }

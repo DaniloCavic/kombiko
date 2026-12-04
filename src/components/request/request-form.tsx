@@ -30,6 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import { type RequestInput, type RequestOutput, requestSchema } from "@/lib/validation/request";
 import { submitRequest } from "@/server/actions/request";
+import { suggestTrips } from "@/server/actions/trip-suggest";
 import { clearSelection } from "@/components/search/selection";
 
 import { AddressAutocomplete } from "./address-autocomplete";
@@ -72,8 +73,16 @@ const STEP_FIELDS: FieldPath<RequestInput>[][] = [
   ["items", "description", "valuablesNote", "photos"],
   ["workers", "needsAssembly", "needsPacking"],
   ["customerName", "customerPhone", "customerEmail", "note", "consent"],
-  ["targetCompanySlug", "selectedCompanySlugs"],
+  ["targetCompanySlug", "selectedCompanySlugs", "returnTripId"],
 ];
+
+export type FormTrip = {
+  id: string;
+  companyName: string;
+  route: string;
+  when: string;
+  price: string;
+};
 
 const ADDRESS_LABEL = {
   PICKUP: "Preuzimanje",
@@ -114,6 +123,7 @@ export function RequestForm({
   initialCityId,
   initialDate,
   picked = [],
+  trip = null,
 }: {
   cities: FormCity[];
   services: FormService[];
@@ -126,6 +136,8 @@ export function RequestForm({
   initialDate?: string;
   /** Firme izabrane u pretrazi („Dodaj u upit“). */
   picked?: { slug: string; name: string }[];
+  /** Upit za praznu turu (`?tura=`), F14. */
+  trip?: FormTrip | null;
 }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -174,6 +186,7 @@ export function RequestForm({
       consent: false as unknown as true,
       targetCompanySlug: target?.slug ?? null,
       selectedCompanySlugs: target ? [] : picked.map((p) => p.slug),
+      returnTripId: trip?.id ?? null,
       draftId,
       turnstileToken: "",
     },
@@ -182,6 +195,41 @@ export function RequestForm({
   const addresses = useFieldArray({ control, name: "addresses" });
   const items = useFieldArray({ control, name: "items" });
   const values = useWatch({ control });
+
+  // K5: predlog praznih tura kad su poznati preuzimanje, dostava i datum (korak „Slanje“).
+  const [suggested, setSuggested] = useState<FormTrip[]>([]);
+  const firstAddr = values.addresses?.[0];
+  const lastAddr = values.addresses?.[(values.addresses?.length ?? 1) - 1];
+  const suggestKey =
+    step === STEPS.length - 1 &&
+    !trip &&
+    typeof firstAddr?.lat === "number" &&
+    typeof lastAddr?.lat === "number" &&
+    values.date
+      ? `${firstAddr.lat},${firstAddr.lng};${lastAddr.lat},${lastAddr.lng};${values.date};${values.flexible}`
+      : null;
+  useEffect(() => {
+    if (!suggestKey) return;
+    let alive = true;
+    const [a, b, date, flexible] = suggestKey.split(";");
+    const [aLat, aLng] = a.split(",").map(Number);
+    const [bLat, bLng] = b.split(",").map(Number);
+    suggestTrips({
+      pickup: { lat: aLat, lng: aLng },
+      dropoff: { lat: bLat, lng: bLng },
+      date,
+      flexible: flexible === "true",
+    })
+      .then((list) => {
+        if (alive) setSuggested(list);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [suggestKey]);
+  const tripOptions = trip ? [trip] : suggested;
+  const chosenTrip = tripOptions.find((t) => t.id === values.returnTripId) ?? null;
 
   const city = cities.find((c) => c.id === values.cityId);
   const center: LatLng | undefined = useMemo(
@@ -372,7 +420,12 @@ export function RequestForm({
             />
           ))}
         </div>
-        {target ? (
+        {trip ? (
+          <p className="bg-brand/5 mt-3 rounded-lg px-3 py-2 text-sm">
+            Upit za praznu turu <b>{trip.route}</b> ({trip.when}), firma <b>{trip.companyName}</b>.
+            Cena ture: <b>{trip.price}</b>. Adrese moraju biti na toj relaciji.
+          </p>
+        ) : target ? (
           <p className="bg-brand/5 mt-3 rounded-lg px-3 py-2 text-sm">
             Upit za firmu <b>{target.name}</b>. Okvirna cena se računa po njenom cenovniku.
           </p>
@@ -908,7 +961,34 @@ export function RequestForm({
 
       {/* 6. Slanje */}
       <section hidden={step !== 5} className="grid gap-4">
-        {target ? (
+        {tripOptions.length ? (
+          <div className="grid gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-3">
+            <p className="text-sm font-medium text-emerald-900">
+              {trip
+                ? "Prazna tura"
+                : "Postoji prazna tura na vašoj relaciji – prevoz je jeftiniji:"}
+            </p>
+            {tripOptions.map((t) => (
+              <CheckCard
+                key={t.id}
+                label={`Samo ovoj turi: ${t.route}`}
+                hint={`${t.companyName} · ${t.when} · cena ${t.price}`}
+                checked={values.returnTripId === t.id}
+                onChange={(e) => setValue("returnTripId", e.target.checked ? t.id : null)}
+              />
+            ))}
+            {chosenTrip ? (
+              <button
+                type="button"
+                className="text-brand w-fit text-sm underline"
+                onClick={() => setValue("returnTripId", null)}
+              >
+                Ne, pošalji običan upit
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {chosenTrip ? null : target ? (
           <div className="grid gap-2">
             <CheckCard
               label={`Samo firmi ${target.name}`}

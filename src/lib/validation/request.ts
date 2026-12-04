@@ -134,6 +134,8 @@ export const stepRecipientsSchema = z.object({
   targetCompanySlug: z.string().max(80).nullable(),
   /** Firme izabrane u pretrazi („Dodaj u upit“); prazno = sve firme u blizini. */
   selectedCompanySlugs: z.array(z.string().max(80)).max(10),
+  /** Upit za praznu turu (F14): ide samo firmi te ture. */
+  returnTripId: z.uuid().nullable(),
 });
 
 export const requestSchema = z

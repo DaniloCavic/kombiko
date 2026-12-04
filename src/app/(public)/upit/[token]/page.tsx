@@ -174,9 +174,11 @@ export default async function RequestStatusPage({
         </p>
         {request.estimateMin && request.estimateMax ? (
           <p className="text-sm">
-            Okvirna cena:{" "}
+            {request.returnTripId ? "Cena prazne ture:" : "Okvirna cena:"}{" "}
             <b>
-              {formatRsd(request.estimateMin)} – {formatRsd(request.estimateMax)}
+              {request.estimateMin === request.estimateMax
+                ? formatRsd(request.estimateMin)
+                : `${formatRsd(request.estimateMin)} – ${formatRsd(request.estimateMax)}`}
             </b>
           </p>
         ) : null}

@@ -15,6 +15,7 @@ import {
   toDateInputValue,
 } from "@/lib/format";
 import { requireActiveCompany } from "@/lib/permissions";
+import { tripPrice } from "@/lib/return-trips";
 import { estimateForCompany } from "@/server/services/estimate";
 
 export const metadata: Metadata = { title: "Upit" };
@@ -46,6 +47,17 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
         photos: { orderBy: { position: "asc" }, select: { id: true, note: true } },
         offers: { where: { companyId: company.companyId } },
         job: { select: { id: true, companyId: true } },
+        returnTrip: {
+          select: {
+            id: true,
+            companyId: true,
+            fromName: true,
+            toName: true,
+            priceType: true,
+            fixedPrice: true,
+            discountPct: true,
+          },
+        },
         _count: { select: { recipients: true } },
       },
     }),
@@ -54,7 +66,15 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
   const offer = request.offers[0] ?? null;
   const open = request.status === "NEW" || request.status === "OFFERS";
   const canAnswer = open && (recipient.status === "SENT" || recipient.status === "VIEWED");
-  const suggested = canAnswer ? await estimateForCompany(priceList, request) : null;
+  // F14: upit sa prazne ture – ponuda je unapred popunjena cenom ture (fiksna ili cenovnik − popust).
+  const trip = request.returnTrip?.companyId === company.companyId ? request.returnTrip : null;
+  const estimate = canAnswer ? await estimateForCompany(priceList, request) : null;
+  const suggested =
+    trip && canAnswer
+      ? trip.priceType === "FIXED"
+        ? trip.fixedPrice
+        : (request.estimateMin ?? (estimate !== null ? tripPrice(trip, estimate) : null))
+      : estimate;
 
   const today = todayInBelgrade();
   const lastDay = toDateInputValue(request.date);
@@ -67,6 +87,14 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
       </Link>
 
       <section className="bg-card grid gap-2 rounded-xl border p-4">
+        {trip ? (
+          <Link
+            href={`/panel/ture/${trip.id}`}
+            className="w-fit rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-800"
+          >
+            Prazna tura: {trip.fromName} → {trip.toName}
+          </Link>
+        ) : null}
         <h1 className="text-xl font-semibold">
           {request.serviceType.name} · {request.city.name}
         </h1>
@@ -86,9 +114,11 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
           </a>
         </p>
         <p className="text-muted-foreground text-sm">
-          {request.targetCompanyId === company.companyId
-            ? "Klijent je upit poslao samo vama."
-            : `Upit je poslat firmama u blizini (ukupno ${request._count.recipients}).`}
+          {trip
+            ? "Upit je sa vaše prazne ture i stigao je samo vama. Ponuda je popunjena cenom ture."
+            : request.targetCompanyId === company.companyId
+              ? "Klijent je upit poslao samo vama."
+              : `Upit je poslat firmama u blizini (ukupno ${request._count.recipients}).`}
           {estimateText(request.estimateMin, request.estimateMax)
             ? ` Klijent je video okvirno ${estimateText(request.estimateMin, request.estimateMax)}.`
             : ""}

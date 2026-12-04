@@ -44,6 +44,7 @@ const valid = {
   consent: true,
   targetCompanySlug: null,
   selectedCompanySlugs: [],
+  returnTripId: null,
   draftId: "abcdefghijklmnop1234",
   turnstileToken: "x",
 };

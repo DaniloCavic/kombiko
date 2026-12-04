@@ -15,8 +15,10 @@ import {
   formatRsd,
   fromDateInputValue,
   todayInBelgrade,
+  toDateInputValue,
   addDays,
 } from "@/lib/format";
+import { matchesTrip, tripPrice, type TripPrice } from "@/lib/return-trips";
 import { allWithinRadius, type LatLng } from "@/lib/geo";
 import { routeDistanceKm } from "@/lib/geo-server";
 import {
@@ -114,9 +116,54 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
   );
   const missingCoords = d.addresses.some((a) => a.lat === null || a.lng === null);
 
-  // Upit za jednu firmu: preuzimanje ili dostava mora biti u njenom krugu rada (SPEC 12).
+  // Upit sa prazne ture (F14): ide samo firmi te ture; preuzimanje, dostava i datum moraju odgovarati turi.
+  let trip: (TripPrice & { id: string }) | null = null;
   let target: { id: string; priceList: PriceList | null } | null = null;
-  if (d.targetCompanySlug) {
+  if (d.returnTripId) {
+    const row = await db.returnTrip.findFirst({
+      where: { id: d.returnTripId, status: "OPEN", company: liveCompanyWhere },
+      include: { company: { select: { id: true, priceList: true } } },
+    });
+    if (!row) {
+      return {
+        ok: false,
+        error: "Ova prazna tura više nije dostupna. Pošaljite običan upit firmama u blizini.",
+      };
+    }
+    const pickup = d.addresses[0];
+    const dropoff = d.addresses[d.addresses.length - 1];
+    const fits =
+      pickup.lat !== null &&
+      pickup.lng !== null &&
+      dropoff.lat !== null &&
+      dropoff.lng !== null &&
+      matchesTrip(
+        {
+          from: { lat: row.fromLat, lng: row.fromLng },
+          to: { lat: row.toLat, lng: row.toLng },
+          departFrom: toDateInputValue(row.departFrom),
+          departTo: toDateInputValue(row.departTo),
+          maxDetourKm: row.maxDetourKm,
+        },
+        {
+          pickup: { lat: pickup.lat, lng: pickup.lng },
+          dropoff: { lat: dropoff.lat, lng: dropoff.lng },
+          date: d.date,
+          flexible: d.flexible,
+        },
+      );
+    if (!fits) {
+      return {
+        ok: false,
+        error: `Adrese ili datum ne odgovaraju turi ${row.fromName} → ${row.toName} (preuzimanje i dostava do ${row.maxDetourKm} km od rute, adrese izabrane sa liste). Izaberite „Ne, pošalji običan upit“ ili ispravite adrese.`,
+      };
+    }
+    trip = row;
+    target = { id: row.company.id, priceList: row.company.priceList };
+  }
+
+  // Upit za jednu firmu: preuzimanje ili dostava mora biti u njenom krugu rada (SPEC 12).
+  if (!trip && d.targetCompanySlug) {
     const company = await db.company.findFirst({
       where: { slug: d.targetCompanySlug, ...liveCompanyWhere },
       select: {
@@ -184,7 +231,10 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
     },
     await stairsFactors(),
   );
-  const range = priceRange(price);
+  // Prazna tura: fiksna cena ture, ili cena po cenovniku firme umanjena za popust (SPEC 7).
+  const range = trip
+    ? { min: tripPrice(trip, price), max: tripPrice(trip, price) }
+    : priceRange(price);
 
   const publicToken = randomBytes(24).toString("base64url");
   const secret = process.env.BETTER_AUTH_SECRET ?? "kombiko";
@@ -220,6 +270,7 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
         estimateMax: range.max,
         targetCompanyId: target?.id ?? null,
         selectedCompanyIds: selectedIds,
+        returnTripId: trip?.id ?? null,
         consentAt: new Date(),
         ipHash: createHash("sha256").update(`${ip}|${secret}`).digest("hex").slice(0, 32),
         addresses: {
@@ -275,7 +326,10 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
       dateText: d.flexible
         ? `${formatDateOnly(fromDateInputValue(d.date))} (fleksibilno)`
         : `${formatDateOnly(fromDateInputValue(d.date))} u ${d.timeFrom}`,
-      estimateText: `${formatRsd(range.min)} – ${formatRsd(range.max)}`,
+      estimateText:
+        range.min === range.max
+          ? `${formatRsd(range.min)} (cena prazne ture)`
+          : `${formatRsd(range.min)} – ${formatRsd(range.max)}`,
       trackUrl: `${appUrl()}/upit/${publicToken}`,
       appUrl: appUrl(),
     }),

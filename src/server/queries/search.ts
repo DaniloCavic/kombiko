@@ -18,10 +18,19 @@ const fold = (s: string) =>
  * tada prvo grad iz šifarnika po imenu, pa adresa preko geokodera.
  */
 async function resolvePlace(p: Params): Promise<SearchState["place"]> {
-  const label = one(p, "mesto")?.trim().slice(0, 120);
+  return resolvePlaceText(one(p, "mesto"), one(p, "lat"), one(p, "lng"));
+}
+
+/** Mesto iz teksta (i opcionih koordinata): grad iz šifarnika po imenu, pa geokoder. */
+export async function resolvePlaceText(
+  raw: string | undefined,
+  rawLat?: string,
+  rawLng?: string,
+): Promise<SearchState["place"]> {
+  const label = raw?.trim().slice(0, 120);
   if (!label) return null;
-  const lat = Number(one(p, "lat"));
-  const lng = Number(one(p, "lng"));
+  const lat = Number(rawLat);
+  const lng = Number(rawLng);
   if (lat >= 41 && lat <= 47 && lng >= 18 && lng <= 24) return { label, lat, lng };
   const cities = await db.city.findMany({
     where: { isActive: true },

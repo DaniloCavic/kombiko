@@ -6,7 +6,8 @@ import { HeaderAccount } from "./header-account";
 import { Logo } from "./logo";
 
 const links = [
-  { href: "/prevoz/beograd", label: "Prevoznici" },
+  { href: "/", label: "Prevoznici" },
+  { href: "/prazne-ture", label: "Prazne ture" },
   { href: "/kako-radi", label: "Kako radi" },
   { href: "/za-prevoznike", label: "Za prevoznike" },
   { href: "/cene", label: "Cene" },

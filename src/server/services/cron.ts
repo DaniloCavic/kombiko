@@ -135,7 +135,12 @@ export async function runExpiry(today: string) {
     },
     data: { status: "EXPIRED" },
   });
-  return { requests: requests.count, offers: offers.count };
+  // F14: otvorene ture kojima je prošao poslednji dan polaska.
+  const trips = await db.returnTrip.updateMany({
+    where: { status: "OPEN", departTo: { lt: todayDate } },
+    data: { status: "EXPIRED" },
+  });
+  return { requests: requests.count, offers: offers.count, trips: trips.count };
 }
 
 /** F10: email 30, 7 i 1 dan pre isteka dokumenta vozila. */

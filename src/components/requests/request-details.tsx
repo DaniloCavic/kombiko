@@ -123,5 +123,6 @@ export function RequestDetails({
 }
 
 export function estimateText(min: number | null, max: number | null): string | null {
-  return min && max ? `${formatRsd(min)} – ${formatRsd(max)}` : null;
+  if (!min || !max) return null;
+  return min === max ? formatRsd(min) : `${formatRsd(min)} – ${formatRsd(max)}`;
 }

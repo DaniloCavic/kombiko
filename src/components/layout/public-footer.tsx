@@ -6,6 +6,7 @@ const columns = [
     links: [
       { href: "/kako-radi", label: "Kako radi" },
       { href: "/zatrazi-ponudu", label: "Zatraži ponudu" },
+      { href: "/prazne-ture", label: "Prazne ture" },
       { href: "/kontakt", label: "Kontakt" },
     ],
   },
