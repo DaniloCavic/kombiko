@@ -7,6 +7,7 @@ import { createElement } from "react";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email/send";
 import {
+  OfferAcceptedClientEmail,
   OfferAcceptedCompanyEmail,
   OfferNotChosenCompanyEmail,
   RequestCancelledCompanyEmail,
@@ -53,7 +54,7 @@ export async function acceptOffer(token: string, offerId: string): Promise<Actio
           amount: true,
           status: true,
           validUntil: true,
-          company: { select: { email: true } },
+          company: { select: { email: true, name: true, phone: true } },
         },
       },
     },
@@ -141,6 +142,24 @@ export async function acceptOffer(token: string, offerId: string): Promise<Actio
       appUrl: base,
     }),
   });
+  if (request.customerEmail) {
+    await sendEmail({
+      to: request.customerEmail,
+      subject: `Prihvatili ste ponudu – ${offer.company.name}, ${when}`,
+      template: "offer_accepted_client",
+      entityId: offer.id,
+      once: true,
+      react: createElement(OfferAcceptedClientEmail, {
+        name: request.customerName.split(" ")[0],
+        companyName: offer.company.name,
+        companyPhone: offer.company.phone,
+        dateText: when,
+        amountText: formatRsd(offer.amount),
+        url: `${base}/upit/${token}`,
+        appUrl: base,
+      }),
+    });
+  }
   for (const other of request.offers.filter((o) => o.id !== offer.id && o.status === "SENT")) {
     await sendEmail({
       to: other.company.email,

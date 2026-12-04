@@ -74,6 +74,37 @@ export function OfferAcceptedCompanyEmail(
   );
 }
 
+export function OfferAcceptedClientEmail(
+  p: Base & {
+    name: string;
+    companyName: string;
+    companyPhone: string;
+    dateText: string;
+    amountText: string;
+    url: string;
+  },
+) {
+  return (
+    <EmailLayout preview={`Prihvatili ste ponudu: ${p.companyName}`} appUrl={p.appUrl}>
+      <EmailText>Zdravo {p.name},</EmailText>
+      <EmailText>
+        prihvatili ste ponudu firme <strong>{p.companyName}</strong> ({p.amountText}).
+      </EmailText>
+      <EmailText>
+        Termin: {p.dateText}
+        <br />
+        Telefon firme: <strong>{p.companyPhone}</strong>
+      </EmailText>
+      <EmailText>Firma će vas pozvati da potvrdi termin. Možete i vi da je pozovete.</EmailText>
+      <EmailButton href={p.url}>Pogledaj upit</EmailButton>
+      <EmailSmall>
+        Posle prevoza dobićete link da ocenite firmu. Ako firma ne dođe, javite nam preko stranice
+        upita.
+      </EmailSmall>
+    </EmailLayout>
+  );
+}
+
 export function OfferNotChosenCompanyEmail(p: Base & { serviceName: string; dateText: string }) {
   return (
     <EmailLayout preview="Klijent je izabrao drugu ponudu" appUrl={p.appUrl}>

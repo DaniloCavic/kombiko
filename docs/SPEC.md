@@ -169,7 +169,7 @@ raspon = [cena × 0,85 ; cena × 1,15], zaokruženo na 100 din
 | --- | --- | --- | --- |
 | Upit | → NEW | klijent pošalje | email klijentu (link), email firmama |
 | Upit | NEW → OFFERS | prva ponuda | email klijentu za svaku ponudu |
-| Upit | → ACCEPTED | klijent prihvati | izabranoj firmi „posao je vaš", ostalima „nije izabrano" |
+| Upit | → ACCEPTED | klijent prihvati | izabranoj firmi „posao je vaš", ostalima „nije izabrano", klijentu potvrda sa telefonom firme |
 | Upit | → EXPIRED | cron: datum prošao bez prihvatanja | – |
 | Upit | → CANCELLED | klijent otkaže | email firmama |
 | Ponuda | → EXPIRED | cron: `validUntil` prošao | – |
