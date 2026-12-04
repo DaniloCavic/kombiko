@@ -1,11 +1,17 @@
 import Link from "next/link";
 
 import { JobCard } from "@/components/jobs/job-card";
-import { addDays, formatDateOnly, todayInBelgrade, toDateInputValue } from "@/lib/format";
+import {
+  addDays,
+  formatDateOnly,
+  formatRsd,
+  todayInBelgrade,
+  toDateInputValue,
+} from "@/lib/format";
 import { weekdayName } from "@/lib/jobs";
 import { requireDriver } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
-import { driverJobsBetween } from "@/server/queries/jobs";
+import { driverDaySettlement, driverJobsBetween } from "@/server/queries/jobs";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +25,10 @@ export default async function DriverJobsPage({ searchParams }: PageProps<"/vozac
   const tab: Tab = typeof prikaz === "string" && prikaz in TABS ? (prikaz as Tab) : "danas";
   const today = todayInBelgrade();
   const to = tab === "danas" ? today : tab === "nedelja" ? addDays(today, 6) : null;
-  const jobs = await driverJobsBetween(d.companyId, d.memberId, today, to);
+  const [jobs, settlement] = await Promise.all([
+    driverJobsBetween(d.companyId, d.memberId, today, to),
+    driverDaySettlement(d.companyId, d.memberId, today),
+  ]);
 
   const days = new Map<string, typeof jobs>();
   for (const j of jobs) {
@@ -46,6 +55,18 @@ export default async function DriverJobsPage({ searchParams }: PageProps<"/vozac
           </Link>
         ))}
       </nav>
+
+      {settlement.jobs > 0 ? (
+        <section className="bg-card grid gap-1 rounded-xl border p-4 text-sm">
+          <h2 className="font-semibold">Za razduženje danas</h2>
+          <p>
+            Gotovina kod vas: <b className="text-base">{formatRsd(settlement.cash)}</b>
+          </p>
+          <p>Uplata na račun: {formatRsd(settlement.bank)}</p>
+          {settlement.other > 0 ? <p>Drugo: {formatRsd(settlement.other)}</p> : null}
+          <p className="text-muted-foreground">Završenih poslova: {settlement.jobs}</p>
+        </section>
+      ) : null}
 
       {jobs.length === 0 ? (
         <p className="bg-card text-muted-foreground rounded-xl border p-6 text-center">

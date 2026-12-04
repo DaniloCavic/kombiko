@@ -2,6 +2,7 @@ import type { JobCardData } from "@/components/jobs/job-card";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { fromDateInputValue } from "@/lib/format";
+import { DRIVING_MEMBER } from "@/lib/permissions";
 import { jobAddresses, type JobStatusKey, sortDayJobs } from "@/lib/jobs";
 
 export const jobCardSelect = {
@@ -84,11 +85,10 @@ export async function planOptions(
     db.companyMember.findMany({
       where: {
         companyId,
-        role: "DRIVER",
-        OR: [{ isActive: true }, { id: current?.driverId ?? "" }],
+        OR: [{ isActive: true, ...DRIVING_MEMBER }, { id: current?.driverId ?? "" }],
       },
       orderBy: { createdAt: "asc" },
-      select: { id: true, user: { select: { name: true } } },
+      select: { id: true, role: true, user: { select: { name: true } } },
     }),
   ]);
   return {
@@ -96,7 +96,13 @@ export async function planOptions(
       id: v.id,
       name: v.plate ? `${v.name} · ${v.plate}` : v.name,
     })),
-    drivers: drivers.map((d) => ({ id: d.id, name: d.user.name })),
+    drivers: drivers.map((d) => ({
+      id: d.id,
+      name:
+        d.role === "DRIVER"
+          ? d.user.name
+          : `${d.user.name} (${d.role === "OWNER" ? "vlasnik" : "dispečer"})`,
+    })),
   };
 }
 
@@ -114,4 +120,29 @@ export async function driverJobsBetween(
     date: { gte: fromDateInputValue(from), ...(to ? { lte: fromDateInputValue(to) } : {}) },
   });
   return sortDayJobs(rows.map(toJobCard)).sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+/**
+ * Razduženje za dan: koliko je vozač naplatio gotovinom, koliko je uplaćeno na račun
+ * (klijent plaća direktno firmi ili vozaču, Kombiko u tome ne učestvuje) i koliko drugo.
+ */
+export async function driverDaySettlement(companyId: string, driverMemberId: string, day: string) {
+  const rows = await db.job.groupBy({
+    by: ["paymentMethod"],
+    where: {
+      companyId,
+      driverId: driverMemberId,
+      status: "DONE",
+      date: fromDateInputValue(day),
+    },
+    _sum: { paidAmount: true },
+    _count: true,
+  });
+  const sum = (m: string) => rows.find((r) => r.paymentMethod === m)?._sum.paidAmount ?? 0;
+  return {
+    cash: sum("CASH"),
+    bank: sum("BANK_TRANSFER"),
+    other: sum("OTHER") + (rows.find((r) => r.paymentMethod === null)?._sum.paidAmount ?? 0),
+    jobs: rows.reduce((n, r) => n + r._count, 0),
+  };
 }
