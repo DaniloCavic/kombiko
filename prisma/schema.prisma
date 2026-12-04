@@ -132,6 +132,7 @@ enum ExpenseCategory {
   INSURANCE
   TOLL
   PARKING
+  SALARY
   OTHER
 }
 
@@ -347,6 +348,7 @@ model CompanyMember {
   updatedAt DateTime   @updatedAt
 
   driverJobs Job[] @relation("JobDriver")
+  expenses   Expense[]
 
   @@unique([companyId, userId])
 }
@@ -593,7 +595,10 @@ model Expense {
   companyId  String
   company    Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   vehicleId  String?
-  vehicle    Vehicle?        @relation(fields: [vehicleId], references: [id])
+  vehicle    Vehicle?        @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  /// Plata: za kog člana firme (vozač, dispečer). null = ostali troškovi.
+  memberId   String?
+  member     CompanyMember?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
   date       DateTime        @db.Date
   category   ExpenseCategory
   amount     Int // din

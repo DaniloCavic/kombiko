@@ -3,11 +3,11 @@
 import { ImagePlus, Loader2, X } from "lucide-react";
 import { useRef, useState } from "react";
 
-import { publicFileUrl } from "@/lib/files";
+import { publicFileUrl, receiptUrl } from "@/lib/files";
 import { resizeImage } from "@/lib/image-resize";
 import { cn } from "@/lib/utils";
 
-type Purpose = "logo" | "cover" | "gallery" | "vehicle";
+type Purpose = "logo" | "cover" | "gallery" | "vehicle" | "receipt";
 
 /**
  * Otpremanje slika firme: smanjuje sliku na telefonu, šalje na /api/upload i vraća ključeve.
@@ -75,7 +75,9 @@ export function ImageUpload({
         {value.map((key) => (
           <div key={key} className={cn("bg-muted relative overflow-hidden rounded-lg border", box)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={publicFileUrl(key)!} alt="" className="size-full object-cover" />
+            <img
+              src={purpose === "receipt" ? receiptUrl(key) : publicFileUrl(key)!}
+              alt="" className="size-full object-cover" />
             <button
               type="button"
               onClick={() => onChange(value.filter((k) => k !== key))}

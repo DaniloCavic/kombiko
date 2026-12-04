@@ -8,6 +8,7 @@ import {
   IMAGE_EXTENSIONS,
   MAX_UPLOAD_BYTES,
   publicFileUrl,
+  receiptUrl,
 } from "@/lib/files";
 import { getCompanyAccess, getCurrentUser } from "@/lib/permissions";
 import { createRateLimiter } from "@/lib/rate-limit";
@@ -19,7 +20,7 @@ const limiter = createRateLimiter({ windowMs: 10 * 60 * 1000, max: 120 });
 
 const fieldsSchema = z.object({
   companyId: z.uuid(),
-  purpose: z.enum(["logo", "cover", "gallery", "vehicle"]),
+  purpose: z.enum(["logo", "cover", "gallery", "vehicle", "receipt"]),
 });
 
 function error(message: string, status: number) {
@@ -61,7 +62,13 @@ export async function POST(request: Request) {
     return error("Dozvoljene su samo slike JPG, PNG i WEBP.", 415);
   }
 
-  const key = `public/companies/${fields.data.companyId}/${fields.data.purpose}/${randomBytes(12).toString("base64url")}.${IMAGE_EXTENSIONS[type]}`;
+  const name = `${randomBytes(12).toString("base64url")}.${IMAGE_EXTENSIONS[type]}`;
+  // Računi (troškovi) su privatni: vide ih samo članovi firme preko /api/racun.
+  const receipt = fields.data.purpose === "receipt";
+  if (receipt && access === "ADMIN") return error("Nemate pristup ovoj firmi.", 403);
+  const key = receipt
+    ? `private/companies/${fields.data.companyId}/receipts/${name}`
+    : `public/companies/${fields.data.companyId}/${fields.data.purpose}/${name}`;
   try {
     await putObject(key, Buffer.from(bytes), type);
   } catch (e) {
@@ -69,5 +76,5 @@ export async function POST(request: Request) {
     return error("Slika nije sačuvana. Pokušajte ponovo.", 500);
   }
 
-  return Response.json({ key, url: publicFileUrl(key) });
+  return Response.json({ key, url: receipt ? receiptUrl(key) : publicFileUrl(key) });
 }

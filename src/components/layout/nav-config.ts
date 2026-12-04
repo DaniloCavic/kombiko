@@ -40,7 +40,7 @@ export const panelNav: NavItem[] = [
   { href: "/panel/vozaci", label: "Vozači", icon: IdCard, ready: true },
   { href: "/panel/cenovnik", label: "Cenovnik", icon: Tags, ready: true },
   { href: "/panel/klijenti", label: "Klijenti", icon: Users, ready: true },
-  { href: "/panel/troskovi", label: "Troškovi", icon: Wallet, ready: false },
+  { href: "/panel/troskovi", label: "Troškovi", icon: Wallet, ready: true },
   { href: "/panel/ocene", label: "Ocene", icon: Star, ready: true },
   { href: "/panel/profil", label: "Profil firme", icon: Building2, ready: true },
   { href: "/panel/paket", label: "Paket", icon: CreditCard, ready: true },

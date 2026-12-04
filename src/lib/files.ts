@@ -45,3 +45,13 @@ export const IMAGE_EXTENSIONS: Record<(typeof ALLOWED_IMAGE_TYPES)[number], stri
 export function isCompanyPublicKey(key: string, companyId: string): boolean {
   return key.startsWith(`public/companies/${companyId}/`) && !key.includes("..");
 }
+
+/** Slika računa (trošak) – privatno, vide je samo članovi firme. */
+export function isCompanyReceiptKey(key: string, companyId: string): boolean {
+  return key.startsWith(`private/companies/${companyId}/receipts/`) && !key.includes("..");
+}
+
+/** Link za privatnu sliku računa (proverava prava na serveru). */
+export function receiptUrl(key: string): string {
+  return `/api/racun/${key}`;
+}
