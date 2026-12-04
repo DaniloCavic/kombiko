@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { formatPlate, plateKey } from "@/lib/plates";
+
 const emptyToUndefined = (v: unknown) =>
   v === "" || v === null || (typeof v === "number" && Number.isNaN(v)) ? undefined : v;
 
@@ -47,8 +49,10 @@ export const vehicleSchema = z.object({
   plate: z
     .string()
     .trim()
-    .max(15)
-    .transform((v) => (v === "" ? null : v.toUpperCase())),
+    .min(1, "Unesite tablice (npr. BG 123-AB).")
+    .max(15, "Tablice su predugačke.")
+    .refine((v) => plateKey(v) !== null, "Tablice u obliku BG 123-AB.")
+    .transform(formatPlate),
   payloadKg: z.preprocess(
     emptyToUndefined,
     z

@@ -32,6 +32,7 @@ enum CompanyStatus {
 enum MemberRole {
   OWNER
   DISPATCHER
+  DRIVER // vozač: vidi samo svoje poslove (odluka 4.12.2026.)
 }
 
 enum VehicleBody {
@@ -171,15 +172,16 @@ enum NotificationStatus {
 // ─────────────────────── Nalozi (Better Auth) ───────────────────────
 
 model User {
-  id            String   @id
-  name          String
-  email         String   @unique
-  emailVerified Boolean  @default(false)
-  image         String?
-  phone         String?
-  role          UserRole @default(USER)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id             String    @id
+  name           String
+  email          String    @unique
+  emailVerified  Boolean   @default(false)
+  image          String?
+  phone          String?
+  role           UserRole  @default(USER)
+  loginBlockedAt DateTime? // vozač: poslednji odbijen pokušaj prijave sa drugog uređaja
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   sessions    Session[]
   accounts    Account[]
@@ -189,15 +191,16 @@ model User {
 }
 
 model Session {
-  id        String   @id
-  expiresAt DateTime
-  token     String   @unique
-  ipAddress String?
-  userAgent String?
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String   @id
+  expiresAt  DateTime
+  token      String   @unique
+  ipAddress  String?
+  userAgent  String?
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastSeenAt DateTime @default(now()) // vozači: prijava ističe posle 12 h bez korišćenja
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   @@index([userId])
   @@map("session")
@@ -331,8 +334,11 @@ model CompanyMember {
   userId    String
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   role      MemberRole @default(OWNER)
+  isActive  Boolean    @default(true) // deaktiviran vozač ne može da se prijavi
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+
+  driverJobs Job[] @relation("JobDriver")
 
   @@unique([companyId, userId])
 }
@@ -351,7 +357,8 @@ model Vehicle {
   companyId      String
   company        Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
   name           String // npr. "Renault Master L3H2"
-  plate          String? // nije javno
+  plate          String? // nije javno; prikaz (npr. "BG 123-AB")
+  plateKey       String?     @unique // tablice bez razmaka i crtica, velikim slovima – jedinstvene u celoj aplikaciji
   payloadKg      Int
   volumeM3       Float?
   lengthCm       Int?
@@ -542,6 +549,8 @@ model Job {
   customer      Customer?        @relation(fields: [customerId], references: [id])
   vehicleId     String?
   vehicle       Vehicle?         @relation(fields: [vehicleId], references: [id])
+  driverId      String? // CompanyMember sa ulogom DRIVER
+  driver        CompanyMember?   @relation("JobDriver", fields: [driverId], references: [id], onDelete: SetNull)
   date          DateTime         @db.Date
   time          String?
   title         String
@@ -565,6 +574,8 @@ model Job {
   incidents Incident[]
 
   @@index([companyId, date])
+  @@index([vehicleId, status])
+  @@index([driverId, date])
 }
 
 model Expense {
@@ -600,6 +611,7 @@ model Review {
   damageReported    Boolean   @default(false) // K7: „Da li je nešto oštećeno ili izgubljeno?“
   damageDescription String? // javno
   damagePhotoKeys   String[]  @default([]) // privatno: vide firma i admin
+  vehicleMatched    Boolean? // „Da li je došao kombi BG-123-AB?“ – null kad posao nije imao kombi
   disputes          Dispute[]
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
@@ -759,6 +771,7 @@ model Invoice {
   proforma           Invoice?      @relation("ProformaInvoice", fields: [proformaId], references: [id])
   invoice            Invoice?      @relation("ProformaInvoice")
   periodEnd          DateTime? // račun: do kada je produžen paket
+  topUpDays          Int? // doplata za dodatne kombije: broj dana do kraja plaćenog perioda (months = 0)
   status             InvoiceStatus @default(ISSUED)
   paidAt             DateTime?
   pdfKey             String?

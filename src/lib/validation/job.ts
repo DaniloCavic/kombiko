@@ -22,6 +22,7 @@ export const jobPlanSchema = z.object({
   date,
   time,
   vehicleId: z.string(),
+  driverId: z.string().optional().default(""),
   agreedAmount: amount,
   note: z.string().trim().max(1000),
 });
@@ -69,6 +70,7 @@ export const completeJobSchema = z.object({
   paymentMethod: z.enum(["CASH", "BANK_TRANSFER", "OTHER"]),
 });
 export type CompleteJobInput = z.input<typeof completeJobSchema>;
+export type CompleteJobOutput = z.output<typeof completeJobSchema>;
 
 export const cancelJobSchema = z.object({
   reason: z.enum(["CLIENT_NO_SHOW", "CLIENT_LAST_MINUTE", "COMPANY", "CHANGED_AGREEMENT"]),

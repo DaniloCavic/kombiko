@@ -1,4 +1,4 @@
-import { Navigation, Phone, Truck } from "lucide-react";
+import { Navigation, Phone, Truck, UserRound } from "lucide-react";
 import Link from "next/link";
 
 import { formatRsd } from "@/lib/format";
@@ -25,7 +25,8 @@ export type JobCardData = {
   note: string | null;
   addresses: JobAddress[];
   customer: { name: string; phone: string | null } | null;
-  vehicle: { name: string } | null;
+  vehicle: { name: string; plate?: string | null } | null;
+  driverName?: string | null;
 };
 
 export const STATUS_TONE: Record<JobStatusKey, string> = {
@@ -55,6 +56,7 @@ export function JobCard({
   index,
   next = false,
   withActions = true,
+  driver = false,
 }: {
   job: JobCardData;
   companyId: string;
@@ -62,6 +64,8 @@ export function JobCard({
   /** Prvi nezavršen posao u danu – vozač odmah vidi šta je sledeće. */
   next?: boolean;
   withActions?: boolean;
+  /** Vozačev ekran (/vozac): link na vozačev detalj i vozačeve akcije. */
+  driver?: boolean;
 }) {
   const done = job.status === "DONE" || job.status === "CANCELLED";
   return (
@@ -74,7 +78,10 @@ export function JobCard({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <Link href={`/panel/poslovi/${job.id}`} className="min-w-0 font-semibold hover:underline">
+        <Link
+          href={driver ? `/vozac/posao/${job.id}` : `/panel/poslovi/${job.id}`}
+          className="min-w-0 font-semibold hover:underline"
+        >
           {index !== undefined ? (
             <span className="text-muted-foreground mr-1">{index + 1}.</span>
           ) : null}
@@ -130,12 +137,21 @@ export function JobCard({
         {job.vehicle ? (
           <span className="inline-flex items-center gap-1">
             <Truck className="size-3.5" aria-hidden /> {job.vehicle.name}
+            {job.vehicle.plate ? ` · ${job.vehicle.plate}` : ""}
+          </span>
+        ) : null}
+        {job.driverName ? (
+          <span className="inline-flex items-center gap-1">
+            <UserRound className="size-3.5" aria-hidden /> {job.driverName}
           </span>
         ) : null}
         {job.status === "DONE" && job.paidAmount !== null ? (
           <span>Naplaćeno {formatRsd(job.paidAmount)}</span>
         ) : job.agreedAmount !== null ? (
-          <span>{formatRsd(job.agreedAmount)}</span>
+          <span>
+            {driver ? "Naplatiti " : ""}
+            {formatRsd(job.agreedAmount)}
+          </span>
         ) : null}
         {job.status === "CANCELLED" ? <span>{cancelReasonLabel(job.cancelReason)}</span> : null}
       </div>
@@ -149,6 +165,7 @@ export function JobCard({
           jobId={job.id}
           status={job.status}
           agreedAmount={job.agreedAmount}
+          driver={driver}
         />
       ) : null}
     </article>

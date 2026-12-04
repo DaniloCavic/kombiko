@@ -23,6 +23,7 @@ export default async function ReviewPage({ params }: PageProps<"/ocena/[token]">
       date: true,
       company: { select: { name: true, slug: true } },
       customer: { select: { name: true } },
+      vehicle: { select: { name: true, plate: true } },
       review: { select: { rating: true, comment: true, damageReported: true } },
     },
   });
@@ -56,7 +57,11 @@ export default async function ReviewPage({ params }: PageProps<"/ocena/[token]">
           </a>
         </div>
       ) : (
-        <ReviewForm token={token} defaultName={defaultName} />
+        <ReviewForm
+          token={token}
+          defaultName={defaultName}
+          vehicle={job.vehicle?.plate ? `${job.vehicle.name}, tablice ${job.vehicle.plate}` : null}
+        />
       )}
     </div>
   );

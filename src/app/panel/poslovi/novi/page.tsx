@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ManualJobForm } from "@/components/jobs/manual-job-form";
 import { db } from "@/lib/db";
+import { planOptions } from "@/server/queries/jobs";
 import { todayInBelgrade } from "@/lib/format";
 import { requireActiveCompany } from "@/lib/permissions";
 
@@ -12,17 +13,13 @@ export const metadata: Metadata = { title: "Novi posao" };
 export default async function NewJobPage({ searchParams }: PageProps<"/panel/poslovi/novi">) {
   const { company } = await requireActiveCompany("/panel/poslovi/novi");
   const { datum, klijent } = await searchParams;
-  const [customers, vehicles] = await Promise.all([
+  const [customers, { vehicles, drivers }] = await Promise.all([
     db.customer.findMany({
       where: { companyId: company.companyId },
       orderBy: { name: "asc" },
       select: { id: true, name: true, phone: true },
     }),
-    db.vehicle.findMany({
-      where: { companyId: company.companyId, isActive: true },
-      orderBy: { createdAt: "asc" },
-      select: { id: true, name: true },
-    }),
+    planOptions(company.companyId),
   ]);
   const date =
     typeof datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(datum) ? datum : todayInBelgrade();
@@ -42,6 +39,7 @@ export default async function NewJobPage({ searchParams }: PageProps<"/panel/pos
         companyId={company.companyId}
         customers={customers}
         vehicles={vehicles}
+        drivers={drivers}
         date={date}
         customerId={customerId}
       />

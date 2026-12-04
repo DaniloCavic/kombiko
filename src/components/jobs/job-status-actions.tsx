@@ -14,6 +14,7 @@ import {
   PAYMENT_METHODS,
   type PaymentMethodKey,
 } from "@/lib/jobs";
+import { driverCompleteJob, driverStartJob } from "@/server/actions/driver";
 import { cancelJob, completeJob, startJob } from "@/server/actions/job";
 
 type Mode = null | "complete" | "cancel";
@@ -24,11 +25,14 @@ export function JobStatusActions({
   jobId,
   status,
   agreedAmount,
+  driver = false,
 }: {
   companyId: string;
   jobId: string;
   status: JobStatusKey;
   agreedAmount: number | null;
+  /** Vozačev ekran: svoje akcije, bez otkazivanja (otkazuje vlasnik). */
+  driver?: boolean;
 }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(null);
@@ -83,10 +87,15 @@ export function JobStatusActions({
             onClick={() =>
               run(
                 () =>
-                  completeJob(companyId, jobId, {
-                    paidAmount: paid === "" ? NaN : Number(paid),
-                    paymentMethod: method,
-                  }),
+                  driver
+                    ? driverCompleteJob(jobId, {
+                        paidAmount: paid === "" ? NaN : Number(paid),
+                        paymentMethod: method,
+                      })
+                    : completeJob(companyId, jobId, {
+                        paidAmount: paid === "" ? NaN : Number(paid),
+                        paymentMethod: method,
+                      }),
                 "Posao je završen.",
               )
             }
@@ -154,7 +163,9 @@ export function JobStatusActions({
       {status === "SCHEDULED" ? (
         <Button
           disabled={pending}
-          onClick={() => run(() => startJob(companyId, jobId), "Srećan put!")}
+          onClick={() =>
+            run(() => (driver ? driverStartJob(jobId) : startJob(companyId, jobId)), "Srećan put!")
+          }
         >
           Krenuo
         </Button>
@@ -165,9 +176,11 @@ export function JobStatusActions({
       >
         Završeno
       </Button>
-      <Button variant="ghost" onClick={() => setMode("cancel")}>
-        Otkaži
-      </Button>
+      {driver ? null : (
+        <Button variant="ghost" onClick={() => setMode("cancel")}>
+          Otkaži
+        </Button>
+      )}
       <FormError message={error} />
     </div>
   );

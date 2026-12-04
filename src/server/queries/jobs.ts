@@ -17,8 +17,10 @@ export const jobCardSelect = {
   addresses: true,
   createdAt: true,
   vehicleId: true,
+  driverId: true,
   customer: { select: { name: true, phone: true } },
-  vehicle: { select: { name: true } },
+  vehicle: { select: { name: true, plate: true } },
+  driver: { select: { user: { select: { name: true } } } },
   request: {
     select: {
       addresses: { orderBy: { position: "asc" as const }, select: { kind: true, address: true } },
@@ -54,6 +56,7 @@ export function toJobCard(
     addresses: jobAddresses(row),
     customer: row.customer,
     vehicle: row.vehicle,
+    driverName: row.driver?.user.name ?? null,
   };
 }
 
@@ -63,6 +66,52 @@ export async function jobsBetween(companyId: string, from: string, to: string, v
     companyId,
     date: { gte: fromDateInputValue(from), lte: fromDateInputValue(to) },
     ...(vehicleId ? { vehicleId } : {}),
+  });
+  return sortDayJobs(rows.map(toJobCard)).sort((a, b) => a.date.getTime() - b.date.getTime());
+}
+
+/** Kombiji (aktivni) i vozači (aktivni) za izbor u planu posla; uz već dodeljene. */
+export async function planOptions(
+  companyId: string,
+  current?: { vehicleId?: string | null; driverId?: string | null },
+) {
+  const [vehicles, drivers] = await Promise.all([
+    db.vehicle.findMany({
+      where: { companyId, OR: [{ isActive: true }, { id: current?.vehicleId ?? "" }] },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, name: true, plate: true },
+    }),
+    db.companyMember.findMany({
+      where: {
+        companyId,
+        role: "DRIVER",
+        OR: [{ isActive: true }, { id: current?.driverId ?? "" }],
+      },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, user: { select: { name: true } } },
+    }),
+  ]);
+  return {
+    vehicles: vehicles.map((v) => ({
+      id: v.id,
+      name: v.plate ? `${v.name} · ${v.plate}` : v.name,
+    })),
+    drivers: drivers.map((d) => ({ id: d.id, name: d.user.name })),
+  };
+}
+
+/** Poslovi dodeljeni vozaču u rasponu datuma (bez otkazanih), po danu i vremenu. */
+export async function driverJobsBetween(
+  companyId: string,
+  driverMemberId: string,
+  from: string,
+  to: string | null,
+) {
+  const rows = await loadRows({
+    companyId,
+    driverId: driverMemberId,
+    status: { not: "CANCELLED" },
+    date: { gte: fromDateInputValue(from), ...(to ? { lte: fromDateInputValue(to) } : {}) },
   });
   return sortDayJobs(rows.map(toJobCard)).sort((a, b) => a.date.getTime() - b.date.getTime());
 }

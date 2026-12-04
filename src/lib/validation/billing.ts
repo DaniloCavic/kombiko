@@ -10,6 +10,15 @@ export const proformaSchema = z.object({
 });
 export type ProformaInput = z.infer<typeof proformaSchema>;
 
+export const topUpSchema = z.object({
+  vehicles: z
+    .number({ error: "Unesite broj kombija." })
+    .int()
+    .min(1, "Najmanje 1 kombi.")
+    .max(50, "Najviše 50 kombija."),
+});
+export type TopUpInput = z.infer<typeof topUpSchema>;
+
 export const extendSchema = z.object({
   days: z.number().int().min(1, "Najmanje 1 dan.").max(366, "Najviše 366 dana."),
   note: z.string().trim().max(300).optional().default(""),

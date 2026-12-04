@@ -11,7 +11,7 @@ import { db } from "@/lib/db";
 import { formatDate, formatDateOnly, formatRsd, toDateInputValue } from "@/lib/format";
 import { canDo, cancelReasonLabel, type JobStatusKey, paymentMethodLabel } from "@/lib/jobs";
 import { requireActiveCompany } from "@/lib/permissions";
-import { jobCardSelect, toJobCard } from "@/server/queries/jobs";
+import { jobCardSelect, planOptions, toJobCard } from "@/server/queries/jobs";
 
 export const metadata: Metadata = { title: "Posao" };
 
@@ -49,11 +49,7 @@ export default async function JobPage({ params }: PageProps<"/panel/poslovi/[id]
     },
   });
   if (!job) notFound();
-  const vehicles = await db.vehicle.findMany({
-    where: { companyId: company.companyId, OR: [{ isActive: true }, { id: job.vehicleId ?? "" }] },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, name: true },
-  });
+  const { vehicles, drivers } = await planOptions(company.companyId, job);
   const status = job.status as JobStatusKey;
   const card = toJobCard(job);
 
@@ -138,10 +134,12 @@ export default async function JobPage({ params }: PageProps<"/panel/poslovi/[id]
           companyId={company.companyId}
           jobId={job.id}
           vehicles={vehicles}
+          drivers={drivers}
           initial={{
             date: toDateInputValue(job.date),
             time: job.time ?? "",
             vehicleId: job.vehicleId ?? "",
+            driverId: job.driverId ?? "",
             agreedAmount: (job.agreedAmount ?? "") as number,
             note: job.note ?? "",
           }}

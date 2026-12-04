@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { DRIVER_IDLE_MS } from "@/lib/driver-rules";
 import { db } from "@/lib/db";
 import { type FeatureKey, hasFeature, type SubscriptionLike } from "@/lib/plans";
 
@@ -27,7 +28,21 @@ export type CurrentUser = {
   role: "USER" | "ADMIN";
 };
 
+/** Uloge u panelu firme. Vozač (DRIVER) nije u panelu – ima svoj ekran /vozac (requireDriver). */
 export type MemberRole = "OWNER" | "DISPATCHER";
+const STAFF_ROLES: MemberRole[] = ["OWNER", "DISPATCHER"];
+
+/** Prisma uslov „korisnik je aktivan član panela firme“ (vlasnik ili dispečer, ne vozač). */
+export function staffMembers(userId: string) {
+  return { some: { userId, role: { in: STAFF_ROLES }, isActive: true } };
+}
+
+/** Prisma uslov za posao: „korisnik je aktivan vozač dodeljen ovom poslu“. */
+export function assignedDriver(userId: string) {
+  return { is: { userId, role: "DRIVER" as const, isActive: true } };
+}
+
+export { DRIVER_IDLE_MS } from "@/lib/driver-rules";
 
 export type CompanyMembership = {
   companyId: string;
@@ -83,7 +98,7 @@ export async function requireAdmin(): Promise<CurrentUser> {
 /** Sva članstva korisnika u firmama (korisnik može imati više firmi). */
 export async function getMemberships(userId: string): Promise<CompanyMembership[]> {
   const rows = await db.companyMember.findMany({
-    where: { userId },
+    where: { userId, role: { in: STAFF_ROLES }, isActive: true },
     orderBy: { createdAt: "asc" },
     select: {
       role: true,
@@ -94,7 +109,7 @@ export async function getMemberships(userId: string): Promise<CompanyMembership[
     companyId: row.company.id,
     companyName: row.company.name,
     companySlug: row.company.slug,
-    role: row.role,
+    role: row.role as MemberRole,
   }));
 }
 
@@ -109,9 +124,9 @@ export async function getCompanyAccess(
   if (!companyId) return null;
   const membership = await db.companyMember.findUnique({
     where: { companyId_userId: { companyId, userId: user.id } },
-    select: { role: true },
+    select: { role: true, isActive: true },
   });
-  if (membership) return membership.role;
+  if (membership && membership.isActive && membership.role !== "DRIVER") return membership.role;
   return user.role === "ADMIN" ? "ADMIN" : null;
 }
 
@@ -126,18 +141,20 @@ export async function requireCompanyMember(
   const user = await requireUser();
   if (!companyId) notFound();
 
-  const membership = await db.companyMember.findUnique({
+  const row = await db.companyMember.findUnique({
     where: { companyId_userId: { companyId, userId: user.id } },
-    select: { role: true },
+    select: { role: true, isActive: true },
   });
+  // Vozač nije član panela: za njega firma „ne postoji“ (vidi samo svoje poslove preko requireDriver).
+  const membership = row && row.isActive && row.role !== "DRIVER" ? row.role : null;
 
   if (!membership) {
     if (user.role === "ADMIN") return { user, role: "ADMIN" };
     notFound();
   }
-  if (options?.roles && !options.roles.includes(membership.role)) notFound();
+  if (options?.roles && !options.roles.includes(membership)) notFound();
 
-  return { user, role: membership.role };
+  return { user, role: membership };
 }
 
 /**
@@ -182,4 +199,61 @@ export async function requireFeature(
   if (!hasFeature(subscription, feature)) {
     throw new FeatureNotAvailableError(feature);
   }
+}
+
+export type DriverContext = {
+  user: CurrentUser;
+  memberId: string;
+  companyId: string;
+  companyName: string;
+};
+
+/** Aktivno članstvo vozača (ili null). Koristi panel da vozača preusmeri na /vozac. */
+export async function getDriverMembership(userId: string) {
+  return db.companyMember.findFirst({
+    where: { userId, role: "DRIVER", isActive: true },
+    select: { id: true, companyId: true, company: { select: { name: true } } },
+  });
+}
+
+/**
+ * Vozač i njegova firma. Prijava ističe posle 12 h bez korišćenja; svaki poziv beleži aktivnost
+ * (najviše jednom u 5 minuta). Ostali korisnici dobijaju 404.
+ */
+export async function requireDriver(): Promise<DriverContext> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) redirect(`${LOGIN_PATH}?next=/vozac`);
+  const member = await getDriverMembership(session.user.id);
+  if (!member) notFound();
+
+  const row = await db.session.findUnique({
+    where: { id: session.session.id },
+    select: { lastSeenAt: true },
+  });
+  const now = Date.now();
+  if (!row || now - row.lastSeenAt.getTime() > DRIVER_IDLE_MS) {
+    await db.session.deleteMany({ where: { id: session.session.id } });
+    redirect(`${LOGIN_PATH}?next=/vozac&istekla=1`);
+  }
+  if (now - row.lastSeenAt.getTime() > 5 * 60 * 1000) {
+    await db.session.update({
+      where: { id: session.session.id },
+      data: { lastSeenAt: new Date(now) },
+    });
+  }
+
+  const { user } = session;
+  return {
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      phone: user.phone ?? null,
+      role: "USER",
+    },
+    memberId: member.id,
+    companyId: member.companyId,
+    companyName: member.company.name,
+  };
 }

@@ -22,11 +22,13 @@ export function JobPlanForm({
   jobId,
   initial,
   vehicles,
+  drivers,
 }: {
   companyId: string;
   jobId: string;
   initial: JobPlanInput;
   vehicles: { id: string; name: string }[];
+  drivers: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
@@ -46,7 +48,8 @@ export function JobPlanForm({
     const result = await updateJobPlan(companyId, jobId, values);
     const err = applyServerErrors(result, setError);
     if (err) return setFormError(err);
-    toast.success("Sačuvano.");
+    if (result.ok && result.data?.warning) toast.warning(result.data.warning, { duration: 10000 });
+    else toast.success("Sačuvano.");
     reset(values as unknown as JobPlanInput);
     router.refresh();
   }
@@ -57,7 +60,7 @@ export function JobPlanForm({
       noValidate
       className="bg-card grid gap-4 rounded-xl border p-4"
     >
-      <h2 className="font-semibold">Termin i vozilo</h2>
+      <h2 className="font-semibold">Termin, kombi i vozač</h2>
       <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
         <FormField id="date" label="Datum" error={errors.date?.message}>
           <Input id="date" type="date" {...register("date")} />
@@ -72,12 +75,30 @@ export function JobPlanForm({
           />
         </FormField>
       </div>
-      <FormField id="vehicleId" label="Vozilo">
+      <FormField id="vehicleId" label="Kombi" hint="Bez kombija posao ne može da se pokrene.">
         <NativeSelect id="vehicleId" {...register("vehicleId")}>
           <option value="">Nije dodeljeno</option>
           {vehicles.map((v) => (
             <option key={v.id} value={v.id}>
               {v.name}
+            </option>
+          ))}
+        </NativeSelect>
+      </FormField>
+      <FormField
+        id="driverId"
+        label="Vozač"
+        hint={
+          drivers.length === 0
+            ? "Vozače dodajete na stranici Vozači."
+            : "Vidi posao na svom telefonu."
+        }
+      >
+        <NativeSelect id="driverId" {...register("driverId")}>
+          <option value="">Nije dodeljen</option>
+          {drivers.map((d) => (
+            <option key={d.id} value={d.id}>
+              {d.name}
             </option>
           ))}
         </NativeSelect>

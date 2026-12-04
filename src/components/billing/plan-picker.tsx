@@ -110,7 +110,8 @@ export function PlanPicker({
         </p>
         <p className="text-lg font-semibold">Ukupno: {formatRsd(total)}</p>
         <p className="text-muted-foreground text-xs">
-          Računa se broj aktivnih vozila. Vozilo dodato usred perioda plaća se od sledećeg perioda.
+          Računa se broj aktivnih vozila. Kombi dodat usred plaćenog perioda doplaćuje se samo do
+          kraja perioda.
         </p>
       </div>
 

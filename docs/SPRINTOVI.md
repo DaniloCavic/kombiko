@@ -85,8 +85,10 @@ Radi se u dva dela: **A** paketi i pretplata (stanje, traka, `/panel/paket`, pre
 - [x] Traka statusa pretplate u panelu; skrivanje EXPIRED firmi iz pretrage i matching-a
 - [x] Dnevni cron `/api/cron/daily` (svi poslovi iz SPEC 7)
 - [ ] Admin A2, A3, A5–A7, uključujući potvrdu uplate i izdavanje računa (A4 je urađen u Sprintu 4) – u 5A urađeno `/admin/pretplate`: potvrda uplate, račun, poklon dana, podaci za uplatu
-- [ ] Nalozi za vozače: vlasnik poziva vozača, vozač vidi samo svoje poslove (plan dana i nedelje, adrese, kontakt klijenta, PDF), bez finansija firme (odluka 4.12.2026.)
+- [x] Nalozi za vozače: vlasnik poziva vozača, vozač vidi samo svoje poslove (plan dana i nedelje, adrese, kontakt klijenta, PDF), bez finansija firme (odluka 4.12.2026.)
 - [ ] Troškovi sa kategorijom „Plate“, da vlasnik vidi plus ili minus firme
+
+- [x] 5B1: jedinstvene tablice, doplata za dodatne kombije, jedan uređaj po vozaču, jedan posao u toku po kombiju, klijent vidi vozača i tablice, pitanje o kombiju u oceni
 
 **Gotovo kad:** probni period ističe po planu (testirano pomeranjem datuma), firma izdaje predračun, admin potvrđuje uplatu, a paket se produžava.
 

@@ -128,9 +128,11 @@ export default async function AdminSubscriptionsPage({
                     {p.number}
                   </a>{" "}
                   · {PLAN_LABELS[p.planCode]} · {p.vehicleCount}{" "}
-                  {plural(p.vehicleCount, ["vozilo", "vozila", "vozila"])} × {p.months}{" "}
-                  {plural(p.months, ["mesec", "meseca", "meseci"])} · poziv na broj 97{" "}
-                  {p.referenceNumber} · izdat {formatDate(p.createdAt)}
+                  {plural(p.vehicleCount, ["vozilo", "vozila", "vozila"])} ×{" "}
+                  {p.topUpDays !== null
+                    ? `${p.topUpDays} dana (doplata)`
+                    : `${p.months} ${plural(p.months, ["mesec", "meseca", "meseci"])}`}{" "}
+                  · poziv na broj 97 {p.referenceNumber} · izdat {formatDate(p.createdAt)}
                 </p>
                 <ProformaActions id={p.id} label={`${p.number} (${formatRsd(p.amountRsd)})`} />
               </li>

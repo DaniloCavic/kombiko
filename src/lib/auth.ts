@@ -13,6 +13,7 @@ import { VerifyEmail } from "@/lib/email/templates/verify-email";
 import { appUrl } from "@/lib/env";
 import { PASSWORD_MIN_LENGTH } from "@/lib/validation/auth";
 import { normalizePhone } from "@/lib/validation/phone";
+import { checkDriverSignIn } from "@/server/services/driver-session";
 
 export const auth = betterAuth({
   appName: "Kombiko",
@@ -82,6 +83,24 @@ export const auth = betterAuth({
   },
 
   databaseHooks: {
+    session: {
+      create: {
+        // Jedan uređaj po vozaču: druga prijava se odbija, a prvi uređaj dobija obaveštenje.
+        before: async (session) => {
+          const block = await checkDriverSignIn(session.userId);
+          if (block) {
+            throw new APIError("FORBIDDEN", {
+              code: block.code,
+              message:
+                block.code === "DRIVER_INACTIVE"
+                  ? "Nalog vozača je isključen."
+                  : "Na ovaj nalog je već neko prijavljen.",
+            });
+          }
+          return { data: session };
+        },
+      },
+    },
     user: {
       create: {
         before: async (user) => {

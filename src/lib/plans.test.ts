@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  daysUntil,
+  topUpRsd,
+  vehicleLimit,
   extendByDays,
   addMonths,
   extendPeriodEnd,
@@ -194,5 +197,26 @@ describe("extendByDays", () => {
       now,
     );
     expect(r.trialEndsAt).toEqual(d("2026-12-07T10:00:00Z"));
+  });
+});
+
+describe("doplata za kombije", () => {
+  it("ograničenje samo u plaćenom periodu", () => {
+    expect(vehicleLimit({ status: "ACTIVE" }, 2)).toBe(2);
+    expect(vehicleLimit({ status: "ACTIVE" }, 0)).toBe(1);
+    expect(vehicleLimit({ status: "TRIAL" }, 1)).toBeNull();
+    expect(vehicleLimit({ status: "GRACE" }, 1)).toBeNull();
+    expect(vehicleLimit({ status: "EXPIRED" }, 1)).toBeNull();
+  });
+  it("dana do kraja perioda", () => {
+    const now = new Date("2026-12-04T10:00:00Z");
+    expect(daysUntil(new Date("2026-12-19T10:00:00Z"), now)).toBe(15);
+    expect(daysUntil(new Date("2026-12-04T11:00:00Z"), now)).toBe(1);
+    expect(daysUntil(new Date("2026-12-01T00:00:00Z"), now)).toBe(1);
+  });
+  it("iznos doplate srazmerno danima", () => {
+    expect(topUpRsd(1, 600, 30)).toBe(600);
+    expect(topUpRsd(2, 1600, 15)).toBe(1600);
+    expect(topUpRsd(1, 600, 7)).toBe(140);
   });
 });

@@ -17,13 +17,23 @@ import { newDraftId } from "./objection-form";
 const LABELS = ["", "Loše", "Slabo", "Dobro", "Vrlo dobro", "Odlično"];
 
 /** K7: zvezdice, komentar, ime za prikaz i pitanje o oštećenju. */
-export function ReviewForm({ token, defaultName }: { token: string; defaultName: string }) {
+export function ReviewForm({
+  token,
+  defaultName,
+  vehicle = null,
+}: {
+  token: string;
+  defaultName: string;
+  /** Kombi dodeljen poslu („Renault Master, BG 123-AB“) – klijent potvrđuje da je on došao. */
+  vehicle?: string | null;
+}) {
   const router = useRouter();
   const [draftId] = useState(newDraftId);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [authorName, setAuthorName] = useState(defaultName);
   const [damage, setDamage] = useState<boolean | null>(null);
+  const [vehicleMatched, setVehicleMatched] = useState<boolean | null>(null);
   const [damageDescription, setDamageDescription] = useState("");
   const [photos, setPhotos] = useState<EvidencePhoto[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -34,6 +44,8 @@ export function ReviewForm({ token, defaultName }: { token: string; defaultName:
     setError(null);
     setErrors({});
     if (!rating) return setErrors({ rating: "Izaberite ocenu." });
+    if (vehicle && vehicleMatched === null)
+      return setErrors({ vehicleMatched: "Odgovorite na pitanje." });
     if (damage === null) return setErrors({ damage: "Odgovorite na pitanje." });
     setPending(true);
     const result = await submitReview(token, {
@@ -41,6 +53,7 @@ export function ReviewForm({ token, defaultName }: { token: string; defaultName:
       comment,
       authorName,
       damageReported: damage,
+      vehicleMatched: vehicle ? vehicleMatched : null,
       damageDescription,
       photoKeys: damage ? photos.map((p) => p.key) : [],
       draftId,
@@ -103,6 +116,35 @@ export function ReviewForm({ token, defaultName }: { token: string; defaultName:
           <span className="text-destructive font-normal">{errors.authorName}</span>
         ) : null}
       </label>
+
+      {vehicle ? (
+        <div className="grid gap-2 text-sm">
+          <p className="font-medium">Da li je došao kombi {vehicle}?</p>
+          <div className="flex gap-2">
+            {(
+              [
+                [true, "Da"],
+                [false, "Ne, došao je drugi kombi"],
+              ] as const
+            ).map(([v, label]) => (
+              <button
+                key={String(v)}
+                type="button"
+                onClick={() => setVehicleMatched(v)}
+                className={cn(
+                  "rounded-lg border px-3 py-2",
+                  vehicleMatched === v && "border-brand bg-brand text-white",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {errors.vehicleMatched ? (
+            <p className="text-destructive">{errors.vehicleMatched}</p>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="grid gap-2 text-sm">
         <p className="font-medium">Da li je nešto oštećeno ili izgubljeno?</p>

@@ -47,6 +47,16 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
     })
     .catch(() => null);
   if (!company) notFound();
+  const [vehicleAnswers, drivers] = await Promise.all([
+    db.review.groupBy({
+      by: ["vehicleMatched"],
+      where: { companyId: id, vehicleMatched: { not: null } },
+      _count: { _all: true },
+    }),
+    db.companyMember.count({ where: { companyId: id, role: "DRIVER", isActive: true } }),
+  ]);
+  const mismatches = vehicleAnswers.find((a) => a.vehicleMatched === false)?._count._all ?? 0;
+  const vehicleAnswered = vehicleAnswers.reduce((sum, a) => sum + a._count._all, 0);
 
   return (
     <div className="grid gap-6">
@@ -137,6 +147,16 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
 
         <section className="bg-card rounded-xl border p-4 text-sm">
           <h2 className="mb-2 font-semibold">Vozila ({company.vehicles.length})</h2>
+          <p
+            className={
+              mismatches > 0
+                ? "mb-2 rounded-md bg-red-50 p-2 text-red-900"
+                : "text-muted-foreground mb-2"
+            }
+          >
+            Klijenti su u oceni {mismatches} od {vehicleAnswered} puta rekli da nije došao kombi
+            dodeljen poslu. Aktivnih vozača: {drivers}.
+          </p>
           <ul className="grid gap-2">
             {company.vehicles.map((v) => (
               <li key={v.id}>

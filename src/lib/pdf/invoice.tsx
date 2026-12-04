@@ -31,6 +31,8 @@ export type InvoiceDocData = {
   planName: string;
   vehicleCount: number;
   months: number;
+  /** Doplata za dodatne kombije do kraja perioda (dana); null za redovan paket. */
+  topUpDays: number | null;
   pricePerVehicleRsd: number;
   amountRsd: number;
   reference: string;
@@ -44,7 +46,10 @@ const vehiclesText = (n: number) => (n === 1 ? "1 vozilo" : n < 5 ? `${n} vozila
 export function InvoiceDoc({ d }: { d: InvoiceDocData }) {
   const proforma = d.kind === "PROFORMA";
   const title = proforma ? "Predračun" : "Račun";
-  const item = `Kombiko ${d.planName} – ${vehiclesText(d.vehicleCount)} × ${monthsText(d.months)}`;
+  const item =
+    d.topUpDays !== null
+      ? `Kombiko ${d.planName} – doplata: ${vehiclesText(d.vehicleCount)} × ${d.topUpDays} ${d.topUpDays === 1 ? "dan" : "dana"}${d.periodEnd ? ` (do ${formatDate(d.periodEnd)})` : ""}`
+      : `Kombiko ${d.planName} – ${vehiclesText(d.vehicleCount)} × ${monthsText(d.months)}`;
   return (
     <Document title={`${title} ${d.number}`} author="Kombiko">
       <Page size="A4" style={s.page}>
@@ -112,7 +117,7 @@ export function InvoiceDoc({ d }: { d: InvoiceDocData }) {
           >
             <Text style={{ fontSize: 12, fontWeight: 700 }}>Ukupno: {formatRsd(d.amountRsd)}</Text>
           </View>
-          {d.periodEnd ? (
+          {d.periodEnd && d.topUpDays === null ? (
             <Text style={[s.muted, { marginTop: 4 }]}>Paket važi do {formatDate(d.periodEnd)}</Text>
           ) : null}
         </View>
