@@ -89,6 +89,8 @@ Radi se u dva dela: **A** paketi i pretplata (stanje, traka, `/panel/paket`, pre
 - [ ] Troškovi sa kategorijom „Plate“, da vlasnik vidi plus ili minus firme
 
 - [x] 5B1: jedinstvene tablice, doplata za dodatne kombije, jedan uređaj po vozaču, jedan posao u toku po kombiju, klijent vidi vozača i tablice, pitanje o kombiju u oceni
+- [x] 5B1+: status kombija na stranici Vozila i „Aktiviraj (doplata)“; „I ja vozim“ i prekidač Vlasnik ⇄ Vozač (vozački ekran na jednom uređaju); vozačevo „Za razduženje danas“ (gotovina / na račun)
+- [ ] Kontrolna tabla: „Gotovina kod vozača“ po vozaču (danas i ove nedelje) za razduženje
 
 **Gotovo kad:** probni period ističe po planu (testirano pomeranjem datuma), firma izdaje predračun, admin potvrđuje uplatu, a paket se produžava.
 
@@ -114,3 +116,12 @@ Radi se u dva dela: **A** paketi i pretplata (stanje, traka, `/panel/paket`, pre
 - [ ] 5–10 pravih prevoznika testira, ispravke
 
 **Gotovo kad:** produkcija radi na domenu, prvi pravi prevoznici su registrovani, a glavni tok prolazi automatske testove.
+
+## Opcije za kasnije (odlučujemo posle pilota)
+
+Ovo nije obavezno. Posle pilota gledamo šta firme i klijenti stvarno traže i tek onda odlučujemo da li pravimo.
+
+- [ ] Nalozi za klijente koji često zakazuju (magacini, velike firme): svi upiti i poslovi na jednom mestu, sačuvane adrese, ponovljen upit jednim klikom, podaci za račun (PIB). Obični klijenti i dalje šalju upit bez naloga.
+- [ ] „Javni upiti“ velikih firmi koje vide sve odgovarajuće firme; telefon i tačna adresa i dalje tek posle prihvatanja ponude.
+- [ ] Ponavljajući poslovi (npr. svakog ponedeljka u 8:00) u rasporedu firme.
+- [ ] Kartica kao način naplate, ako je firme traže.

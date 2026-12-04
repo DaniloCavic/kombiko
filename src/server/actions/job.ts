@@ -11,7 +11,7 @@ import { JobCancelledClientEmail } from "@/lib/email/templates/job";
 import { appUrl } from "@/lib/env";
 import { formatDateOnly, fromDateInputValue, toDateInputValue } from "@/lib/format";
 import { canDo, CANCEL_REASONS, isWithin24h, type JobStatusKey, nearbyJobs } from "@/lib/jobs";
-import { requireCompanyMember } from "@/lib/permissions";
+import { DRIVING_MEMBER, requireCompanyMember } from "@/lib/permissions";
 import {
   type CancelJobInput,
   cancelJobSchema,
@@ -62,7 +62,7 @@ async function checkVehicle(companyId: string, vehicleId: string): Promise<strin
 async function checkDriver(companyId: string, driverId: string): Promise<string | null | false> {
   if (!driverId) return null;
   const m = await db.companyMember.findFirst({
-    where: { id: driverId, companyId, role: "DRIVER", isActive: true },
+    where: { id: driverId, companyId, isActive: true, ...DRIVING_MEMBER },
     select: { id: true },
   });
   return m ? m.id : false;

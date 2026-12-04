@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { DriverActions, DriverCreateForm } from "@/components/drivers/driver-forms";
+import { OwnerDrivesToggle } from "@/components/drivers/owner-drives-toggle";
 import { db } from "@/lib/db";
 import { DRIVER_IDLE_MS } from "@/lib/driver-rules";
 import { formatDate } from "@/lib/format";
@@ -11,12 +12,16 @@ export const metadata: Metadata = { title: "Vozači" };
 
 /** 5B1: vlasnik pravi naloge vozača; vozač vidi samo svoje poslove (/vozac). */
 export default async function DriversPage() {
-  const { company } = await requireActiveCompany("/panel/vozaci");
+  const { user, company } = await requireActiveCompany("/panel/vozaci");
   if (company.role !== "OWNER") {
     return <p className="text-muted-foreground">Vozače dodaje i menja vlasnik firme.</p>;
   }
   const now = new Date();
   const idleSince = new Date(now.getTime() - DRIVER_IDLE_MS);
+  const me = await db.companyMember.findUnique({
+    where: { companyId_userId: { companyId: company.companyId, userId: user.id } },
+    select: { drives: true },
+  });
   const drivers = await db.companyMember.findMany({
     where: { companyId: company.companyId, role: "DRIVER" },
     orderBy: [{ isActive: "desc" }, { createdAt: "asc" }],
@@ -49,6 +54,26 @@ export default async function DriversPage() {
           po kombiju.
         </p>
       </div>
+
+      <section className="bg-card grid gap-2 rounded-xl border p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-semibold">I ja vozim</p>
+          <span
+            className={cn(
+              "rounded-full px-2 py-0.5 text-xs font-medium",
+              me?.drives ? "bg-emerald-100 text-emerald-900" : "bg-muted text-muted-foreground",
+            )}
+          >
+            {me?.drives ? "Uključeno" : "Isključeno"}
+          </span>
+        </div>
+        <p className="text-muted-foreground text-sm">
+          Ako i sami vozite, uključite ovo: bićete u spisku vozača kad dodeljujete posao, a gore
+          desno dobijate dugme „Vozač“ za vozački ekran (bez nove prijave). Panel možete da
+          koristite sa više uređaja, ali vozački ekran može biti otvoren samo na jednom.
+        </p>
+        <OwnerDrivesToggle companyId={company.companyId} drives={!!me?.drives} />
+      </section>
 
       <DriverCreateForm companyId={company.companyId} />
 

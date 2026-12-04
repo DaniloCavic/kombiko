@@ -10,8 +10,8 @@ export const metadata: Metadata = { title: "Vozač", robots: { index: false } };
 export default async function DriverLayout({ children }: LayoutProps<"/vozac">) {
   const d = await requireDriver();
   return (
-    <DriverShell companyName={d.companyName} driverName={d.user.name}>
-      <LoginAttemptAlert />
+    <DriverShell companyName={d.companyName} driverName={d.user.name} ownerMode={d.ownerMode}>
+      <LoginAttemptAlert ownerMode={d.ownerMode} />
       {children}
     </DriverShell>
   );

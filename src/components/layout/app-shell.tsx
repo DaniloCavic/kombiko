@@ -12,6 +12,7 @@ export function AppShell({
   sidebarTop,
   banner,
   counts,
+  headerExtra,
   children,
 }: {
   section: NavSection;
@@ -20,6 +21,8 @@ export function AppShell({
   banner?: ReactNode;
   /** Brojači uz stavke menija, po href-u (npr. novi upiti). */
   counts?: Record<string, number>;
+  /** Dodatak u zaglavlju pre menija naloga (npr. prekidač Vlasnik ⇄ Vozač). */
+  headerExtra?: ReactNode;
   children: ReactNode;
 }) {
   const home = section === "admin" ? "/admin" : "/panel";
@@ -43,7 +46,8 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-white px-4">
           <Logo href={home} className="md:hidden" />
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            {headerExtra}
             <UserMenu name={user.name} email={user.email} isAdmin={user.isAdmin} />
           </div>
         </header>

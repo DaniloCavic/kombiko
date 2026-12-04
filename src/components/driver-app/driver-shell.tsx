@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, LogOut, UserRound } from "lucide-react";
+import { ArrowLeftRight, ClipboardList, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -8,15 +8,19 @@ import type { ReactNode } from "react";
 import { LogoMark } from "@/components/layout/logo";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+import { leaveDriverMode } from "@/server/actions/driver-mode";
 
-/** Jednostavan okvir vozačevog ekrana: firma, poslovi, profil, odjava. */
+/** Jednostavan okvir vozačevog ekrana: firma, poslovi, profil, odjava (ili povratak u panel). */
 export function DriverShell({
   companyName,
   driverName,
+  ownerMode = false,
   children,
 }: {
   companyName: string;
   driverName: string;
+  /** Vlasnik koji vozi: umesto odjave ima prelazak u panel firme. */
+  ownerMode?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -38,13 +42,24 @@ export function DriverShell({
           <p className="truncate font-semibold">{companyName}</p>
           <p className="text-muted-foreground truncate text-xs">Vozač: {driverName}</p>
         </div>
-        <button
-          type="button"
-          onClick={signOut}
-          className="text-muted-foreground inline-flex items-center gap-1 text-sm"
-        >
-          <LogOut className="size-4" aria-hidden /> Odjava
-        </button>
+        {ownerMode ? (
+          <form action={leaveDriverMode}>
+            <button
+              type="submit"
+              className="text-brand inline-flex items-center gap-1 rounded-md border px-2 py-1 text-sm font-medium"
+            >
+              <ArrowLeftRight className="size-4" aria-hidden /> Vlasnik
+            </button>
+          </form>
+        ) : (
+          <button
+            type="button"
+            onClick={signOut}
+            className="text-muted-foreground inline-flex items-center gap-1 text-sm"
+          >
+            <LogOut className="size-4" aria-hidden /> Odjava
+          </button>
+        )}
       </header>
       <main className="mx-auto grid w-full max-w-2xl flex-1 content-start gap-4 px-4 py-4 pb-24">
         {children}

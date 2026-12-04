@@ -335,6 +335,12 @@ model CompanyMember {
   user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   role      MemberRole @default(OWNER)
   isActive  Boolean    @default(true) // deaktiviran vozač ne može da se prijavi
+  /// Vlasnik/dispečer koji i sam vozi („I ja vozim“): može dobiti posao i ima vozački ekran.
+  drives    Boolean    @default(false)
+  /// Sesija na kojoj je vozački ekran otvoren (vlasnik koji vozi): samo jedan uređaj u isto vreme.
+  driverSessionId     String?
+  /// Poslednji odbijen pokušaj otvaranja vozačkog ekrana sa drugog uređaja.
+  driverModeBlockedAt DateTime?
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 

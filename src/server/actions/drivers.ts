@@ -183,3 +183,22 @@ export async function setDriverPassword(
   refresh();
   return { ok: true };
 }
+
+/** „I ja vozim“: vlasnik se dodaje u spisak vozača i dobija vozački ekran (Vlasnik ⇄ Vozač). */
+export async function setOwnerDrives(companyId: string, drives: boolean): Promise<ActionResult> {
+  const { user } = await requireCompanyMember(companyId, { roles: ["OWNER"] });
+  const member = await db.companyMember.findUnique({
+    where: { companyId_userId: { companyId, userId: user.id } },
+    select: { id: true, _count: { select: { driverJobs: { where: { status: "IN_PROGRESS" } } } } },
+  });
+  if (!member) return { ok: false, error: GENERIC_ERROR };
+  if (!drives && member._count.driverJobs > 0) {
+    return { ok: false, error: "Imate posao u toku. Isključite ovo kad ga završite." };
+  }
+  await db.companyMember.update({
+    where: { id: member.id },
+    data: drives ? { drives: true } : { drives: false, driverSessionId: null },
+  });
+  refresh();
+  return { ok: true };
+}

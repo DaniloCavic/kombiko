@@ -48,7 +48,7 @@ export async function setActiveCompany(companyId: string): Promise<void> {
 export async function createCompany(input: NewCompanyInput): Promise<ActionResult<{ id: string }>> {
   const user = await requireUser();
   // Nalog vozača ne može da otvori firmu (firma se registruje posebnim nalogom vlasnika).
-  if (await getDriverMembership(user.id)) {
+  if ((await getDriverMembership(user.id))?.role === "DRIVER") {
     return { ok: false, error: "Nalog vozača ne može da registruje firmu." };
   }
   const parsed = newCompanySchema.safeParse(input);

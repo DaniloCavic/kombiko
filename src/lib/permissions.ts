@@ -37,9 +37,12 @@ export function staffMembers(userId: string) {
   return { some: { userId, role: { in: STAFF_ROLES }, isActive: true } };
 }
 
-/** Prisma uslov za posao: „korisnik je aktivan vozač dodeljen ovom poslu“. */
+/** Prisma uslov „član vozi“: nalog vozača ili vlasnik/dispečer sa uključenim „I ja vozim“. */
+export const DRIVING_MEMBER = { OR: [{ role: "DRIVER" as const }, { drives: true }] };
+
+/** Prisma uslov za posao: „korisnik je aktivan vozač (ili vlasnik koji vozi) dodeljen ovom poslu“. */
 export function assignedDriver(userId: string) {
-  return { is: { userId, role: "DRIVER" as const, isActive: true } };
+  return { is: { userId, isActive: true, ...DRIVING_MEMBER } };
 }
 
 export { DRIVER_IDLE_MS } from "@/lib/driver-rules";
@@ -206,54 +209,139 @@ export type DriverContext = {
   memberId: string;
   companyId: string;
   companyName: string;
+  /** Vlasnik/dispečer u vozačkom režimu (može da se vrati u panel). */
+  ownerMode: boolean;
 };
 
-/** Aktivno članstvo vozača (ili null). Koristi panel da vozača preusmeri na /vozac. */
-export async function getDriverMembership(userId: string) {
-  return db.companyMember.findFirst({
-    where: { userId, role: "DRIVER", isActive: true },
-    select: { id: true, companyId: true, company: { select: { name: true } } },
+/**
+ * Članstvo sa kojim korisnik vozi (nalog vozača ili „I ja vozim“), ili null.
+ * Kod više firmi prednost ima firma izabrana u panelu.
+ */
+export async function getDriverMembership(userId: string, preferredCompanyId?: string) {
+  const rows = await db.companyMember.findMany({
+    where: { userId, isActive: true, ...DRIVING_MEMBER },
+    orderBy: { createdAt: "asc" },
+    select: {
+      id: true,
+      role: true,
+      companyId: true,
+      driverSessionId: true,
+      company: { select: { name: true } },
+    },
   });
+  return rows.find((r) => r.companyId === preferredCompanyId) ?? rows[0] ?? null;
 }
 
+/** Stranica na koju ide vlasnik kad je vozački ekran već otvoren na drugom uređaju. */
+export const DRIVER_MODE_BUSY_PATH = "/panel/vozacki-ekran";
+
+export type DriverResolution =
+  | { ok: true; ctx: DriverContext }
+  | { ok: false; reason: "signed_out" | "not_driver" | "idle" | "busy" };
+
 /**
- * Vozač i njegova firma. Prijava ističe posle 12 h bez korišćenja; svaki poziv beleži aktivnost
- * (najviše jednom u 5 minuta). Ostali korisnici dobijaju 404.
+ * Proverava vozača bez preusmeravanja (za API rute). Pravila:
+ * - nalog vozača: prijava ističe posle 12 h bez korišćenja (jedan uređaj se proverava pri prijavi);
+ * - vlasnik koji vozi: nalog može biti otvoren na više uređaja, ali vozački ekran samo na jednom.
+ *   Ekran „drži“ sesija koja ga je poslednja otvorila dok je aktivna (12 h). Pokušaj sa drugog
+ *   uređaja se odbija i beleži (prvi uređaj dobija obaveštenje) kad je `notify` uključen.
  */
-export async function requireDriver(): Promise<DriverContext> {
+export async function resolveDriver(options?: { notify?: boolean }): Promise<DriverResolution> {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect(`${LOGIN_PATH}?next=/vozac`);
-  const member = await getDriverMembership(session.user.id);
-  if (!member) notFound();
+  if (!session) return { ok: false, reason: "signed_out" };
+  const preferred = (await cookies()).get(ACTIVE_COMPANY_COOKIE)?.value;
+  const member = await getDriverMembership(session.user.id, preferred);
+  if (!member) return { ok: false, reason: "not_driver" };
+  const ownerMode = member.role !== "DRIVER";
+  const sessionId = session.session.id;
 
   const row = await db.session.findUnique({
-    where: { id: session.session.id },
+    where: { id: sessionId },
     select: { lastSeenAt: true },
   });
+  if (!row) return { ok: false, reason: "signed_out" };
   const now = Date.now();
-  if (!row || now - row.lastSeenAt.getTime() > DRIVER_IDLE_MS) {
-    await db.session.deleteMany({ where: { id: session.session.id } });
-    redirect(`${LOGIN_PATH}?next=/vozac&istekla=1`);
+  const idle = now - row.lastSeenAt.getTime() > DRIVER_IDLE_MS;
+
+  if (!ownerMode && idle) {
+    await db.session.deleteMany({ where: { id: sessionId } });
+    return { ok: false, reason: "idle" };
   }
-  if (now - row.lastSeenAt.getTime() > 5 * 60 * 1000) {
-    await db.session.update({
-      where: { id: session.session.id },
-      data: { lastSeenAt: new Date(now) },
-    });
+  if (ownerMode && member.driverSessionId !== sessionId) {
+    const holder = member.driverSessionId
+      ? await db.session.findUnique({
+          where: { id: member.driverSessionId },
+          select: { expiresAt: true, lastSeenAt: true },
+        })
+      : null;
+    const holderLive =
+      !!holder &&
+      holder.expiresAt.getTime() > now &&
+      now - holder.lastSeenAt.getTime() <= DRIVER_IDLE_MS;
+    // Uslovno preuzimanje: ako je u međuvremenu drugi uređaj uzeo ekran, ovaj se odbija.
+    const claimed =
+      !holderLive &&
+      (
+        await db.companyMember.updateMany({
+          where: { id: member.id, driverSessionId: member.driverSessionId },
+          data: { driverSessionId: sessionId },
+        })
+      ).count === 1;
+    // Isti uređaj može istovremeno da proveri više puta (raspored i stranica) – tada je već njegov.
+    const ownNow =
+      claimed ||
+      (
+        await db.companyMember.findUnique({
+          where: { id: member.id },
+          select: { driverSessionId: true },
+        })
+      )?.driverSessionId === sessionId;
+    if (!ownNow) {
+      if (options?.notify) {
+        await db.companyMember.update({
+          where: { id: member.id },
+          data: { driverModeBlockedAt: new Date(now) },
+        });
+      }
+      return { ok: false, reason: "busy" };
+    }
+  }
+  if (idle || now - row.lastSeenAt.getTime() > 5 * 60 * 1000) {
+    await db.session.update({ where: { id: sessionId }, data: { lastSeenAt: new Date(now) } });
   }
 
   const { user } = session;
   return {
-    user: {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      emailVerified: user.emailVerified,
-      phone: user.phone ?? null,
-      role: "USER",
+    ok: true,
+    ctx: {
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        emailVerified: user.emailVerified,
+        phone: user.phone ?? null,
+        role: user.role === "ADMIN" ? "ADMIN" : "USER",
+      },
+      memberId: member.id,
+      companyId: member.companyId,
+      companyName: member.company.name,
+      ownerMode,
     },
-    memberId: member.id,
-    companyId: member.companyId,
-    companyName: member.company.name,
   };
+}
+
+/** Vozač (ili vlasnik koji vozi) i njegova firma; inače preusmerenje ili 404. */
+export async function requireDriver(): Promise<DriverContext> {
+  const r = await resolveDriver({ notify: true });
+  if (r.ok) return r.ctx;
+  switch (r.reason) {
+    case "signed_out":
+      redirect(`${LOGIN_PATH}?next=/vozac`);
+    case "idle":
+      redirect(`${LOGIN_PATH}?next=/vozac&istekla=1`);
+    case "busy":
+      redirect(DRIVER_MODE_BUSY_PATH);
+    case "not_driver":
+      notFound();
+  }
 }
