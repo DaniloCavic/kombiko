@@ -107,6 +107,7 @@ U servisu **web → Variables** dodaj:
 | `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` | podaci bucket-a **uploads** – vidi „Bucket za slike“ ispod |
 | `ORS_API_KEY` | ključ sa openrouteservice.org (Dashboard → Request a token); bez njega km su procena |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare → Turnstile → Add widget (hostname = adresa okruženja); bez njih rade test ključevi |
+| `VAPID_PUBLIC_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | push obaveštenja (Sprint 7) – vidi „Push obaveštenja“ ispod |
 
 Na staging-u, ako želiš demo firme: `SEED_DEMO=1` i `ALLOW_DEMO_IN_PRODUCTION=1`. **Na produkciji nikad.**
 
@@ -150,7 +151,40 @@ i registruj se tom adresom. Kad kupiš domen: Resend → *Domains → Add domain
 
 ### Dnevni cron (od Sprinta 5)
 
-Poseban Railway servis sa rasporedom `0 6 * * *` (UTC = 7:00 po beogradskom zimskom vremenu) koji zove `POST https://<url>/api/cron/daily` sa zaglavljem `Authorization: Bearer <CRON_SECRET>`. Detaljno uputstvo stiže uz Sprint 5.
+Poseban Railway servis sa rasporedom `0 6 * * *` (UTC = 7:00 po beogradskom zimskom vremenu) koji zove `POST https://<url>/api/cron/daily` sa zaglavljem `Authorization: Bearer <CRON_SECRET>`. Cron obrađuje: podsetnike za vozila, istekle upite, istekle prazne ture, status pretplata i podsetnike o isteku.
+
+### Push obaveštenja (Sprint 7)
+
+1. Na svom računaru, u folderu projekta: `pnpm push:keys`. Ispiše **Public Key** i **Private Key**.
+2. U servisu **web → Variables** (posebni ključevi za staging i produkciju):
+   - `VAPID_PUBLIC_KEY` = Public Key
+   - `NEXT_PUBLIC_VAPID_PUBLIC_KEY` = isti Public Key
+   - `VAPID_PRIVATE_KEY` = Private Key (tajna – ne šalji nikome)
+   - `VAPID_SUBJECT` = `mailto:` + tvoj email za kontakt, npr. `mailto:podrska@kombiko.rs`
+3. Redeploy (javni ključ se ugrađuje pri build-u). Bez ovih varijabli sve radi, samo nema dugmeta „Uključi obaveštenja“.
+
+Ako ključeve promeniš, svi uređaji moraju ponovo da uključe obaveštenja.
+
+### Noćni backup baze (Sprint 7)
+
+Folder [`backup/`](backup) je mali poseban servis: svake noći `pg_dump` baze, gzip i otpremanje u bucket **uploads** pod `private/backups/`. Fajlovi stariji od 30 dana se brišu.
+
+1. U okruženju **production**: *Create → GitHub Repo* → isti repo `kombiko` → preimenuj servis u **backup**.
+2. *backup → Settings*:
+   - **Source → Root Directory**: `/backup`
+   - **Config-as-code → Railway Config File**: `/backup/railway.json` (Dockerfile build, cron `30 1 * * *` = 2:30 po zimskom vremenu u Beogradu)
+   - **Source → Branch**: `main`
+3. *backup → Variables* (reference, kao kod web servisa):
+   `DATABASE_URL=${{Postgres.DATABASE_URL}}`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` (iz bucket-a **uploads**).
+4. Deploy, pa u servisu klikni **Run now** (ili sačekaj noć). U *Logs* treba da piše `[backup] otpremljeno: …` i `[backup] gotovo`.
+5. Provera: bucket **uploads** → folder `private/backups/` ima fajl `kombiko-GGGG-MM-DD_HHMM.sql.gz`.
+
+**Vraćanje (restore)** – samo u hitnom slučaju, najbolje prvo na staging bazu:
+preuzmi `.sql.gz` iz bucket-a, raspakuj (7-Zip na Windows-u) i pokreni
+`psql "<DATABASE_URL ciljne baze>" -f kombiko-….sql` (adresa baze je u Railway → Postgres → Connect → *Public URL*).
+Ciljna baza treba da bude prazna (nova Postgres baza), pa posle vraćanja promeni `DATABASE_URL` u web servisu.
+
+Railway Postgres ima i svoje *Backups* (kartica u servisu Postgres) – uključi i njih; ovaj servis je druga, nezavisna kopija.
 
 ---
 
