@@ -235,6 +235,17 @@ Aplikacija za vozača i praćenje vozila, eFaktura (SEF), Viber/SMS/push, berza 
   - **Krug rada** se računa od adrese baze. Izbor: 50, 100, 150, 200, 300 km ili cela Srbija; podrazumevano **150 km** (firma iz Novog Sada pokriva celu Vojvodinu). Firma iz kruga dobija upit; da li će voziti dalje, dogovara se sa klijentom.
   - Nema filtera „slobodni tog dana“: jedan kombi može da odradi više poslova dnevno, sa više vozača, i van radnog vremena.
   - Radno vreme i „radi vikendom“ se uklanjaju iz profila, liste i filtera (firme rade i duže i van radnog vremena; svaka sama odlučuje da li prihvata upit).
+- **5.12.2026. – Troškovi i kontrolna tabla (5B2):**
+  - Kategorije troškova: gorivo, plate, servis i delovi, gume, registracija, osiguranje, putarina, parking, ostalo. Kod „Plate“ se bira član firme (`Expense.memberId`), kod ostalih opciono kombi.
+  - Slika računa je privatna (`private/companies/{id}/receipts/…`), otvara se samo članovima firme preko `/api/racun/…`; admin je ne vidi.
+  - Kontrolna tabla: ovaj mesec (naplaćeno, troškovi, plus/minus, završeni poslovi, % prihvaćenih ponuda, pregledi profila i prikazi telefona), „Gotovina kod vozača“ (danas i ove nedelje), najbliži poslovi. Pro (`advanced_stats`): po kombiju i CSV izvoz poslova i troškova (Excel, `;`).
+- **5.12.2026. – Prazne ture (Sprint 6):** polazak je prozor od–do (najviše 7 dana); pretraga i poklapanje dozvoljavaju ±2 dana (`FLEXIBLE_DAYS`). Odstupanje od rute 10/20/30/50 km (podrazumevano 20). Upit sa ture ide samo toj firmi; okvirna cena klijentu je tačna cena ture, a ponuda je popunjena tom cenom (bez zaokruživanja). Ture Pro firmi su prve u listi. Istekle ture zatvara dnevni cron.
+- **5.12.2026. – Priprema pilota (Sprint 7):**
+  - Info stranice: `/kako-radi`, `/za-prevoznike`, `/cene` (paketi iz baze), `/uslovi`, `/privatnost`, `/kontakt` (forma: ime, email, telefon opciono, tema, poruka; Turnstile i najviše 5 poruka na sat po IP; ide na `ADMIN_EMAIL`).
+  - PDF ponude sa logom firme (Pro `pdf_offers`): `/api/pdf/ponuda/[id]` – član firme ili klijent sa tokenom upita (`?t=`).
+  - PWA: `start_url` je `/panel`; service worker ne čuva podatke panela (samo offline stranicu i ikonice).
+  - Push (`PushSubscription`): vlasnik i dispečer dobijaju „Novi upit“ i „Ponuda prihvaćena“, vozač „Novi posao za vas“. Bez VAPID ključeva push je isključen, email radi kao i pre.
+  - Noćni backup: poseban Railway cron servis (`backup/`), `pg_dump` → `private/backups/` u bucket-u, čuva se 30 dana.
 
 ## 13. Dopune modela podataka (za migracije u sprintovima 2–6)
 

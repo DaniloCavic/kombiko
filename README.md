@@ -70,6 +70,10 @@ pnpm dev                  # http://localhost:3000
 | `pnpm db:studio` | pregled baze u browseru |
 | `pnpm db:reset` | **briše** lokalnu bazu i pravi je ponovo |
 | `pnpm build` / `pnpm start` | produkcijski build i pokretanje |
+| `pnpm e2e` | automatski testovi u pregledaču (Playwright) – vidi ispod |
+| `pnpm push:keys` | pravi VAPID ključeve za push obaveštenja |
+
+**Playwright (E2E) testovi.** Jednom: `pnpm exec playwright install chromium`. Zatim `pnpm e2e`. Testovi koriste lokalnu bazu sa demo podacima (`SEED_DEMO=1`, pa `pnpm db:seed`) i u `.env` treba `CRON_SECRET` (bilo šta osim `promeni-me`) i `ADMIN_EMAIL`. Ako `pnpm dev` već radi, testovi ga koriste; ako ne, sami ga pokreću. Testovi prave probne upite, ture i firme u lokalnoj bazi (adrese `@example.com`). Ako ponovljeno pokretanje javi „Previše pokušaja“ pri prijavi, restartuj `pnpm dev` (zaštita od previše prijava).
 
 ---
 

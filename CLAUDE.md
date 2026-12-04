@@ -93,6 +93,7 @@ prisma/
 ```
 pnpm dev                 # lokalno na http://localhost:3000
 pnpm lint / pnpm typecheck / pnpm test
+pnpm e2e                 # Playwright testovi glavnih tokova (e2e/)
 pnpm db:migrate          # prisma migrate dev
 pnpm db:seed             # prisma db seed
 pnpm db:studio           # prisma studio

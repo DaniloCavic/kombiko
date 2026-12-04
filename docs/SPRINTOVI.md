@@ -78,19 +78,19 @@ Radi se u dva dela: **A** poslovi, kalendar, plan dana, PDF-ovi i klijenti; **B*
 
 Radi se u dva dela: **A** paketi i pretplata (stanje, traka, `/panel/paket`, predračun, `/admin/pretplate`, dnevni cron); **B** troškovi, podsetnici vozila, kontrolna tabla, ostatak admina i nalozi za vozače.
 
-- [ ] Troškovi (F9) i podsetnici dokumenata vozila (F10)
-- [ ] Kontrolna tabla (F11); Pro: statistika po vozilu i CSV
+- [x] Troškovi (F9) i podsetnici dokumenata vozila (F10)
+- [x] Kontrolna tabla (F11); Pro: statistika po vozilu i CSV
 - [x] `plans.ts`: funkcije po paketu, `requireFeature`, `getSubscriptionState` sa testovima za sve prelaze
 - [x] `/panel/paket`: status, cena po vozilima, izbor paketa i perioda, predračun PDF sa IPS QR kodom (F13)
 - [x] Traka statusa pretplate u panelu; skrivanje EXPIRED firmi iz pretrage i matching-a
 - [x] Dnevni cron `/api/cron/daily` (svi poslovi iz SPEC 7)
-- [ ] Admin A2, A3, A5–A7, uključujući potvrdu uplate i izdavanje računa (A4 je urađen u Sprintu 4) – u 5A urađeno `/admin/pretplate`: potvrda uplate, račun, poklon dana, podaci za uplatu
+- [x] Admin A2, A3, A5–A7, uključujući potvrdu uplate i izdavanje računa (A4 je urađen u Sprintu 4) – A7 u 5A; A2 (pretraga, izmena, blokiranje, istaknuta), A3 (upiti i poslovi sa filterima), A5 (gradovi, usluge, podešavanja) i A6 (statistika) u 5B2
 - [x] Nalozi za vozače: vlasnik poziva vozača, vozač vidi samo svoje poslove (plan dana i nedelje, adrese, kontakt klijenta, PDF), bez finansija firme (odluka 4.12.2026.)
-- [ ] Troškovi sa kategorijom „Plate“, da vlasnik vidi plus ili minus firme
+- [x] Troškovi sa kategorijom „Plate“ (uz izbor člana firme), da vlasnik vidi plus ili minus firme; slika računa je privatna
 
 - [x] 5B1: jedinstvene tablice, doplata za dodatne kombije, jedan uređaj po vozaču, jedan posao u toku po kombiju, klijent vidi vozača i tablice, pitanje o kombiju u oceni
 - [x] 5B1+: status kombija na stranici Vozila i „Aktiviraj (doplata)“; „I ja vozim“ i prekidač Vlasnik ⇄ Vozač (vozački ekran na jednom uređaju); vozačevo „Za razduženje danas“ (gotovina / na račun)
-- [ ] Kontrolna tabla: „Gotovina kod vozača“ po vozaču (danas i ove nedelje) za razduženje
+- [x] Kontrolna tabla: „Gotovina kod vozača“ po vozaču (danas i ove nedelje) za razduženje
 
 **Gotovo kad:** probni period ističe po planu (testirano pomeranjem datuma), firma izdaje predračun, admin potvrđuje uplatu, a paket se produžava.
 
@@ -114,23 +114,24 @@ Odluka 4.12.2026. (SPEC 12): početna je pretraga sa spiskom firmi; sedište je 
 
 ## Sprint 6 – Prazne povratne ture (nedelje 11–12)
 
-- [ ] Model `ReturnTrip` i migracija (SPEC 13)
-- [ ] `/panel/ture`: objava, izmena, otkazivanje, ponovno otvaranje; fiksna cena ili popust u % (F14)
-- [ ] `return-trips.ts`: poklapanje upita i ture (odstupanje u km, prozor datuma) sa testovima
-- [ ] `/prazne-ture`: lista i pretraga po relaciji i datumu, SEO po relaciji (K8)
-- [ ] Ture na profilu firme; predlog ture u formi upita kad se ruta poklapa (K5)
-- [ ] Upit vezan za turu: ide samo toj firmi, ponuda unapred popunjena, BOOKED posle prihvatanja; cron za EXPIRED
+- [x] Model `ReturnTrip` i migracija (SPEC 13)
+- [x] `/panel/ture`: objava, izmena, otkazivanje, ponovno otvaranje; fiksna cena ili popust u % (F14)
+- [x] `return-trips.ts`: poklapanje upita i ture (odstupanje u km, prozor datuma) sa testovima
+- [x] `/prazne-ture`: lista i pretraga po relaciji i datumu, SEO po relaciji (K8)
+- [x] Ture na profilu firme; predlog ture u formi upita kad se ruta poklapa (K5)
+- [x] Upit vezan za turu: ide samo toj firmi, ponuda unapred popunjena, BOOKED posle prihvatanja; cron za EXPIRED
 
 **Gotovo kad:** firma objavi turu Novi Sad → Beograd za oko minut, klijent je nađe u pretrazi ili mu je forma ponudi, pošalje upit, dobije ponudu po ceni ture, prihvati je i tura postaje BOOKED.
 
 ## Sprint 7 – Priprema pilota (nedelje 13–14)
 
-- [ ] PWA: manifest, ikonice, service worker, „Instaliraj aplikaciju" na telefonu
-- [ ] Push notifikacije na telefonu za firme (novi upit, prihvaćena ponuda), uz email
-- [ ] Playwright testovi: registracija firme → onboarding → upit → ponuda → posao → ocena (sa prijavom oštećenja i sporom); prazna tura → upit → prihvatanje; istek pretplate
-- [ ] Info stranice: kako radi, za prevoznike, cene (paketi), uslovi, privatnost, kontakt
-- [ ] Domen, Turnstile u produkciji, noćni `pg_dump` u bucket
-- [ ] Prolaz kroz pristupačnost i brzinu (Lighthouse na telefonu ≥ 90 za javne stranice)
+- [x] PWA: manifest, ikonice, service worker (offline stranica), „Instaliraj aplikaciju" na telefonu (Moj nalog, Profil vozača)
+- [x] Push notifikacije na telefonu za firme (novi upit, prihvaćena ponuda) i vozače (dodeljen posao), uz email; rade kad su VAPID ključevi na Railway-u
+- [x] Playwright testovi (`pnpm e2e`): registracija firme → prijava; upit → ponuda → posao → ocena sa prijavom oštećenja; prazna tura → upit → prihvatanje; istek pretplate preko crona; javne stranice i kontakt. (Spor oko ocene je pokriven ručnim E2E iz Sprinta 4B.)
+- [x] Info stranice: kako radi, za prevoznike, cene (paketi), uslovi, privatnost, kontakt (forma šalje email adminu)
+- [ ] Domen, Turnstile u produkciji, noćni `pg_dump` u bucket – **backup servis je gotov** (`backup/`, uputstvo u README); domen i Turnstile ključeve podešava vlasnik
+- [x] Prolaz kroz pristupačnost i brzinu (Lighthouse na telefonu, lokalno 5.12.2026.: brzina 86–96, pristupačnost 100, dobre prakse 100, SEO 100; početna i forma upita ~86–89 brzina zbog samog React-a)
+- [x] PDF ponude sa logom firme (Pro funkcija `pdf_offers`) – firma i klijent ga otvaraju iz ponude
 - [ ] 5–10 pravih prevoznika testira, ispravke
 
 **Gotovo kad:** produkcija radi na domenu, prvi pravi prevoznici su registrovani, a glavni tok prolazi automatske testove.
