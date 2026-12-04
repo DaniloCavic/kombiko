@@ -104,8 +104,8 @@ export function SubscriptionStatusCard({ view }: { view: SubscriptionViewData })
           : state.status === "ACTIVE"
             ? `Plaćeno do ${formatDate(state.endsAt)} (još ${days(state.daysLeft)}).`
             : state.status === "GRACE"
-              ? `Isteklo ${formatDate(state.endsAt)}. Profil se skriva ${formatDate(state.graceEndsAt)}.`
-              : `Isteklo ${formatDate(state.endsAt)}.`}{" "}
+              ? `Isteklo ${formatDate(state.endsAt)} Profil se skriva ${formatDate(state.graceEndsAt)}`
+              : `Isteklo ${formatDate(state.endsAt)}`}{" "}
         Aktivnih vozila: {view.activeVehicles}.
       </p>
     </section>

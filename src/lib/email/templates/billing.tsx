@@ -28,7 +28,7 @@ export function PaymentConfirmedEmail(
     <EmailLayout preview={`Uplata je stigla – paket važi do ${p.periodEndText}`} appUrl={p.appUrl}>
       <EmailText>
         Hvala, uplata od <strong>{p.amountText}</strong> je stigla. Paket{" "}
-        <strong>{p.planName}</strong> važi do <strong>{p.periodEndText}</strong>.
+        <strong>{p.planName}</strong> važi do <strong>{p.periodEndText}</strong>
       </EmailText>
       <EmailText>Račun možete preuzeti na stranici Paket.</EmailText>
       <EmailButton href={p.url}>Otvori paket</EmailButton>
@@ -93,7 +93,7 @@ export function SubscriptionExtendedEmail(
     <EmailLayout preview={`Paket je produžen za ${p.daysText}`} appUrl={p.appUrl}>
       <EmailText>
         Produžili smo vaš paket za <strong>{p.daysText}</strong>. Važi do{" "}
-        <strong>{p.endsText}</strong>.
+        <strong>{p.endsText}</strong>
       </EmailText>
       {p.note ? <EmailText>{p.note}</EmailText> : null}
       <EmailButton href={p.url}>Otvori paket</EmailButton>

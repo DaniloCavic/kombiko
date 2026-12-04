@@ -80,11 +80,11 @@ Radi se u dva dela: **A** paketi i pretplata (stanje, traka, `/panel/paket`, pre
 
 - [ ] Troškovi (F9) i podsetnici dokumenata vozila (F10)
 - [ ] Kontrolna tabla (F11); Pro: statistika po vozilu i CSV
-- [ ] `plans.ts`: funkcije po paketu, `requireFeature`, `getSubscriptionState` sa testovima za sve prelaze
-- [ ] `/panel/paket`: status, cena po vozilima, izbor paketa i perioda, predračun PDF sa IPS QR kodom (F13)
-- [ ] Traka statusa pretplate u panelu; skrivanje EXPIRED firmi iz pretrage i matching-a
-- [ ] Dnevni cron `/api/cron/daily` (svi poslovi iz SPEC 7)
-- [ ] Admin A2, A3, A5–A7, uključujući potvrdu uplate i izdavanje računa (A4 je urađen u Sprintu 4)
+- [x] `plans.ts`: funkcije po paketu, `requireFeature`, `getSubscriptionState` sa testovima za sve prelaze
+- [x] `/panel/paket`: status, cena po vozilima, izbor paketa i perioda, predračun PDF sa IPS QR kodom (F13)
+- [x] Traka statusa pretplate u panelu; skrivanje EXPIRED firmi iz pretrage i matching-a
+- [x] Dnevni cron `/api/cron/daily` (svi poslovi iz SPEC 7)
+- [ ] Admin A2, A3, A5–A7, uključujući potvrdu uplate i izdavanje računa (A4 je urađen u Sprintu 4) – u 5A urađeno `/admin/pretplate`: potvrda uplate, račun, poklon dana, podaci za uplatu
 - [ ] Nalozi za vozače: vlasnik poziva vozača, vozač vidi samo svoje poslove (plan dana i nedelje, adrese, kontakt klijenta, PDF), bez finansija firme (odluka 4.12.2026.)
 - [ ] Troškovi sa kategorijom „Plate“, da vlasnik vidi plus ili minus firme
 

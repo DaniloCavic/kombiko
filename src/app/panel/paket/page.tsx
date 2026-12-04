@@ -138,7 +138,7 @@ export default async function PlanPage() {
                             : "bg-muted text-muted-foreground",
                       )}
                     >
-                      {i.kind === "INVOICE" ? "Izdat" : STATUS_TEXT[i.status]}
+                      {STATUS_TEXT[i.status]}
                     </span>
                   </span>
                 </a>

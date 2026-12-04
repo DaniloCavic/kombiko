@@ -113,9 +113,7 @@ export function InvoiceDoc({ d }: { d: InvoiceDocData }) {
             <Text style={{ fontSize: 12, fontWeight: 700 }}>Ukupno: {formatRsd(d.amountRsd)}</Text>
           </View>
           {d.periodEnd ? (
-            <Text style={[s.muted, { marginTop: 4 }]}>
-              Paket važi do {formatDate(d.periodEnd)}.
-            </Text>
+            <Text style={[s.muted, { marginTop: 4 }]}>Paket važi do {formatDate(d.periodEnd)}</Text>
           ) : null}
         </View>
 
