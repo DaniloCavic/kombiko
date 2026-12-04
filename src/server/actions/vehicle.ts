@@ -170,3 +170,37 @@ export async function deleteVehicle(companyId: string, vehicleId: string): Promi
   revalidatePath("/panel", "layout");
   return { ok: true };
 }
+
+/** Uključi/isključi kombi sa stranice Vozila. Uključivanje poštuje broj plaćenih mesta. */
+export async function setVehicleActive(
+  companyId: string,
+  vehicleId: string,
+  active: boolean,
+): Promise<ActionResult> {
+  await requireCompanyMember(companyId, { roles: ["OWNER", "DISPATCHER"] });
+  const v = await db.vehicle.findFirst({
+    where: { id: vehicleId, companyId },
+    select: {
+      isActive: true,
+      plateKey: true,
+      _count: { select: { jobs: { where: { status: "IN_PROGRESS" } } } },
+    },
+  });
+  if (!v) return { ok: false, error: "Vozilo nije pronađeno." };
+  if (v.isActive === active) return { ok: true };
+  if (active) {
+    if (!v.plateKey) return { ok: false, error: "Upišite tablice kombija pre uključivanja." };
+    const capacity = await vehicleCapacity(companyId);
+    if (capacity.limit !== null && capacity.active >= capacity.limit) {
+      return {
+        ok: false,
+        error: "Nema slobodnog plaćenog mesta. Izdajte predračun za doplatu ovog kombija.",
+      };
+    }
+  } else if (v._count.jobs > 0) {
+    return { ok: false, error: "Kombi je trenutno na poslu. Isključite ga kad se posao završi." };
+  }
+  await db.vehicle.update({ where: { id: vehicleId }, data: { isActive: active } });
+  revalidatePath("/panel", "layout");
+  return { ok: true };
+}
