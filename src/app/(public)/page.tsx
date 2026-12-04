@@ -89,6 +89,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
               <li key={r.id} className="bg-card rounded-xl border p-4">
                 <p
                   className="flex items-center gap-1 text-amber-500"
+                  role="img"
                   aria-label={`${r.rating} od 5`}
                 >
                   {Array.from({ length: r.rating }).map((_, i) => (

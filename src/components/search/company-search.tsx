@@ -98,7 +98,7 @@ export async function CompanySearch({ path, state }: { path: string; state: Sear
                 "inline-flex items-center gap-1 rounded-md px-3 py-1.5",
                 state.view === v
                   ? "bg-background text-brand font-semibold shadow-sm"
-                  : "text-muted-foreground",
+                  : "text-foreground/80",
               )}
             >
               {v === "lista" ? (

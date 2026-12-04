@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function Stars({ rating, className }: { rating: number; className?: string }) {
   return (
-    <span className={cn("inline-flex", className)} aria-label={`${rating} od 5`}>
+    <span className={cn("inline-flex", className)} role="img" aria-label={`${rating} od 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}
