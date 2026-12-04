@@ -9,7 +9,18 @@ export default async function DriverProfilePage() {
     <>
       <h1 className="text-xl font-semibold">Profil</h1>
       <p className="text-muted-foreground text-sm">{d.user.email}</p>
-      <DriverProfile name={d.user.name} phone={d.user.phone ?? ""} />
+      <DriverProfile
+        name={d.user.name}
+        phone={d.user.phone ?? ""}
+        mode={d.ownerMode ? "account" : "driver"}
+        password={!d.ownerMode}
+      />
+      {d.ownerMode ? (
+        <p className="text-muted-foreground text-sm">
+          Ovo su podaci vašeg naloga – isti su u panelu i kad vozite. Lozinku menjate u panelu, u
+          meniju naloga gore desno → „Moj nalog“.
+        </p>
+      ) : null}
     </>
   );
 }

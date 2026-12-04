@@ -61,6 +61,11 @@ export function UserMenu({
             <DropdownMenuSeparator />
           </>
         ) : null}
+        <DropdownMenuItem asChild>
+          <Link href="/panel/nalog">
+            <UserRound aria-hidden /> Moj nalog
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={signOut}>
           <LogOut aria-hidden /> Odjava
         </DropdownMenuItem>
