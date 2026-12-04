@@ -41,6 +41,8 @@ export default async function ProfilePage() {
         </div>
         <Link
           href={`/f/${company.slug}`}
+          target="_blank"
+          rel="noreferrer"
           className="text-brand inline-flex items-center gap-1 text-sm underline"
         >
           Javni profil <ExternalLink className="size-4" aria-hidden />

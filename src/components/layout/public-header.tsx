@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
+import { HeaderAccount } from "./header-account";
 import { Logo } from "./logo";
 
 const links = [
@@ -24,9 +25,7 @@ export function PublicHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/prijava">Prijava</Link>
-          </Button>
+          <HeaderAccount />
           <Button asChild size="sm">
             <Link href="/zatrazi-ponudu">Zatraži ponudu</Link>
           </Button>
