@@ -10,7 +10,10 @@ import { db } from "@/lib/db";
 import { addDays, formatDateOnly, fromDateInputValue, todayInBelgrade } from "@/lib/format";
 import { weekStart } from "@/lib/jobs";
 import { getActiveCompany, requireUser } from "@/lib/permissions";
+import { dashboardStats } from "@/server/queries/dashboard";
 import { countNewRequests } from "@/server/queries/requests";
+import { monthLabel } from "@/lib/expenses";
+import { formatRsd } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Panel" };
 
@@ -67,7 +70,8 @@ async function loadDashboard(companyId: string) {
       },
     }),
   ]);
-  return { company, now, newRequests, jobsThisWeek, jobsToday };
+  const stats = await dashboardStats(companyId, today);
+  return { company, now, newRequests, jobsThisWeek, jobsToday, stats };
 }
 
 export default async function PanelHomePage() {
@@ -97,7 +101,7 @@ export default async function PanelHomePage() {
     );
   }
 
-  const { company, now, newRequests, jobsThisWeek, jobsToday } = await loadDashboard(
+  const { company, now, newRequests, jobsThisWeek, jobsToday, stats } = await loadDashboard(
     active.companyId,
   );
   const reminders = company.vehicles.flatMap((v) =>
@@ -193,6 +197,148 @@ export default async function PanelHomePage() {
       </div>
 
       <section className="grid gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold">Ovaj mesec ({monthLabel(stats.month)})</h2>
+          <Link href="/panel/troskovi" className="text-brand text-sm underline">
+            Troškovi
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Stat label="Naplaćeno" value={formatRsd(stats.income)} />
+          <Stat label="Troškovi (sa platama)" value={formatRsd(stats.expenses)} />
+          <Stat
+            label={stats.diff >= 0 ? "Plus" : "Minus"}
+            value={`${stats.diff >= 0 ? "+" : "−"}${formatRsd(Math.abs(stats.diff))}`}
+            tone={stats.diff >= 0 ? "good" : "bad"}
+          />
+          <Stat label="Završeni poslovi" value={String(stats.jobsDone)} />
+          <Stat
+            label="Prihvaćene ponude"
+            value={stats.acceptedPct === null ? "–" : `${stats.acceptedPct}% od ${stats.offers}`}
+          />
+          <Stat label="Pregledi profila" value={String(stats.views)} />
+          <Stat label="Klijent video telefon" value={String(stats.phones)} />
+        </div>
+      </section>
+
+      <section className="grid gap-2">
+        <h2 className="font-semibold">Gotovina kod vozača</h2>
+        {stats.drivers.length ? (
+          <div className="bg-card overflow-x-auto rounded-xl border">
+            <table className="w-full text-sm">
+              <thead className="text-muted-foreground text-left">
+                <tr className="border-b">
+                  <th className="p-3 font-medium">Vozač</th>
+                  <th className="p-3 font-medium">Danas gotovina</th>
+                  <th className="p-3 font-medium">Danas na račun</th>
+                  <th className="p-3 font-medium">Nedelja gotovina</th>
+                  <th className="p-3 font-medium">Nedelja na račun</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.drivers.map((d) => (
+                  <tr key={d.driverId} className="border-b last:border-0">
+                    <td className="p-3 font-medium">{d.name}</td>
+                    <td className="p-3 font-semibold">{formatRsd(d.todayCash)}</td>
+                    <td className="p-3">{formatRsd(d.todayBank)}</td>
+                    <td className="p-3 font-semibold">{formatRsd(d.weekCash)}</td>
+                    <td className="p-3">{formatRsd(d.weekBank)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="text-muted-foreground text-sm">
+            Ove nedelje vozači još nisu završili nijedan posao.
+          </p>
+        )}
+      </section>
+
+      <section className="grid gap-2">
+        <h2 className="font-semibold">Najbliži poslovi</h2>
+        {stats.upcoming.length ? (
+          <ul className="bg-card divide-y rounded-xl border">
+            {stats.upcoming.map((j) => (
+              <li key={j.id}>
+                <Link
+                  href={`/panel/poslovi/${j.id}`}
+                  className="hover:bg-muted/50 flex flex-wrap justify-between gap-2 p-3 text-sm"
+                >
+                  <span className="font-medium">{j.title}</span>
+                  <span className="text-muted-foreground">
+                    {formatDateOnly(j.date)}
+                    {j.time ? ` u ${j.time}` : ""}
+                    {j.driver ? ` · ${j.driver.user.name}` : ""}
+                    {j.vehicle ? ` · ${j.vehicle.name}` : ""}
+                    {j.status === "IN_PROGRESS" ? " · u toku" : ""}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted-foreground text-sm">Nema zakazanih poslova.</p>
+        )}
+      </section>
+
+      <section className="grid gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold">Po kombiju ({monthLabel(stats.month)})</h2>
+          {stats.advanced ? (
+            <span className="flex gap-3 text-sm">
+              <a href={`/api/csv/poslovi?mesec=${stats.month}`} className="text-brand underline">
+                Poslovi CSV
+              </a>
+              <a href={`/api/csv/troskovi?mesec=${stats.month}`} className="text-brand underline">
+                Troškovi CSV
+              </a>
+            </span>
+          ) : null}
+        </div>
+        {stats.advanced ? (
+          <div className="bg-card overflow-x-auto rounded-xl border">
+            <table className="w-full text-sm">
+              <thead className="text-muted-foreground text-left">
+                <tr className="border-b">
+                  <th className="p-3 font-medium">Kombi</th>
+                  <th className="p-3 font-medium">Poslova</th>
+                  <th className="p-3 font-medium">Naplaćeno</th>
+                  <th className="p-3 font-medium">Troškovi</th>
+                  <th className="p-3 font-medium">Razlika</th>
+                </tr>
+              </thead>
+              <tbody>
+                {stats.perVehicle.map((v) => (
+                  <tr key={v.vehicleId ?? "none"} className="border-b last:border-0">
+                    <td className="p-3 font-medium">{v.name}</td>
+                    <td className="p-3">{v.jobs}</td>
+                    <td className="p-3">{formatRsd(v.income)}</td>
+                    <td className="p-3">{formatRsd(v.expenses)}</td>
+                    <td
+                      className={`p-3 font-semibold ${v.diff >= 0 ? "text-emerald-700" : "text-destructive"}`}
+                    >
+                      {formatRsd(v.diff)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="bg-card rounded-xl border p-4 text-sm">
+            <p>
+              Statistika po kombiju i izvoz poslova i troškova u CSV (Excel) su deo{" "}
+              <b>Pro paketa</b>.
+            </p>
+            <Link href="/panel/paket" className="text-brand mt-1 inline-block underline">
+              Pogledaj pakete
+            </Link>
+          </div>
+        )}
+      </section>
+
+      <section className="grid gap-2">
         <h2 className="font-semibold">Podsetnici</h2>
         {reminders.length ? (
           <ul className="grid gap-2">
@@ -224,6 +370,19 @@ export default async function PanelHomePage() {
           </p>
         )}
       </section>
+    </div>
+  );
+}
+
+function Stat({ label, value, tone }: { label: string; value: string; tone?: "good" | "bad" }) {
+  return (
+    <div className="bg-card rounded-xl border p-4">
+      <p className="text-muted-foreground text-sm">{label}</p>
+      <p
+        className={`mt-1 text-lg font-semibold ${tone === "good" ? "text-emerald-700" : tone === "bad" ? "text-destructive" : ""}`}
+      >
+        {value}
+      </p>
     </div>
   );
 }
