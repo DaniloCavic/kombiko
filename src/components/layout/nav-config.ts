@@ -35,7 +35,7 @@ export const panelNav: NavItem[] = [
   { href: "/panel/upiti", label: "Upiti", icon: Inbox, ready: true, mobile: true },
   { href: "/panel/kalendar", label: "Kalendar", icon: CalendarDays, ready: true, mobile: true },
   { href: "/panel/poslovi", label: "Poslovi", icon: ClipboardList, ready: true, mobile: true },
-  { href: "/panel/ture", label: "Prazne ture", icon: Route, ready: false },
+  { href: "/panel/ture", label: "Prazne ture", icon: Route, ready: true },
   { href: "/panel/vozila", label: "Vozila", icon: Truck, ready: true },
   { href: "/panel/vozaci", label: "Vozači", icon: IdCard, ready: true },
   { href: "/panel/cenovnik", label: "Cenovnik", icon: Tags, ready: true },

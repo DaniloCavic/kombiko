@@ -493,6 +493,42 @@ async function seedDemo() {
     console.log("✔ Demo troškovi");
   }
 
+  // Demo prazne ture (Sprint 6): Novi Sad → Beograd i Beograd → Novi Sad za nekoliko dana.
+  if ((await db.returnTrip.count()) === 0) {
+    const nsFirm = await db.company.findUnique({ where: { slug: "ns-kombi-prevoz" } });
+    const bgFirm = await db.company.findUnique({ where: { slug: "brza-selidba-bg" } });
+    const dayFromNow = (n: number) =>
+      new Date(new Date(Date.now() + n * DAY).toISOString().slice(0, 10) + "T00:00:00.000Z");
+    const NS = { name: "Novi Sad", lat: 45.2671, lng: 19.8335 };
+    const BG = { name: "Beograd", lat: 44.8125, lng: 20.4612 };
+    const trips = [
+      nsFirm && { companyId: nsFirm.id, from: NS, to: BG, d: 3, fixedPrice: 6000 },
+      bgFirm && { companyId: bgFirm.id, from: BG, to: NS, d: 5, discountPct: 30 },
+    ].filter((t): t is NonNullable<typeof t> => !!t);
+    for (const t of trips) {
+      await db.returnTrip.create({
+        data: {
+          companyId: t.companyId,
+          fromName: t.from.name,
+          fromLat: t.from.lat,
+          fromLng: t.from.lng,
+          toName: t.to.name,
+          toLat: t.to.lat,
+          toLng: t.to.lng,
+          departFrom: dayFromNow(t.d),
+          departTo: dayFromNow(t.d + 1),
+          timeFrom: "14:00",
+          maxDetourKm: 20,
+          priceType: "fixedPrice" in t ? "FIXED" : "DISCOUNT",
+          fixedPrice: "fixedPrice" in t ? t.fixedPrice : null,
+          discountPct: "discountPct" in t ? t.discountPct : null,
+          note: "Vraćamo se prazni, može i usput.",
+        },
+      });
+    }
+    console.log("✔ Demo prazne ture");
+  }
+
   if ((await db.request.count()) > 0) return;
 
   const bg = cityBySlug["beograd"];

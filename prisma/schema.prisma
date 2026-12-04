@@ -320,6 +320,7 @@ model Company {
   jobs          Job[]
   customers     Customer[]
   expenses      Expense[]
+  returnTrips   ReturnTrip[]
   reviews       Review[]
   contactEvents ContactEvent[]
   incidents     Incident[]
@@ -331,23 +332,23 @@ model Company {
 }
 
 model CompanyMember {
-  id        String     @id @default(uuid())
-  companyId String
-  company   Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  role      MemberRole @default(OWNER)
-  isActive  Boolean    @default(true) // deaktiviran vozač ne može da se prijavi
+  id                  String     @id @default(uuid())
+  companyId           String
+  company             Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId              String
+  user                User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role                MemberRole @default(OWNER)
+  isActive            Boolean    @default(true) // deaktiviran vozač ne može da se prijavi
   /// Vlasnik/dispečer koji i sam vozi („I ja vozim“): može dobiti posao i ima vozački ekran.
-  drives    Boolean    @default(false)
+  drives              Boolean    @default(false)
   /// Sesija na kojoj je vozački ekran otvoren (vlasnik koji vozi): samo jedan uređaj u isto vreme.
   driverSessionId     String?
   /// Poslednji odbijen pokušaj otvaranja vozačkog ekrana sa drugog uređaja.
   driverModeBlockedAt DateTime?
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
 
-  driverJobs Job[] @relation("JobDriver")
+  driverJobs Job[]     @relation("JobDriver")
   expenses   Expense[]
 
   @@unique([companyId, userId])
@@ -382,9 +383,10 @@ model Vehicle {
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
-  documents VehicleDocument[]
-  jobs      Job[]
-  expenses  Expense[]
+  documents   VehicleDocument[]
+  jobs        Job[]
+  expenses    Expense[]
+  returnTrips ReturnTrip[]
 
   @@index([companyId])
 }
@@ -436,7 +438,10 @@ model Request {
   valuablesNote      String?
   targetCompanyId    String? // upit samo za jednu firmu (?firma=slug); null = do N firmi
   /// Firme koje je klijent izabrao u pretrazi („Dodaj u upit“); upit ide samo njima.
-  selectedCompanyIds String[] @default([])
+  selectedCompanyIds String[]      @default([])
+  /// Upit sa prazne ture: ide samo firmi te ture, ponuda je po ceni ture.
+  returnTripId       String?
+  returnTrip         ReturnTrip?   @relation(fields: [returnTripId], references: [id], onDelete: SetNull)
   workers            Int           @default(0)
   needsAssembly      Boolean       @default(false)
   needsPacking       Boolean       @default(false)
@@ -803,4 +808,57 @@ model TrialClaim {
   phone     String?  @unique
   companyId String
   createdAt DateTime @default(now())
+}
+
+// ─────────────────────── Prazne povratne ture (F14) ───────────────────────
+
+enum TripFreeSpace {
+  FULL
+  PARTIAL
+}
+
+enum TripPriceType {
+  FIXED
+  DISCOUNT
+}
+
+enum TripStatus {
+  OPEN
+  BOOKED
+  EXPIRED
+  CANCELLED
+}
+
+/// Firma vraća prazan (ili poluprazan) kombi i nudi prevoz na toj relaciji jeftinije.
+model ReturnTrip {
+  id           String        @id @default(uuid())
+  companyId    String
+  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  vehicleId    String?
+  vehicle      Vehicle?      @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  fromName     String
+  fromLat      Float
+  fromLng      Float
+  toName       String
+  toLat        Float
+  toLng        Float
+  /// Prozor polaska: od datuma do datuma (isti dan kad je polazak tačno poznat).
+  departFrom   DateTime      @db.Date
+  departTo     DateTime      @db.Date
+  timeFrom     String? // "08:00" – okvirno vreme polaska
+  freeSpace    TripFreeSpace @default(FULL)
+  freeVolumeM3 Float?
+  maxDetourKm  Int           @default(20)
+  priceType    TripPriceType
+  fixedPrice   Int? // din
+  discountPct  Int? // % popusta na cenovnik firme
+  note         String?
+  status       TripStatus    @default(OPEN)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  requests Request[]
+
+  @@index([status, departTo])
+  @@index([companyId, status])
 }
