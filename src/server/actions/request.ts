@@ -27,6 +27,7 @@ import {
   priceRange,
 } from "@/lib/pricing";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { needsStairs } from "@/lib/request-address";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { isDraftPhotoKey, type RequestInput, requestSchema } from "@/lib/validation/request";
 import { normalizePhone } from "@/lib/validation/phone";
@@ -202,9 +203,9 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
             lat: a.lat,
             lng: a.lng,
             floor: a.floor,
-            hasElevator: a.hasElevator,
+            hasElevator: a.floor === 0 ? false : a.hasElevator,
             handover: a.handover,
-            stairsType: a.hasElevator ? null : a.stairsType,
+            stairsType: needsStairs(a) ? a.stairsType : null,
             vanAccess: a.vanAccess,
             accessNote: a.accessNote || null,
             parkingDistanceM: a.parkingDistanceM,

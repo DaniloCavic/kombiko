@@ -3,18 +3,12 @@ import { createElement } from "react";
 import { requestItems } from "@/components/requests/request-details";
 import { db } from "@/lib/db";
 import { jobAddresses } from "@/lib/jobs";
+import { addressDetailParts } from "@/lib/request-address";
 import { DeliveryNote, type DeliveryNoteData } from "@/lib/pdf/delivery-note";
 import { pdfResponse } from "@/lib/pdf/render";
 import { getCurrentUser } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
-
-const stairs = {
-  STANDARD: "obično",
-  NARROW: "usko",
-  SPIRAL: "spiralno/strmo",
-  OUTSIDE: "spoljno",
-} as const;
 
 /** Tovarni list posla – samo za članove firme kojoj posao pripada. */
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -64,16 +58,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       ? r.addresses.map((a) => ({
           kind: a.kind,
           address: a.address,
-          details: [
-            a.floor === 0 ? "prizemlje" : `${a.floor}. sprat`,
-            a.hasElevator
-              ? "lift"
-              : `bez lifta${a.stairsType ? ` (${stairs[a.stairsType]} stepenište)` : ""}`,
-            a.handover === "CURB" ? "ispred zgrade" : "u stanu",
-            a.accessNote,
-          ]
-            .filter(Boolean)
-            .join(", "),
+          details: [...addressDetailParts(a), a.accessNote].filter(Boolean).join(", "),
         }))
       : jobAddresses(job),
     items: r ? requestItems(r.items) : [],

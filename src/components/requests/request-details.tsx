@@ -1,19 +1,8 @@
 import { capabilityLabel, CARGO_ATTRIBUTES, requiredCapabilities } from "@/lib/cargo";
 import { formatRsd } from "@/lib/format";
 import { itemLabel } from "@/lib/items";
+import { type AddressDetailInput, addressDetailParts } from "@/lib/request-address";
 
-const handoverLabel = { CURB: "ispred zgrade", DOOR: "u stanu" } as const;
-const stairsLabel = {
-  STANDARD: "obično",
-  NARROW: "usko",
-  SPIRAL: "spiralno/strmo",
-  OUTSIDE: "spoljno",
-} as const;
-const accessLabel = {
-  YES: "ima prilaz kombijem",
-  LIMITED: "ograničen prilaz",
-  NO: "nema prilaza kombijem",
-} as const;
 const kindLabel = { PICKUP: "Preuzimanje", STOP: "Usputna", DROPOFF: "Dostava" } as const;
 
 export type RequestItem = { key: string; qty: number; attributes?: string[]; note?: string | null };
@@ -34,9 +23,9 @@ export type RequestDetailsData = {
     address: string;
     floor: number;
     hasElevator: boolean;
-    stairsType: keyof typeof stairsLabel | null;
-    handover: keyof typeof handoverLabel;
-    vanAccess: keyof typeof accessLabel;
+    stairsType: AddressDetailInput["stairsType"];
+    handover: AddressDetailInput["handover"];
+    vanAccess: AddressDetailInput["vanAccess"];
     accessNote: string | null;
     parkingDistanceM: number | null;
   }[];
@@ -67,11 +56,7 @@ export function RequestDetails({
             <li key={a.id}>
               <b>{kindLabel[a.kind]}:</b> {a.address}
               <div className="text-muted-foreground">
-                {a.floor === 0 ? "prizemlje" : `${a.floor}. sprat`},{" "}
-                {a.hasElevator ? "lift" : "bez lifta"}
-                {a.stairsType ? ` (${stairsLabel[a.stairsType]} stepenište)` : ""},{" "}
-                {handoverLabel[a.handover]}, {accessLabel[a.vanAccess]}
-                {a.parkingDistanceM ? `, parking ${a.parkingDistanceM} m` : ""}
+                {addressDetailParts(a).join(", ")}
                 {a.accessNote ? ` – „${a.accessNote}“` : ""}
               </div>
             </li>

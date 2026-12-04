@@ -505,9 +505,11 @@ export function RequestForm({
                     {...register(`addresses.${i}.floor`, { valueAsNumber: true })}
                   />
                 </FormField>
-                <div className="grid content-end pb-1">
-                  <ToggleRow label="Ima lift" {...register(`addresses.${i}.hasElevator`)} />
-                </div>
+                {Number(a?.floor) !== 0 ? (
+                  <div className="grid content-end pb-1">
+                    <ToggleRow label="Ima lift" {...register(`addresses.${i}.hasElevator`)} />
+                  </div>
+                ) : null}
               </div>
 
               <fieldset className="grid gap-1">
