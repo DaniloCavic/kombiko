@@ -94,6 +94,24 @@ Radi se u dva dela: **A** paketi i pretplata (stanje, traka, `/panel/paket`, pre
 
 **Gotovo kad:** probni period ističe po planu (testirano pomeranjem datuma), firma izdaje predračun, admin potvrđuje uplatu, a paket se produžava.
 
+## Sprint P – Pretraga kao Booking (pre 5B2)
+
+Odluka 4.12.2026. (SPEC 12): početna je pretraga sa spiskom firmi; sedište je tačna adresa baze; krug rada od te adrese.
+
+- [ ] Adresa baze firme (autocomplete + tačka na mapi) u profilu i onboarding-u; krug 50/100/150/200/300 km ili cela Srbija (podrazumevano 150); javno samo mesto; postojeće firme dobijaju podsetnik da dopune adresu
+- [ ] Matching, okvirna cena i lista računaju krug i udaljenost od adrese baze (ako je nema, centar grada)
+- [ ] Uklanjanje radnog vremena i „radi vikendom“ iz profila, liste i filtera
+- [ ] Početna = pretraga: mesto (grad ili adresa), šta se prevozi, datum (opciono, prenosi se u upit); odmah ispod spisak firmi čiji krug pokriva to mesto
+- [ ] Filteri: tip kombija (zatvoren, cerada, otvoren, hladnjača), rampa, nosivost, zapremina, dužina prostora, poseban teret (teško, zatvoren prostor, hlađeno, zapaljivo), radnici, ocena, registrovana firma, udaljenost; na telefonu u fioci „Filteri“
+- [ ] Sortiranje: preporučeno, ocena, cena, udaljenost
+- [ ] Kartica: slika kombija, logo, naziv, mesto i udaljenost, ocena i broj ocena, završeni poslovi, „od X din“, najveći kombi, oznake
+- [ ] Prekidač Lista / Mapa (Leaflet; tačke približne, bez tačne adrese)
+- [ ] „Dodaj u upit“: klijent štiklira više firmi i šalje im jedan upit (pored „jednoj firmi“ i „javno“)
+- [ ] SEO stranice `/prevoz/[grad]/[usluga]` koriste istu pretragu
+- [ ] Testovi (filteri, krug, udaljenost) i E2E: pretraga → filter → upit izabranim firmama
+
+**Gotovo kad:** klijent na početnoj ukuca mesto, filtrira (npr. cerada + rampa + 1.500 kg), vidi firme sa udaljenošću na listi i mapi, štiklira tri i pošalje im upit, a firma iz Novog Sada sa krugom 150 km dobija upit iz Sombora.
+
 ## Sprint 6 – Prazne povratne ture (nedelje 11–12)
 
 - [ ] Model `ReturnTrip` i migracija (SPEC 13)
