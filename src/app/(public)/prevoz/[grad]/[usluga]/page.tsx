@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { CompanyListing } from "@/components/public/company-listing";
-import { parseFilters } from "@/lib/listing";
+import { CitySearchPage } from "@/components/search/city-search-page";
 import { getCityBySlug, getServiceBySlug, getServices } from "@/server/queries/catalog";
 
 type Props = PageProps<"/prevoz/[grad]/[usluga]">;
@@ -23,11 +22,11 @@ export default async function CityServicePage({ params, searchParams }: Props) {
   const [city, service] = await Promise.all([getCityBySlug(grad), getServiceBySlug(usluga)]);
   if (!city || !service) notFound();
   return (
-    <CompanyListing
+    <CitySearchPage
       city={city}
       service={service}
       services={await getServices()}
-      filters={parseFilters(await searchParams)}
+      searchParams={await searchParams}
     />
   );
 }

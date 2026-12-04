@@ -134,12 +134,14 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
           <p>{company.services.map((s) => s.serviceType.name).join(", ") || "–"}</p>
           <p className="text-muted-foreground mt-2">
             {radiusLabel(company.serviceRadiusKm, company.city.name)}
+            {company.baseAddress
+              ? ` · baza: ${company.baseAddress}`
+              : " · adresa baze nije upisana"}
             {company.otherServices ? ` · Ostalo: ${company.otherServices}` : ""}
           </p>
           <p className="mt-2">
             {company.cargoCapabilities.map(capabilityLabel).join(", ") ||
               "Bez posebnih sposobnosti"}
-            {company.worksWeekends ? " · radi vikendom" : ""}
           </p>
           <h2 className="mt-4 mb-1 font-semibold">Opis</h2>
           <p className="text-muted-foreground whitespace-pre-line">{company.description ?? "–"}</p>

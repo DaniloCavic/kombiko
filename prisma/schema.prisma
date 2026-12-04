@@ -296,11 +296,13 @@ model Company {
   isFeatured        Boolean       @default(false)
   status            CompanyStatus @default(PENDING)
   rejectReason      String?
-  worksWeekends     Boolean       @default(false)
-  workingHours      Json? // npr. { "mon": ["08:00","20:00"], ... }
+  /// Adresa baze (gde stoje kombiji). Krug rada i udaljenost se računaju od nje; na mapi je tačna tačka.
+  baseAddress       String?
+  baseLat           Float?
+  baseLng           Float?
   gallery           String[]      @default([]) // ključevi slika u bucket-u
   cargoCapabilities String[]      @default([]) // SPEC 14: heavy, covered, refrigerated, flammable
-  serviceRadiusKm   Int?          @default(100) // koliko daleko od sedišta ide; null = cela Srbija
+  serviceRadiusKm   Int?          @default(150) // koliko daleko od adrese baze ide; null = cela Srbija
   otherServices     String? // slobodan opis ostalih usluga
   ratingAvg         Float         @default(0)
   ratingCount       Int           @default(0)
@@ -431,6 +433,8 @@ model Request {
   items              Json? // [{ key, qty, attributes: [...SPEC 14], note }]
   valuablesNote      String?
   targetCompanyId    String? // upit samo za jednu firmu (?firma=slug); null = do N firmi
+  /// Firme koje je klijent izabrao u pretrazi („Dodaj u upit“); upit ide samo njima.
+  selectedCompanyIds String[] @default([])
   workers            Int           @default(0)
   needsAssembly      Boolean       @default(false)
   needsPacking       Boolean       @default(false)

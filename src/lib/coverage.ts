@@ -1,13 +1,25 @@
-/** Oblast rada firme (SPEC 12, 3.12.2026.): sedište + krug u km, ili cela Srbija. */
+/** Oblast rada firme (SPEC 12, 4.12.2026.): adresa baze + krug u km, ili cela Srbija. */
 import { haversineKm, type LatLng } from "./geo";
 
-export const RADIUS_OPTIONS = [
-  { value: 30, label: "do 30 km" },
-  { value: 50, label: "do 50 km" },
-  { value: 100, label: "do 100 km" },
-  { value: 200, label: "do 200 km" },
+export const RADIUS_VALUES = [50, 100, 150, 200, 300] as const;
+export type RadiusKm = (typeof RADIUS_VALUES)[number] | null;
+export const DEFAULT_RADIUS_KM = 150;
+
+export const RADIUS_OPTIONS: { value: RadiusKm; label: string }[] = [
+  ...RADIUS_VALUES.map((v) => ({ value: v, label: `do ${v} km` })),
   { value: null, label: "Cela Srbija" },
-] as const;
+];
+
+/** Tačka od koje se računa krug: adresa baze, a dok je firma ne upiše – centar njenog grada. */
+export function companyBase(c: {
+  baseLat: number | null;
+  baseLng: number | null;
+  city: LatLng;
+}): LatLng {
+  return c.baseLat !== null && c.baseLng !== null
+    ? { lat: c.baseLat, lng: c.baseLng }
+    : { lat: c.city.lat, lng: c.city.lng };
+}
 
 export type CoverageCompany = { base: LatLng; radiusKm: number | null };
 
@@ -22,5 +34,19 @@ export function coversAny(company: CoverageCompany, points: LatLng[]): boolean {
 }
 
 export function radiusLabel(radiusKm: number | null, baseCity: string): string {
-  return radiusKm === null ? "Cela Srbija" : `Do ${radiusKm} km od grada ${baseCity}`;
+  return radiusKm === null ? "Cela Srbija" : `Do ${radiusKm} km od baze (${baseCity})`;
+}
+
+/** Najbliži grad iz šifarnika (grad firme se određuje iz adrese baze). */
+export function nearestCity<T extends LatLng>(point: LatLng, cities: T[]): T | null {
+  let best: T | null = null;
+  let bestKm = Infinity;
+  for (const c of cities) {
+    const km = haversineKm(point, c);
+    if (km < bestKm) {
+      best = c;
+      bestKm = km;
+    }
+  }
+  return best;
 }

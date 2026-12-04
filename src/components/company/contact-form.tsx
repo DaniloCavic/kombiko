@@ -6,7 +6,6 @@ import { useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { NativeSelect } from "@/components/forms/controls";
 import { FormError, FormField } from "@/components/forms/form-field";
 import { applyServerErrors } from "@/components/forms/server-errors";
 import { Button } from "@/components/ui/button";
@@ -26,11 +25,9 @@ type FormOutput = z.output<typeof contactFormSchema>;
 
 export function ContactForm({
   companyId,
-  cities,
   initial,
 }: {
   companyId: string;
-  cities: { id: string; name: string }[];
   initial: CompanyContactInput;
 }) {
   const [formError, setFormError] = useState<string | null>(null);
@@ -117,15 +114,6 @@ export function ContactForm({
           </Button>
         ) : null}
       </div>
-      <FormField id="cityId" label="Sedište firme" error={errors.cityId?.message}>
-        <NativeSelect id="cityId" {...register("cityId")}>
-          {cities.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </NativeSelect>
-      </FormField>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           id="pib"

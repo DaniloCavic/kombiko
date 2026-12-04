@@ -43,6 +43,7 @@ const valid = {
   note: "",
   consent: true,
   targetCompanySlug: null,
+  selectedCompanySlugs: [],
   draftId: "abcdefghijklmnop1234",
   turnstileToken: "x",
 };

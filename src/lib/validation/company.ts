@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { CAPABILITY_KEYS } from "@/lib/cargo";
-import { WEEKDAYS } from "@/lib/working-hours";
+import { RADIUS_VALUES } from "@/lib/coverage";
 
 import { signUpObject } from "./auth";
 import { phoneSchema } from "./phone";
@@ -48,24 +48,9 @@ export const newCompanySchema = z.object({
 });
 export type NewCompanyInput = z.input<typeof newCompanySchema>;
 
-const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Vreme u obliku 08:00.");
-const dayHoursSchema = z
-  .object({ open: z.boolean(), from: timeSchema, to: timeSchema })
-  .refine((d) => !d.open || d.from < d.to, {
-    message: "Kraj mora biti posle početka.",
-    path: ["to"],
-  });
-
-export const workingHoursSchema = z.object(
-  Object.fromEntries(WEEKDAYS.map(({ key }) => [key, dayHoursSchema])) as Record<
-    (typeof WEEKDAYS)[number]["key"],
-    typeof dayHoursSchema
-  >,
-);
-
 const keySchema = z.string().max(300);
 
-/** Onboarding korak 1 i deo profila: logo, naslovna, opis, radno vreme. */
+/** Onboarding korak 1 i deo profila: logo, naslovna, opis. */
 export const companyBasicsSchema = z.object({
   logoKey: keySchema.nullable(),
   coverKey: keySchema.nullable(),
@@ -74,25 +59,26 @@ export const companyBasicsSchema = z.object({
     .trim()
     .min(20, "Napišite bar jednu-dve rečenice o firmi (najmanje 20 znakova).")
     .max(2000, "Opis može imati najviše 2.000 znakova."),
-  workingHours: workingHoursSchema,
 });
 export type CompanyBasicsInput = z.input<typeof companyBasicsSchema>;
 
-/** Onboarding korak 2 i deo profila: usluge, koliko daleko idete, vikend, šta prevozimo. */
-export const RADIUS_VALUES = [30, 50, 100, 200] as const;
-
+/** Onboarding korak 2 i deo profila: adresa baze, koliko daleko idete, usluge, šta prevozimo. */
 export const companyServicesSchema = z.object({
+  baseAddress: z
+    .string()
+    .trim()
+    .min(5, "Upišite adresu baze (ulica i broj, mesto).")
+    .max(200, "Adresa je predugačka."),
+  // Koordinate dolaze iz izbora adrese sa liste; bez njih se ne zna gde je firma na mapi.
+  baseLat: z.number({ error: "Izaberite adresu iz liste predloga." }).min(41).max(47),
+  baseLng: z.number({ error: "Izaberite adresu iz liste predloga." }).min(18).max(24),
   serviceIds: z.array(z.uuid()).min(1, "Izaberite bar jednu uslugu."),
   otherServices: z.string().trim().max(300, "Najviše 300 znakova."),
   // null = cela Srbija
-  serviceRadiusKm: z.union([
-    z.literal(30),
-    z.literal(50),
-    z.literal(100),
-    z.literal(200),
-    z.null(),
-  ]),
-  worksWeekends: z.boolean(),
+  serviceRadiusKm: z
+    .number()
+    .refine((v) => (RADIUS_VALUES as readonly number[]).includes(v), "Izaberite krug.")
+    .nullable(),
   cargoCapabilities: z.array(z.enum(CAPABILITY_KEYS as [string, ...string[]])),
 });
 export type CompanyServicesInput = z.input<typeof companyServicesSchema>;
@@ -103,7 +89,6 @@ export const companyContactSchema = z.object({
   phone: phoneSchema,
   extraPhones: z.array(phoneSchema).max(3, "Najviše 3 dodatna broja."),
   email: z.string().trim().pipe(z.email("Email adresa nije ispravna.")),
-  cityId: z.uuid("Izaberite grad."),
   pib: pibSchema,
   mb: mbSchema,
 });

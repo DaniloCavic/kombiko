@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-ponudu">) {
-  const { firma, grad, usluga } = await searchParams;
+  const { firma, firme, grad, usluga, datum } = await searchParams;
 
   // Upiti iz cele Srbije (SPEC 12): svi aktivni gradovi, pilot gradovi prvi.
   const [allCities, services, stairs] = await Promise.all([
@@ -47,7 +47,23 @@ export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-
       }
     : null;
 
+  // Firme izabrane u pretrazi („Dodaj u upit“): ?firme=slug1,slug2 (najviše 10).
+  const pickedSlugs =
+    !target && typeof firme === "string"
+      ? [...new Set(firme.split(","))].filter((x) => /^[a-z0-9-]{1,80}$/.test(x)).slice(0, 10)
+      : [];
+  const picked = pickedSlugs.length
+    ? await db.company.findMany({
+        where: { slug: { in: pickedSlugs }, ...liveCompanyWhere },
+        select: { slug: true, name: true },
+      })
+    : [];
+
   const today = todayInBelgrade();
+  const initialDate =
+    typeof datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(datum) && datum >= today
+      ? datum
+      : undefined;
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
       <RequestForm
@@ -60,6 +76,8 @@ export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-
         initialCityId={
           typeof grad === "string" ? cities.find((c) => c.slug === grad)?.id : undefined
         }
+        initialDate={initialDate}
+        picked={picked}
         initialServiceId={
           typeof usluga === "string" ? services.find((s) => s.slug === usluga)?.id : undefined
         }

@@ -61,7 +61,8 @@ export default async function ProfilePage() {
         <ServicesForm
           companyId={company.id}
           services={catalog.services}
-          baseCityName={company.city.name}
+          companyName={company.name}
+          cityCenter={{ lat: company.city.lat, lng: company.city.lng }}
           suggested={suggestedCapabilities(company)}
           initial={servicesInitial(company)}
         />
@@ -74,13 +75,11 @@ export default async function ProfilePage() {
       <FormSection title="Kontakt i podaci firme">
         <ContactForm
           companyId={company.id}
-          cities={catalog.cities}
           initial={{
             name: company.name,
             phone: company.phone,
             extraPhones: company.extraPhones,
             email: company.email,
-            cityId: company.cityId,
             pib: company.pib ?? "",
             mb: company.mb ?? "",
           }}

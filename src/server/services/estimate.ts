@@ -1,6 +1,6 @@
 import "server-only";
 
-import { type CoverageCompany, coversPoint } from "@/lib/coverage";
+import { companyBase, type CoverageCompany, coversPoint } from "@/lib/coverage";
 import { db } from "@/lib/db";
 import { toDateInputValue } from "@/lib/format";
 import { allWithinRadius, type LatLng } from "@/lib/geo";
@@ -33,6 +33,8 @@ async function pricedCompanies(): Promise<PricedCompany[]> {
     where: { ...liveCompanyWhere, priceList: { isNot: null } },
     select: {
       serviceRadiusKm: true,
+      baseLat: true,
+      baseLng: true,
       city: { select: { lat: true, lng: true } },
       priceList: {
         select: {
@@ -48,7 +50,7 @@ async function pricedCompanies(): Promise<PricedCompany[]> {
     },
   });
   return rows.map((r) => ({
-    base: { lat: r.city.lat, lng: r.city.lng },
+    base: companyBase(r),
     radiusKm: r.serviceRadiusKm,
     priceList: r.priceList!,
   }));

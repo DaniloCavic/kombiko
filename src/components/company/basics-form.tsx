@@ -8,7 +8,6 @@ import { useState } from "react";
 import { FormError, FormField } from "@/components/forms/form-field";
 import { ImageUpload } from "@/components/forms/image-upload";
 import { applyServerErrors } from "@/components/forms/server-errors";
-import { WorkingHoursField } from "@/components/forms/working-hours-field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { type CompanyBasicsInput, companyBasicsSchema } from "@/lib/validation/company";
@@ -45,13 +44,6 @@ export function BasicsForm({
     if (!onboarding) toast.success("Sačuvano.");
     onSaved?.();
   }
-
-  const hourErrors = Object.fromEntries(
-    Object.entries(errors.workingHours ?? {}).flatMap(([day, e]) => {
-      const msg = (e as { to?: { message?: string } })?.to?.message;
-      return msg ? [[`workingHours.${day}.to`, msg]] : [];
-    }),
-  );
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5" noValidate>
@@ -105,15 +97,6 @@ export function BasicsForm({
           rows={5}
           aria-invalid={!!errors.description}
           {...register("description")}
-        />
-      </FormField>
-      <FormField id="hours" label="Radno vreme">
-        <Controller
-          control={control}
-          name="workingHours"
-          render={({ field }) => (
-            <WorkingHoursField value={field.value} onChange={field.onChange} errors={hourErrors} />
-          )}
         />
       </FormField>
       <FormError message={formError} />

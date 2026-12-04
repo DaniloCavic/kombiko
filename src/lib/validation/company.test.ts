@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_WORKING_HOURS } from "@/lib/working-hours";
-
-import { companyBasicsSchema, companyContactSchema, companyRegistrationSchema } from "./company";
+import {
+  companyBasicsSchema,
+  companyContactSchema,
+  companyRegistrationSchema,
+  companyServicesSchema,
+} from "./company";
 import { priceListSchema } from "./price-list";
 import { vehicleSchema } from "./vehicle";
 
@@ -43,8 +46,8 @@ describe("companyRegistrationSchema", () => {
 });
 
 describe("companyBasicsSchema", () => {
-  it("traži opis od bar 20 znakova i ispravno radno vreme", () => {
-    const base = { logoKey: null, coverKey: null, workingHours: DEFAULT_WORKING_HOURS };
+  it("traži opis od bar 20 znakova", () => {
+    const base = { logoKey: null, coverKey: null };
     expect(companyBasicsSchema.safeParse({ ...base, description: "Kratko" }).success).toBe(false);
     expect(
       companyBasicsSchema.safeParse({
@@ -52,14 +55,24 @@ describe("companyBasicsSchema", () => {
         description: "Selidbe po celom Beogradu, sa radnicima.",
       }).success,
     ).toBe(true);
-    const badHours = { ...DEFAULT_WORKING_HOURS, mon: { open: true, from: "20:00", to: "08:00" } };
-    expect(
-      companyBasicsSchema.safeParse({
-        ...base,
-        description: "x".repeat(25),
-        workingHours: badHours,
-      }).success,
-    ).toBe(false);
+  });
+});
+
+describe("companyServicesSchema", () => {
+  const base = {
+    baseAddress: "Bulevar oslobođenja 10, Novi Sad",
+    baseLat: 45.25,
+    baseLng: 19.84,
+    serviceIds: ["7b0e6a8e-6a55-4b9a-9f2a-1c2d3e4f5a6b"],
+    otherServices: "",
+    serviceRadiusKm: 150,
+    cargoCapabilities: [],
+  };
+  it("traži adresu baze sa koordinatama i dozvoljen krug", () => {
+    expect(companyServicesSchema.safeParse(base).success).toBe(true);
+    expect(companyServicesSchema.safeParse({ ...base, serviceRadiusKm: null }).success).toBe(true);
+    expect(companyServicesSchema.safeParse({ ...base, serviceRadiusKm: 30 }).success).toBe(false);
+    expect(companyServicesSchema.safeParse({ ...base, baseLat: null }).success).toBe(false);
   });
 });
 
@@ -69,7 +82,6 @@ describe("companyContactSchema", () => {
       name: "Firma",
       phone: "0641234567",
       email: "a@b.rs",
-      cityId: reg.cityId,
       pib: "",
       mb: "",
     };

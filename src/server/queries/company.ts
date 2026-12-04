@@ -2,14 +2,13 @@ import "server-only";
 
 import { suggestCapabilities } from "@/lib/cargo";
 import { db } from "@/lib/db";
-import { hoursFromJson } from "@/lib/working-hours";
 
 /** Sve što panel firme treba za profil, onboarding i formu usluga. */
 export async function getCompanyForPanel(companyId: string) {
   const company = await db.company.findUniqueOrThrow({
     where: { id: companyId },
     include: {
-      city: { select: { id: true, name: true } },
+      city: { select: { id: true, name: true, lat: true, lng: true } },
       services: { select: { serviceTypeId: true, serviceType: { select: { isActive: true } } } },
 
       vehicles: {
@@ -46,7 +45,6 @@ export function basicsInitial(c: PanelCompany) {
     logoKey: c.logoUrl,
     coverKey: c.coverUrl,
     description: c.description ?? "",
-    workingHours: hoursFromJson(c.workingHours),
   };
 }
 
@@ -55,8 +53,11 @@ export function servicesInitial(c: PanelCompany) {
     // samo aktivne usluge (ugašene se ne prikazuju u formi)
     serviceIds: c.services.filter((s) => s.serviceType.isActive).map((s) => s.serviceTypeId),
     otherServices: c.otherServices ?? "",
-    serviceRadiusKm: c.serviceRadiusKm as 30 | 50 | 100 | 200 | null,
-    worksWeekends: c.worksWeekends,
+    baseAddress: c.baseAddress ?? "",
+    // Bez adrese baze forma traži izbor sa liste (prazno polje ne prolazi proveru).
+    baseLat: (c.baseLat ?? undefined) as number,
+    baseLng: (c.baseLng ?? undefined) as number,
+    serviceRadiusKm: c.serviceRadiusKm,
     cargoCapabilities: c.cargoCapabilities,
   };
 }

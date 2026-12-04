@@ -30,6 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import { type RequestInput, type RequestOutput, requestSchema } from "@/lib/validation/request";
 import { submitRequest } from "@/server/actions/request";
+import { clearSelection } from "@/components/search/selection";
 
 import { AddressAutocomplete } from "./address-autocomplete";
 import { type RequestPhoto, RequestPhotos } from "./request-photos";
@@ -71,7 +72,7 @@ const STEP_FIELDS: FieldPath<RequestInput>[][] = [
   ["items", "description", "valuablesNote", "photos"],
   ["workers", "needsAssembly", "needsPacking"],
   ["customerName", "customerPhone", "customerEmail", "note", "consent"],
-  ["targetCompanySlug"],
+  ["targetCompanySlug", "selectedCompanySlugs"],
 ];
 
 const ADDRESS_LABEL = {
@@ -111,6 +112,8 @@ export function RequestForm({
   maxDate,
   initialServiceId,
   initialCityId,
+  initialDate,
+  picked = [],
 }: {
   cities: FormCity[];
   services: FormService[];
@@ -120,6 +123,9 @@ export function RequestForm({
   maxDate: string;
   initialServiceId?: string;
   initialCityId?: string;
+  initialDate?: string;
+  /** Firme izabrane u pretrazi („Dodaj u upit“). */
+  picked?: { slug: string; name: string }[];
 }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -150,7 +156,7 @@ export function RequestForm({
       cityId:
         initialCityId ??
         (target && cities.some((c) => c.id === target.baseCityId) ? target.baseCityId : ""),
-      date: "",
+      date: initialDate ?? "",
       timeFrom: "",
       flexible: false,
       addresses: [emptyAddress("PICKUP"), emptyAddress("DROPOFF")],
@@ -167,6 +173,7 @@ export function RequestForm({
       note: "",
       consent: false as unknown as true,
       targetCompanySlug: target?.slug ?? null,
+      selectedCompanySlugs: target ? [] : picked.map((p) => p.slug),
       draftId,
       turnstileToken: "",
     },
@@ -324,6 +331,7 @@ export function RequestForm({
       setFormError(err);
       return;
     }
+    if (picked.length) clearSelection();
     router.push(`/upit/${result.data!.token}?poslato=1`);
   }
 
@@ -367,6 +375,10 @@ export function RequestForm({
         {target ? (
           <p className="bg-brand/5 mt-3 rounded-lg px-3 py-2 text-sm">
             Upit za firmu <b>{target.name}</b>. Okvirna cena se računa po njenom cenovniku.
+          </p>
+        ) : picked.length ? (
+          <p className="bg-brand/5 mt-3 rounded-lg px-3 py-2 text-sm">
+            Upit za izabrane firme: <b>{picked.map((p) => p.name).join(", ")}</b>.
           </p>
         ) : null}
       </div>
@@ -909,6 +921,25 @@ export function RequestForm({
               hint="Više ponuda za poređenje."
               checked={!values.targetCompanySlug}
               onChange={(e) => setValue("targetCompanySlug", e.target.checked ? null : target.slug)}
+            />
+          </div>
+        ) : picked.length ? (
+          <div className="grid gap-2">
+            <CheckCard
+              label={`Samo izabranim firmama (${picked.length})`}
+              hint={picked.map((p) => p.name).join(", ")}
+              checked={(values.selectedCompanySlugs?.length ?? 0) > 0}
+              onChange={(e) =>
+                setValue("selectedCompanySlugs", e.target.checked ? picked.map((p) => p.slug) : [])
+              }
+            />
+            <CheckCard
+              label="Svim firmama u blizini"
+              hint="Više ponuda za poređenje."
+              checked={(values.selectedCompanySlugs?.length ?? 0) === 0}
+              onChange={(e) =>
+                setValue("selectedCompanySlugs", e.target.checked ? [] : picked.map((p) => p.slug))
+              }
             />
           </div>
         ) : (

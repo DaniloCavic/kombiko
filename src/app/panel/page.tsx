@@ -28,6 +28,7 @@ async function loadDashboard(companyId: string) {
       subscription: { select: { status: true } },
       onboardingStep: true,
       rejectReason: true,
+      baseLat: true,
       ratingAvg: true,
       ratingCount: true,
       _count: { select: { vehicles: true } },
@@ -133,6 +134,19 @@ export default async function PanelHomePage() {
         <h1 className="text-2xl font-semibold">Zdravo, {firstName}</h1>
         <p className="text-muted-foreground">{active.companyName}</p>
       </div>
+
+      {company.baseLat === null && company.onboardingStep >= 2 ? (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">
+          <p className="font-semibold">Upišite adresu baze firme</p>
+          <p className="mt-1">
+            Klijenti sada traže firme na mapi i po udaljenosti. Dok ne upišete adresu gde stoje
+            kombiji, prikazujemo vas u centru grada.{" "}
+            <Link href="/panel/profil" className="text-brand font-medium underline">
+              Upiši adresu
+            </Link>
+          </p>
+        </div>
+      ) : null}
 
       {company.subscription?.status === "EXPIRED" ? (
         <div className="border-destructive/40 bg-destructive/5 rounded-xl border p-4 text-sm">

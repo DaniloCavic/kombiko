@@ -24,7 +24,7 @@ import {
   newCompanySchema,
 } from "@/lib/validation/company";
 import { normalizePhone } from "@/lib/validation/phone";
-import { hoursToJson } from "@/lib/working-hours";
+import { nearestCity } from "@/lib/coverage";
 import { createCompanyWithSubscription, notifyAdminIfReady } from "@/server/services/company";
 
 import { type ActionResult, GENERIC_ERROR, invalid } from "./types";
@@ -103,7 +103,6 @@ export async function saveCompanyBasics(
       logoUrl: d.logoKey,
       coverUrl: d.coverKey,
       description: d.description,
-      workingHours: hoursToJson(d.workingHours),
     },
   });
   if (options?.onboarding) await advanceOnboarding(companyId, 1);
@@ -111,7 +110,7 @@ export async function saveCompanyBasics(
   return { ok: true };
 }
 
-/** Onboarding korak 2 / profil: usluge, koliko daleko ide, vikend, šta prevozimo. */
+/** Onboarding korak 2 / profil: adresa baze, koliko daleko ide, usluge, šta prevozimo. */
 export async function saveCompanyServices(
   companyId: string,
   input: CompanyServicesInput,
@@ -136,6 +135,13 @@ export async function saveCompanyServices(
     };
   }
 
+  // Grad firme (za SEO stranice i spisak po gradu) = najbliži grad adresi baze.
+  const cities = await db.city.findMany({
+    where: { isActive: true },
+    select: { id: true, lat: true, lng: true },
+  });
+  const city = nearestCity({ lat: d.baseLat, lng: d.baseLng }, cities);
+
   await db.$transaction([
     db.companyService.deleteMany({ where: { companyId } }),
     db.companyService.createMany({
@@ -144,7 +150,10 @@ export async function saveCompanyServices(
     db.company.update({
       where: { id: companyId },
       data: {
-        worksWeekends: d.worksWeekends,
+        baseAddress: d.baseAddress,
+        baseLat: d.baseLat,
+        baseLng: d.baseLng,
+        ...(city ? { cityId: city.id } : {}),
         cargoCapabilities: [...new Set(d.cargoCapabilities)],
         serviceRadiusKm: d.serviceRadiusKm,
         otherServices: d.otherServices || null,
@@ -156,7 +165,7 @@ export async function saveCompanyServices(
   return { ok: true };
 }
 
-/** Profil: naziv, telefoni, email, grad, PIB, MB. */
+/** Profil: naziv, telefoni, email, PIB, MB (grad se određuje iz adrese baze). */
 export async function saveCompanyContact(
   companyId: string,
   input: CompanyContactInput,
@@ -165,9 +174,6 @@ export async function saveCompanyContact(
   const parsed = companyContactSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const d = parsed.data;
-  if (!(await db.city.findUnique({ where: { id: d.cityId }, select: { id: true } }))) {
-    return { ok: false, error: GENERIC_ERROR };
-  }
   await db.company.update({
     where: { id: companyId },
     data: {
@@ -175,7 +181,6 @@ export async function saveCompanyContact(
       phone: normalizePhone(d.phone)!,
       extraPhones: d.extraPhones.map((p) => normalizePhone(p)!),
       email: d.email.toLowerCase(),
-      cityId: d.cityId,
       pib: d.pib,
       mb: d.mb,
     },

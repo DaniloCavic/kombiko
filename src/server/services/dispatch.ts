@@ -3,6 +3,7 @@ import "server-only";
 import { createElement } from "react";
 
 import { requiredCapabilities } from "@/lib/cargo";
+import { companyBase } from "@/lib/coverage";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email/send";
 import { NewRequestCompanyEmail, NoMatchAdminEmail } from "@/lib/email/templates/request-flow";
@@ -54,6 +55,9 @@ export async function dispatchRequest(requestId: string): Promise<number> {
   let companyIds: string[];
   if (request.targetCompanyId) {
     companyIds = [request.targetCompanyId];
+  } else if (request.selectedCompanyIds.length) {
+    // Firme izabrane u pretrazi (provereno pri slanju upita).
+    companyIds = request.selectedCompanyIds;
   } else {
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
     const rows = await db.company.findMany({
@@ -64,6 +68,8 @@ export async function dispatchRequest(requestId: string): Promise<number> {
         cargoCapabilities: true,
         ratingAvg: true,
         ratingCount: true,
+        baseLat: true,
+        baseLng: true,
         city: { select: { lat: true, lng: true } },
         services: { select: { serviceTypeId: true } },
         subscription: { select: { status: true, planCode: true } },
@@ -77,7 +83,7 @@ export async function dispatchRequest(requestId: string): Promise<number> {
     });
     const candidates: MatchCandidate[] = rows.map((r) => ({
       id: r.id,
-      base: r.city,
+      base: companyBase(r),
       radiusKm: r.serviceRadiusKm,
       serviceIds: r.services.map((s) => s.serviceTypeId),
       capabilities: r.cargoCapabilities,

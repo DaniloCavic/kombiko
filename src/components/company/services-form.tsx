@@ -1,13 +1,15 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import dynamic from "next/dynamic";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
-import { CheckCard, ToggleRow } from "@/components/forms/controls";
+import { CheckCard } from "@/components/forms/controls";
 import { FormError, FormField } from "@/components/forms/form-field";
 import { applyServerErrors } from "@/components/forms/server-errors";
+import { AddressAutocomplete } from "@/components/request/address-autocomplete";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { CAPABILITIES } from "@/lib/cargo";
@@ -18,13 +20,19 @@ import { saveCompanyServices } from "@/server/actions/company";
 
 type Option = { id: string; name: string };
 
+const BaseMap = dynamic(() => import("@/components/map/base-map"), {
+  ssr: false,
+  loading: () => <div className="bg-muted h-64 animate-pulse rounded-lg" />,
+});
+
 function toggle(list: string[], id: string, on: boolean) {
   return on ? [...new Set([...list, id])] : list.filter((x) => x !== id);
 }
 
 export function ServicesForm({
   companyId,
-  baseCityName,
+  companyName,
+  cityCenter,
   services,
   suggested,
   initial,
@@ -32,7 +40,9 @@ export function ServicesForm({
   onSaved,
 }: {
   companyId: string;
-  baseCityName: string;
+  companyName: string;
+  /** Centar grada firme: predlozi adresa prvo oko njega. */
+  cityCenter: { lat: number; lng: number };
   services: Option[];
   suggested: string[];
   initial: CompanyServicesInput;
@@ -45,6 +55,7 @@ export function ServicesForm({
     register,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<CompanyServicesInput>({
     resolver: zodResolver(companyServicesSchema),
@@ -53,6 +64,10 @@ export function ServicesForm({
       ...initial,
       serviceIds: initial.serviceIds.length ? initial.serviceIds : services.map((s) => s.id),
     },
+  });
+  const [baseAddress, baseLat, baseLng, radius] = useWatch({
+    control,
+    name: ["baseAddress", "baseLat", "baseLng", "serviceRadiusKm"],
   });
 
   async function onSubmit(values: CompanyServicesInput) {
@@ -67,16 +82,48 @@ export function ServicesForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6" noValidate>
       <fieldset className="grid gap-2">
+        <legend className="mb-1 text-sm font-medium">Adresa baze</legend>
+        <p className="text-muted-foreground text-sm">
+          Gde stoje vaši kombiji. Klijenti vide vašu firmu na mapi na ovom mestu, a krug rada i
+          udaljenost računaju se odavde. Počnite da kucate i izaberite adresu iz liste.
+        </p>
+        <AddressAutocomplete
+          id="baseAddress"
+          value={{ address: baseAddress ?? "", lat: baseLat ?? null, lng: baseLng ?? null }}
+          near={cityCenter}
+          invalid={!!(errors.baseAddress || errors.baseLat)}
+          onChange={(v) => {
+            setValue("baseAddress", v.address, { shouldDirty: true });
+            setValue("baseLat", v.lat ?? (undefined as unknown as number), { shouldDirty: true });
+            setValue("baseLng", v.lng ?? (undefined as unknown as number), { shouldDirty: true });
+          }}
+        />
+        {errors.baseAddress || errors.baseLat ? (
+          <p className="text-destructive text-sm">
+            {errors.baseAddress?.message ?? "Izaberite adresu iz liste predloga."}
+          </p>
+        ) : null}
+        {typeof baseLat === "number" && typeof baseLng === "number" ? (
+          <BaseMap
+            point={{ lat: baseLat, lng: baseLng }}
+            name={companyName}
+            radiusKm={radius ?? null}
+          />
+        ) : null}
+      </fieldset>
+
+      <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">Koliko daleko idete?</legend>
         <p className="text-muted-foreground text-sm">
-          Od sedišta ({baseCityName}). Upit stiže ako je preuzimanje ili dostava u ovom krugu – npr.
-          selidba iz vašeg grada do bilo kog mesta u Srbiji. Vi odlučujete da li šaljete ponudu.
+          Od adrese baze. Upit stiže ako je preuzimanje ili dostava u ovom krugu – npr. selidba iz
+          vašeg kraja do bilo kog mesta u Srbiji. Vi odlučujete da li šaljete ponudu. Što veći krug,
+          to više upita.
         </p>
         <Controller
           control={control}
           name="serviceRadiusKm"
           render={({ field }) => (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {RADIUS_OPTIONS.map((o) => (
                 <button
                   key={String(o.value)}
@@ -128,8 +175,6 @@ export function ServicesForm({
       >
         <Textarea id="otherServices" rows={2} maxLength={300} {...register("otherServices")} />
       </FormField>
-
-      <ToggleRow label="Radimo i vikendom" hint="Subota i nedelja" {...register("worksWeekends")} />
 
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">Šta još prevozimo</legend>

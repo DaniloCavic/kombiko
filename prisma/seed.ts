@@ -204,7 +204,7 @@ type DemoCompany = {
   phone: string;
   description: string;
   services: string[];
-  worksWeekends: boolean;
+  base: { address: string; lat: number; lng: number };
   status: "ACTIVE" | "PENDING";
   isVerified: boolean;
   subscription: { planCode: "BASIC" | "PRO"; status: "TRIAL" | "ACTIVE" | "GRACE" | "EXPIRED" };
@@ -227,7 +227,7 @@ const demoCompanies: DemoCompany[] = [
     phone: "+381641110001",
     description: "Selidbe stanova i kancelarija po celom Beogradu, sa radnicima i ambalažom.",
     services: ["selidba-stana", "prevoz-namestaja", "prevoz-robe"],
-    worksWeekends: true,
+    base: { address: "Bulevar kralja Aleksandra 100, Beograd", lat: 44.8017, lng: 20.4789 },
     status: "ACTIVE",
     isVerified: true,
     subscription: { planCode: "PRO", status: "ACTIVE" },
@@ -245,7 +245,7 @@ const demoCompanies: DemoCompany[] = [
     phone: "+381641110002",
     description: "Prevoz nameštaja i robe, Zemun, Novi Beograd i okolina.",
     services: ["prevoz-namestaja", "prevoz-robe", "odnosenje-na-deponiju"],
-    worksWeekends: false,
+    base: { address: "Glavna 20, Zemun, Beograd", lat: 44.8436, lng: 20.4108 },
     status: "ACTIVE",
     isVerified: false,
     subscription: { planCode: "BASIC", status: "ACTIVE" },
@@ -260,7 +260,7 @@ const demoCompanies: DemoCompany[] = [
     phone: "+381641110003",
     description: "Porodična firma, 15 godina iskustva u selidbama.",
     services: ["selidba-stana", "prevoz-robe", "ostalo"],
-    worksWeekends: true,
+    base: { address: "Vojvode Stepe 250, Voždovac, Beograd", lat: 44.7622, lng: 20.4785 },
     status: "ACTIVE",
     isVerified: true,
     subscription: { planCode: "PRO", status: "TRIAL" },
@@ -275,7 +275,7 @@ const demoCompanies: DemoCompany[] = [
     phone: "+381641110004",
     description: "Kombi prevoz u Novom Sadu i Vojvodini.",
     services: ["prevoz-namestaja", "prevoz-robe", "selidba-stana"],
-    worksWeekends: true,
+    base: { address: "Bulevar oslobođenja 50, Novi Sad", lat: 45.255, lng: 19.842 },
     status: "ACTIVE",
     isVerified: true,
     subscription: { planCode: "PRO", status: "ACTIVE" },
@@ -293,7 +293,7 @@ const demoCompanies: DemoCompany[] = [
     phone: "+381641110005",
     description: "Selidbe studenata i porodica, brzo i povoljno.",
     services: ["selidba-stana", "odnosenje-na-deponiju"],
-    worksWeekends: false,
+    base: { address: "Narodnog fronta 30, Novi Sad", lat: 45.242, lng: 19.838 },
     status: "ACTIVE",
     isVerified: false,
     subscription: { planCode: "BASIC", status: "GRACE" },
@@ -308,7 +308,7 @@ const demoCompanies: DemoCompany[] = [
     phone: "+381641110006",
     description: "Nova firma, čeka odobrenje.",
     services: ["prevoz-robe", "prevoz-namestaja"],
-    worksWeekends: true,
+    base: { address: "Preradovićeva 5, Petrovaradin", lat: 45.25, lng: 19.878 },
     status: "PENDING",
     isVerified: false,
     subscription: { planCode: "PRO", status: "TRIAL" },
@@ -330,7 +330,20 @@ async function seedDemo() {
   );
 
   for (const [index, demo] of demoCompanies.entries()) {
-    if (await db.company.findUnique({ where: { slug: demo.slug } })) continue;
+    const existing = await db.company.findUnique({
+      where: { slug: demo.slug },
+      select: { baseLat: true },
+    });
+    if (existing) {
+      // Demo firme napravljene pre adrese baze (4.12.2026.) dobijaju je ovde.
+      if (existing.baseLat === null) {
+        await db.company.update({
+          where: { slug: demo.slug },
+          data: { baseAddress: demo.base.address, baseLat: demo.base.lat, baseLng: demo.base.lng },
+        });
+      }
+      continue;
+    }
 
     const city = cityBySlug[demo.city];
     const ownerEmail = `vlasnik${index + 1}@demo.kombiko.rs`;
@@ -354,22 +367,15 @@ async function seedDemo() {
         cityId: city.id,
         status: demo.status,
         isVerified: demo.isVerified,
-        worksWeekends: demo.worksWeekends,
-        workingHours: {
-          mon: ["08:00", "20:00"],
-          tue: ["08:00", "20:00"],
-          wed: ["08:00", "20:00"],
-          thu: ["08:00", "20:00"],
-          fri: ["08:00", "20:00"],
-          sat: demo.worksWeekends ? ["09:00", "17:00"] : null,
-          sun: null,
-        },
+        baseAddress: demo.base.address,
+        baseLat: demo.base.lat,
+        baseLng: demo.base.lng,
         ratingAvg: demo.rating[0],
         ratingCount: demo.rating[1],
         onboardingStep: 4,
         cargoCapabilities: index % 2 === 0 ? ["heavy", "covered"] : ["covered"],
         members: { create: { userId: owner.id, role: "OWNER" } },
-        serviceRadiusKm: index % 3 === 0 ? null : 100,
+        serviceRadiusKm: index % 3 === 0 ? null : 150,
         services: {
           create: demo.services.map((slug) => ({ serviceTypeId: serviceBySlug[slug].id })),
         },

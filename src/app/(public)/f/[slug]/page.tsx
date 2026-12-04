@@ -1,21 +1,21 @@
-import { BadgeCheck, Clock, MapPin, Star, Truck } from "lucide-react";
+import { BadgeCheck, MapPin, Star, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
 import { notFound } from "next/navigation";
 
+import { BaseMapLazy } from "@/components/map/base-map-lazy";
 import { ReliabilityList, ReviewItem } from "@/components/reviews/reliability";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { capabilityLabel } from "@/lib/cargo";
-import { radiusLabel } from "@/lib/coverage";
+import { companyBase, radiusLabel } from "@/lib/coverage";
 import { db } from "@/lib/db";
 import { publicFileUrl } from "@/lib/files";
 import { formatRsd, plural } from "@/lib/format";
 import { getCompanyAccess, getCurrentUser } from "@/lib/permissions";
 import { hasFeature, isSubscriptionLive } from "@/lib/plans";
 import { VEHICLE_BODY_TYPES } from "@/lib/validation/vehicle";
-import { summarizeHours } from "@/lib/working-hours";
 import { getPublicCompany } from "@/server/queries/public-company";
 import { reliabilityFor } from "@/server/services/reputation";
 
@@ -60,7 +60,7 @@ export default async function CompanyProfilePage({ params }: Props) {
     .map((s) => s.serviceType)
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((s) => s.name);
-  const hours = summarizeHours(company.workingHours);
+  const base = companyBase(company);
   const maxPayload = Math.max(0, ...company.vehicles.map((v) => v.payloadKg));
   const pl = company.priceList;
 
@@ -118,7 +118,6 @@ export default async function CompanyProfilePage({ params }: Props) {
                 </Badge>
               ) : null}
               {featured ? <Badge>Preporučeno</Badge> : null}
-              {company.worksWeekends ? <Badge variant="outline">Radi vikendom</Badge> : null}
             </div>
           </div>
           <div className="sm:pt-3">
@@ -272,11 +271,18 @@ export default async function CompanyProfilePage({ params }: Props) {
                   {company.otherServices ? `. ${company.otherServices}` : ""}
                 </p>
               </div>
-              <div>
+              <div className="grid gap-2">
                 <h2 className="font-semibold">Oblast rada</h2>
                 <p className="text-muted-foreground">
                   {radiusLabel(company.serviceRadiusKm, company.city.name)}
                 </p>
+                {company.baseLat !== null ? (
+                  <BaseMapLazy
+                    point={base}
+                    name={company.name}
+                    radiusKm={company.serviceRadiusKm}
+                  />
+                ) : null}
               </div>
               {company.cargoCapabilities.length ? (
                 <div>
@@ -292,19 +298,6 @@ export default async function CompanyProfilePage({ params }: Props) {
                   <p className="text-muted-foreground">{maxPayload.toLocaleString("sr-RS")} kg</p>
                 </div>
               ) : null}
-              <div>
-                <h2 className="flex items-center gap-1 font-semibold">
-                  <Clock className="size-4" aria-hidden /> Radno vreme
-                </h2>
-                <dl className="text-muted-foreground mt-1 grid grid-cols-[auto_1fr] gap-x-3">
-                  {hours.map((h) => (
-                    <div key={h.label} className="contents">
-                      <dt>{h.label}</dt>
-                      <dd>{h.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
             </section>
           </aside>
         </div>

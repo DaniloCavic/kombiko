@@ -20,7 +20,8 @@ export function OnboardingWizard(props: {
   step: number;
   completed: number;
   hasVehicle: boolean;
-  baseCityName: string;
+  companyName: string;
+  cityCenter: { lat: number; lng: number };
   catalog: {
     services: { id: string; name: string }[];
   };
@@ -95,7 +96,8 @@ export function OnboardingWizard(props: {
           <ServicesForm
             companyId={props.companyId}
             services={props.catalog.services}
-            baseCityName={props.baseCityName}
+            companyName={props.companyName}
+            cityCenter={props.cityCenter}
             suggested={props.suggested}
             initial={props.services}
             onboarding

@@ -5,7 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { headers } from "next/headers";
 import { createElement } from "react";
 
-import { coversAny } from "@/lib/coverage";
+import { companyBase, coversAny } from "@/lib/coverage";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email/send";
 import { RequestReceivedEmail } from "@/lib/email/templates/request-received";
@@ -122,6 +122,8 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
       select: {
         id: true,
         serviceRadiusKm: true,
+        baseLat: true,
+        baseLng: true,
         city: { select: { lat: true, lng: true } },
         priceList: true,
       },
@@ -132,13 +134,37 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
         error: "Izabrana firma trenutno ne prima upite. Pošaljite upit firmama u blizini.",
       };
     }
-    if (!coversAny({ base: company.city, radiusKm: company.serviceRadiusKm }, points)) {
+    if (!coversAny({ base: companyBase(company), radiusKm: company.serviceRadiusKm }, points)) {
       return {
         ok: false,
         error: "Izabrana firma ne radi na ovoj relaciji. Pošaljite upit firmama u blizini.",
       };
     }
     target = { id: company.id, priceList: company.priceList };
+  }
+  // Upit za firme izabrane u pretrazi: ostaju samo one koje primaju upite i pokrivaju relaciju.
+  let selectedIds: string[] = [];
+  if (!target && d.selectedCompanySlugs.length) {
+    const picked = await db.company.findMany({
+      where: { slug: { in: d.selectedCompanySlugs }, ...liveCompanyWhere },
+      select: {
+        id: true,
+        serviceRadiusKm: true,
+        baseLat: true,
+        baseLng: true,
+        city: { select: { lat: true, lng: true } },
+      },
+    });
+    selectedIds = picked
+      .filter((c) => coversAny({ base: companyBase(c), radiusKm: c.serviceRadiusKm }, points))
+      .map((c) => c.id);
+    if (selectedIds.length === 0) {
+      return {
+        ok: false,
+        error:
+          "Izabrane firme ne rade na ovoj relaciji. Pošaljite upit svim firmama u blizini (korak „Slanje“).",
+      };
+    }
   }
   const route = await routeDistanceKm(points);
   const outside = allWithinRadius(points, center, city.radiusKm)
@@ -193,6 +219,7 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
         estimateMin: range.min,
         estimateMax: range.max,
         targetCompanyId: target?.id ?? null,
+        selectedCompanyIds: selectedIds,
         consentAt: new Date(),
         ipHash: createHash("sha256").update(`${ip}|${secret}`).digest("hex").slice(0, 32),
         addresses: {
