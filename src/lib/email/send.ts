@@ -59,11 +59,17 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
         `  Za: ${to}\n  Naslov: ${subject}\n  Šablon: ${template}\n\n${text}\n`,
     );
   } else {
-    try {
-      const result = await resend.emails.send({ from: emailFrom(), to, subject, html, text });
-      if (result.error) error = `${result.error.name}: ${result.error.message}`;
-    } catch (e) {
-      error = e instanceof Error ? e.message : String(e);
+    // Resend dozvoljava nekoliko zahteva u sekundi; kod „rate limit“ greške sačekaj i pokušaj ponovo.
+    for (let attempt = 0; attempt < 4; attempt++) {
+      error = null;
+      try {
+        const result = await resend.emails.send({ from: emailFrom(), to, subject, html, text });
+        if (result.error) error = `${result.error.name}: ${result.error.message}`;
+      } catch (e) {
+        error = e instanceof Error ? e.message : String(e);
+      }
+      if (!error || !/rate.?limit|too many/i.test(error)) break;
+      await new Promise((r) => setTimeout(r, 700 * (attempt + 1)));
     }
   }
 
