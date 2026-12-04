@@ -21,6 +21,8 @@ const LIVE_STATUSES = ["TRIAL", "ACTIVE", "GRACE"] as const;
 export const liveCompanyWhere = {
   status: "ACTIVE" as const,
   subscription: { status: { in: [...LIVE_STATUSES] } },
+  // Bez bar jednog aktivnog kombija sa tablicama firma ne dobija upite (5B1).
+  vehicles: { some: { isActive: true, plateKey: { not: null } } },
 };
 
 type PricedCompany = CoverageCompany & { priceList: PriceList };

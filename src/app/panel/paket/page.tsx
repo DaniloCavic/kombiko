@@ -2,11 +2,12 @@ import { FileText } from "lucide-react";
 import type { Metadata } from "next";
 
 import { PlanPicker } from "@/components/billing/plan-picker";
+import { TopUp } from "@/components/billing/top-up";
 import { SubscriptionStatusCard } from "@/components/billing/subscription-status";
 import { db } from "@/lib/db";
 import { formatDate, formatRsd } from "@/lib/format";
 import { requireActiveCompany } from "@/lib/permissions";
-import { PLAN_LABELS, type PlanCode } from "@/lib/plans";
+import { daysUntil, PLAN_LABELS, type PlanCode, vehicleLimit } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 import { subscriptionView } from "@/server/services/billing";
 
@@ -33,7 +34,7 @@ const STATUS_TEXT = { ISSUED: "Čeka uplatu", PAID: "Plaćen", CANCELLED: "Poni�
 export default async function PlanPage() {
   const { company } = await requireActiveCompany("/panel/paket");
   const companyId = company.companyId;
-  const [view, plans, invoices] = await Promise.all([
+  const [view, plans, invoices, waitingVehicles] = await Promise.all([
     subscriptionView(companyId),
     db.plan.findMany({
       where: { isActive: true },
@@ -52,35 +53,83 @@ export default async function PlanPage() {
         amountRsd: true,
         months: true,
         planCode: true,
+        topUpDays: true,
         createdAt: true,
       },
     }),
+    // Kombiji sačuvani kao neaktivni jer u paketu nije bilo mesta – čekaju doplatu.
+    db.vehicle.count({ where: { companyId, isActive: false, plateKey: { not: null } } }),
   ]);
   if (!view) return <p>Firma nema pretplatu. Javite nam se.</p>;
-  const pending = invoices.find((i) => i.kind === "PROFORMA" && i.status === "ISSUED");
+  const pendingAll = invoices.filter((i) => i.kind === "PROFORMA" && i.status === "ISSUED");
+  const pending = pendingAll.find((i) => i.topUpDays === null);
+  const limit = vehicleLimit(view.state, view.billedVehicleCount);
+  const unpaid = limit === null ? 0 : Math.max(0, view.activeVehicles - limit);
+  const planPrice = plans.find((p) => p.code === view.planCode)?.pricePerVehicleRsd ?? 0;
+  const topUpDays =
+    view.state.status === "ACTIVE" && view.currentPeriodEnd
+      ? daysUntil(view.currentPeriodEnd, new Date())
+      : null;
 
   return (
     <div className="grid gap-6">
       <h1 className="text-2xl font-semibold">Paket</h1>
       <SubscriptionStatusCard view={view} />
 
-      {pending ? (
-        <section className="grid gap-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">
+      {pendingAll.map((p) => (
+        <section
+          key={p.id}
+          className="grid gap-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm"
+        >
           <p className="font-semibold">
-            Predračun {pending.number} čeka uplatu ({formatRsd(pending.amountRsd)})
+            {p.topUpDays !== null ? "Doplata za kombije" : "Predračun"} {p.number} čeka uplatu (
+            {formatRsd(p.amountRsd)})
           </p>
           <p>
-            Uplatite po predračunu (IPS QR kod možete skenirati u m-banking aplikaciji). Paket se
-            produžava kad uplata stigne, obično za 1–2 radna dana.
+            Uplatite po predračunu (IPS QR kod možete skenirati u m-banking aplikaciji).{" "}
+            {p.topUpDays !== null
+              ? "Kad uplata stigne, javljamo vam emailom i možete da uključite kombi."
+              : "Paket se produžava kad uplata stigne, obično za 1–2 radna dana."}
           </p>
           <a
-            href={`/api/pdf/predracun/${pending.id}`}
+            href={`/api/pdf/predracun/${p.id}`}
             target="_blank"
             rel="noreferrer"
             className="text-brand inline-flex w-fit items-center gap-1 font-medium underline"
           >
             <FileText className="size-4" aria-hidden /> Otvori predračun
           </a>
+        </section>
+      ))}
+
+      {topUpDays !== null && limit !== null ? (
+        <section
+          className={cn(
+            "grid gap-3 rounded-xl border p-4",
+            unpaid > 0 || waitingVehicles > 0 ? "border-amber-300 bg-amber-50" : "bg-card",
+          )}
+        >
+          <h2 className="text-lg font-semibold">Dodatni kombiji</h2>
+          <p className="text-sm">
+            Plaćeno je <b>{limit}</b> {limit === 1 ? "mesto" : "mesta"} za kombije, aktivno je{" "}
+            <b>{view.activeVehicles}</b>.
+            {unpaid > 0
+              ? ` ${unpaid} ${unpaid === 1 ? "kombi nije plaćen" : "kombija nisu plaćena"} – dok se ne doplate ili isključe, ne možete da šaljete ponude.`
+              : waitingVehicles > 0
+                ? ` ${waitingVehicles} ${waitingVehicles === 1 ? "kombi čeka" : "kombija čeka"} doplatu (sačuvani su kao neaktivni).`
+                : ""}
+          </p>
+          <p className="text-muted-foreground text-sm">
+            Novi kombi usred perioda doplaćujete samo za dane do kraja perioda ({topUpDays}{" "}
+            {topUpDays === 1 ? "dan" : "dana"}, do {formatDate(view.currentPeriodEnd!)}). Od
+            sledećeg perioda svi kombiji se plaćaju zajedno, jednim predračunom.
+          </p>
+          <TopUp
+            companyId={companyId}
+            pricePerVehicleRsd={planPrice}
+            days={topUpDays}
+            defaultVehicles={Math.max(1, unpaid, waitingVehicles)}
+          />
         </section>
       ) : null}
 
@@ -123,7 +172,9 @@ export default async function PlanPage() {
                       {i.kind === "PROFORMA" ? "Predračun" : "Račun"} {i.number}
                     </b>{" "}
                     <span className="text-muted-foreground">
-                      · {PLAN_LABELS[i.planCode]}, {i.months} mes. · {formatDate(i.createdAt)}
+                      · {PLAN_LABELS[i.planCode]},{" "}
+                      {i.topUpDays !== null ? `doplata ${i.topUpDays} d.` : `${i.months} mes.`} ·{" "}
+                      {formatDate(i.createdAt)}
                     </span>
                   </span>
                   <span className="flex items-center gap-2">

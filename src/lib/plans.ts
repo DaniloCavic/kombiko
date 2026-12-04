@@ -196,3 +196,25 @@ export function extendByDays(
     ? { trialEndsAt: sub.trialEndsAt, currentPeriodEnd: next }
     : { trialEndsAt: next, currentPeriodEnd: null };
 }
+
+/**
+ * Koliko kombija sme da bude aktivno (doplata za kombije, odluka 4.12.2026.):
+ * u plaćenom periodu onoliko koliko je plaćeno; u probnom periodu bez ograničenja.
+ * Posle isteka novi predračun obuhvata sve aktivne kombije, pa ni tada nema ograničenja.
+ */
+export function vehicleLimit(
+  state: Pick<SubscriptionState, "status">,
+  billedVehicleCount: number,
+): number | null {
+  return state.status === "ACTIVE" ? Math.max(1, billedVehicleCount) : null;
+}
+
+/** Dana do kraja plaćenog perioda (zaokruženo naviše, najmanje 1). */
+export function daysUntil(end: Date, now: Date): number {
+  return Math.max(1, Math.ceil((end.getTime() - now.getTime()) / DAY_MS));
+}
+
+/** Doplata za dodatne kombije do kraja perioda: kombiji × cena × dana / 30, zaokruženo na dinar. */
+export function topUpRsd(extraVehicles: number, pricePerVehicleRsd: number, days: number): number {
+  return Math.round((extraVehicles * pricePerVehicleRsd * days) / 30);
+}

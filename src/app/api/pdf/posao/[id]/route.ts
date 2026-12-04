@@ -6,7 +6,7 @@ import { jobAddresses } from "@/lib/jobs";
 import { addressDetailParts } from "@/lib/request-address";
 import { DeliveryNote, type DeliveryNoteData } from "@/lib/pdf/delivery-note";
 import { pdfResponse } from "@/lib/pdf/render";
-import { getCurrentUser } from "@/lib/permissions";
+import { assignedDriver, getCurrentUser, staffMembers } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,10 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (!user) return new Response("Unauthorized", { status: 401 });
   const { id } = await params;
   const job = await db.job.findFirst({
-    where: { id, company: { members: { some: { userId: user.id } } } },
+    where: {
+      id,
+      OR: [{ company: { members: staffMembers(user.id) } }, { driver: assignedDriver(user.id) }],
+    },
     include: {
       company: {
         select: {

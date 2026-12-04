@@ -68,12 +68,19 @@ export function VehicleForm({
 
   async function onSubmit(values: VehicleOutput) {
     setFormError(null);
-    const payload = { ...values, plate: values.plate ?? "" };
+    const payload = values;
     const result = vehicleId
       ? await updateVehicle(companyId, vehicleId, payload)
       : await createVehicle(companyId, payload, { onboarding });
     const err = applyServerErrors(result, setError);
     if (err) return setFormError(err);
+    if (result.ok && result.data?.needsTopUp) {
+      toast.warning(
+        "Kombi je sačuvan kao neaktivan: u plaćenom paketu su svi kombiji zauzeti. Doplatite ga na stranici Paket.",
+        { duration: 10000 },
+      );
+      return router.push("/panel/paket");
+    }
     toast.success(vehicleId ? "Vozilo je sačuvano." : "Vozilo je dodato.");
     if (onSaved) onSaved();
     else router.push("/panel/vozila");
@@ -104,9 +111,9 @@ export function VehicleForm({
         </FormField>
         <FormField
           id="plate"
-          label="Tablice (opciono)"
+          label="Tablice"
           error={errors.plate?.message}
-          hint="Ne prikazuju se javno."
+          hint="Jedne tablice = jedan kombi na Kombiku. Klijent ih vidi tek kad mu dodelite kombi."
         >
           <Input id="plate" autoCapitalize="characters" {...register("plate")} />
         </FormField>
@@ -213,7 +220,7 @@ export function VehicleForm({
         <ToggleRow label="Hladnjača" {...register("isRefrigerated")} />
         <ToggleRow
           label="Aktivno"
-          hint="Samo aktivna vozila se naplaćuju i prikazuju na profilu."
+          hint="Samo aktivna vozila rade, naplaćuju se i prikazuju na profilu."
           {...register("isActive")}
         />
       </div>

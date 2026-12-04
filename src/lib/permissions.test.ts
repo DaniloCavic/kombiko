@@ -99,7 +99,7 @@ describe("requireAdmin", () => {
 describe("requireCompanyMember", () => {
   it("propušta člana firme i vraća ulogu", async () => {
     mocks.getSession.mockResolvedValue(sessionFor({}));
-    mocks.memberFindUnique.mockResolvedValue({ role: "OWNER" });
+    mocks.memberFindUnique.mockResolvedValue({ role: "OWNER", isActive: true });
     await expect(requireCompanyMember("c1")).resolves.toMatchObject({ role: "OWNER" });
     expect(mocks.memberFindUnique).toHaveBeenCalledWith(
       expect.objectContaining({ where: { companyId_userId: { companyId: "c1", userId: "u1" } } }),
@@ -120,8 +120,20 @@ describe("requireCompanyMember", () => {
 
   it("pogrešna uloga → 404", async () => {
     mocks.getSession.mockResolvedValue(sessionFor({}));
-    mocks.memberFindUnique.mockResolvedValue({ role: "DISPATCHER" });
+    mocks.memberFindUnique.mockResolvedValue({ role: "DISPATCHER", isActive: true });
     await expect(requireCompanyMember("c1", { roles: ["OWNER"] })).rejects.toThrow("NOT_FOUND");
+  });
+
+  it("vozač nije član panela → 404", async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({}));
+    mocks.memberFindUnique.mockResolvedValue({ role: "DRIVER", isActive: true });
+    await expect(requireCompanyMember("c1")).rejects.toThrow("NOT_FOUND");
+  });
+
+  it("deaktiviran član → 404", async () => {
+    mocks.getSession.mockResolvedValue(sessionFor({}));
+    mocks.memberFindUnique.mockResolvedValue({ role: "OWNER", isActive: false });
+    await expect(requireCompanyMember("c1")).rejects.toThrow("NOT_FOUND");
   });
 
   it("admin ima pristup svakoj firmi", async () => {

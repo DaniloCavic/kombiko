@@ -6,7 +6,7 @@ import { ipsQrPayload } from "@/lib/payments";
 import { PLAN_LABELS } from "@/lib/plans";
 import { InvoiceDoc } from "@/lib/pdf/invoice";
 import { pdfResponse } from "@/lib/pdf/render";
-import { getCurrentUser } from "@/lib/permissions";
+import { getCurrentUser, staffMembers } from "@/lib/permissions";
 import { getPaymentAccount } from "@/server/services/billing";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const invoice = await db.invoice.findFirst({
     where: {
       id,
-      ...(user.role === "ADMIN" ? {} : { company: { members: { some: { userId: user.id } } } }),
+      ...(user.role === "ADMIN" ? {} : { company: { members: staffMembers(user.id) } }),
     },
     include: {
       company: {
@@ -44,7 +44,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           account: platform.accountNumber,
           recipient: `${platform.recipientName}, ${platform.recipientAddress}`,
           amountRsd: invoice.amountRsd,
-          purpose: `Kombiko ${planName} ${invoice.number}`,
+          purpose: `Kombiko ${planName}${invoice.topUpDays !== null ? " doplata" : ""} ${invoice.number}`,
           reference: invoice.referenceNumber,
         })
       : null;
@@ -66,6 +66,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         planName,
         vehicleCount: invoice.vehicleCount,
         months: invoice.months,
+        topUpDays: invoice.topUpDays,
         pricePerVehicleRsd: invoice.pricePerVehicleRsd,
         amountRsd: invoice.amountRsd,
         reference: invoice.referenceNumber,

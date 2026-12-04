@@ -49,7 +49,11 @@ export async function confirmPayment(proformaId: string): Promise<ActionResult> 
         });
         const sub = proforma?.company.subscription;
         if (!proforma || !sub) return null;
-        const periodEnd = extendPeriodEnd(sub, proforma.months, now);
+        const isTopUp = proforma.topUpDays !== null;
+        // Doplata ne produžava period, samo dodaje plaćena mesta za kombije.
+        const periodEnd = isTopUp
+          ? (sub.currentPeriodEnd ?? proforma.periodEnd ?? now)
+          : extendPeriodEnd(sub, proforma.months, now);
         // Uslovno ažuriranje: dva klika istovremeno ne mogu dvaput da produže paket.
         const claimed = await tx.invoice.updateMany({
           where: { id: proforma.id, status: "ISSUED" },
@@ -70,10 +74,18 @@ export async function confirmPayment(proformaId: string): Promise<ActionResult> 
             referenceNumber: referenceFromNumber(number),
             proformaId: proforma.id,
             periodEnd,
+            topUpDays: proforma.topUpDays,
             status: "PAID",
             paidAt: now,
           },
         });
+        if (isTopUp) {
+          await tx.subscription.update({
+            where: { id: sub.id },
+            data: { billedVehicleCount: { increment: proforma.vehicleCount } },
+          });
+          return { proforma, periodEnd, isTopUp };
+        }
         const state = getSubscriptionState(
           { status: "ACTIVE", trialEndsAt: sub.trialEndsAt, currentPeriodEnd: periodEnd },
           now,
@@ -90,7 +102,7 @@ export async function confirmPayment(proformaId: string): Promise<ActionResult> 
             lastReminderDays: null,
           },
         });
-        return { proforma, periodEnd };
+        return { proforma, periodEnd, isTopUp };
       });
       if (!done) return { ok: false, error: "Predračun je već potvrđen ili poništen." };
 
@@ -101,6 +113,7 @@ export async function confirmPayment(proformaId: string): Promise<ActionResult> 
         entityId: done.proforma.id,
         once: true,
         react: createElement(PaymentConfirmedEmail, {
+          topUpVehicles: done.isTopUp ? done.proforma.vehicleCount : null,
           planName: PLAN_LABELS[done.proforma.planCode],
           periodEndText: formatDate(done.periodEnd),
           amountText: formatRsd(done.proforma.amountRsd),

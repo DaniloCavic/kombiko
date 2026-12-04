@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { IMAGE_EXTENSIONS } from "@/lib/files";
-import { getCurrentUser } from "@/lib/permissions";
+import { assignedDriver, getCurrentUser, staffMembers } from "@/lib/permissions";
 import { readLocalObject, signedReadUrl } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ photoId
         ? {}
         : {
             request: {
-              recipients: { some: { company: { members: { some: { userId: user.id } } } } },
+              OR: [
+                { recipients: { some: { company: { members: staffMembers(user.id) } } } },
+                // Vozač vidi slike upita za posao koji mu je dodeljen (stepenice, krupne stvari).
+                { job: { driver: assignedDriver(user.id) } },
+              ],
             },
           }),
     },

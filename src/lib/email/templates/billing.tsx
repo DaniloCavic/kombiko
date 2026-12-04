@@ -22,8 +22,33 @@ export function ProformaIssuedEmail(
 
 /** A3: uplata je potvrđena – paket je produžen. */
 export function PaymentConfirmedEmail(
-  p: Base & { planName: string; periodEndText: string; amountText: string; url: string },
+  p: Base & {
+    planName: string;
+    periodEndText: string;
+    amountText: string;
+    url: string;
+    /** Doplata za dodatne kombije (broj kombija) ili null za redovan paket. */
+    topUpVehicles?: number | null;
+  },
 ) {
+  if (p.topUpVehicles) {
+    return (
+      <EmailLayout preview="Doplata je stigla – možete da uključite kombi" appUrl={p.appUrl}>
+        <EmailText>
+          Hvala, doplata od <strong>{p.amountText}</strong> je stigla. Plaćeno je još{" "}
+          <strong>
+            {p.topUpVehicles} {p.topUpVehicles === 1 ? "mesto za kombi" : "mesta za kombije"}
+          </strong>{" "}
+          do {p.periodEndText}
+        </EmailText>
+        <EmailText>
+          Uključite kombi na stranici Vozila (Aktivno). Od sledećeg perioda plaćate sve kombije
+          zajedno, jednim predračunom.
+        </EmailText>
+        <EmailButton href={`${p.appUrl}/panel/vozila`}>Otvori vozila</EmailButton>
+      </EmailLayout>
+    );
+  }
   return (
     <EmailLayout preview={`Uplata je stigla – paket važi do ${p.periodEndText}`} appUrl={p.appUrl}>
       <EmailText>

@@ -1,6 +1,6 @@
 import { IMAGE_EXTENSIONS } from "@/lib/files";
 import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/permissions";
+import { getCurrentUser, staffMembers } from "@/lib/permissions";
 import { readLocalObject, signedReadUrl } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ key: st
 
   if (user.role !== "ADMIN") {
     const allowed = await db.review.findFirst({
-      where: { damagePhotoKeys: { has: key }, company: { members: { some: { userId: user.id } } } },
+      where: { damagePhotoKeys: { has: key }, company: { members: staffMembers(user.id) } },
       select: { id: true },
     });
     if (!allowed) return new Response("Not found", { status: 404 });
