@@ -49,7 +49,8 @@ src/
   app/
     (public)/          # /, /prevoz/[grad]/[usluga], /f/[slug], /zatrazi-ponudu, /prazne-ture, /upit/[token], /ocena/[token], info stranice
     (auth)/            # /prijava, /registracija, /zaboravljena-lozinka
-    panel/             # panel firme
+    panel/             # panel firme (vlasnik, dispečer)
+    vozac/             # ekran vozača: samo njegovi poslovi (requireDriver)
     admin/             # admin panel
     api/               # upload, cron, health, auth
   components/          # ui/ (shadcn), forms/, layout/

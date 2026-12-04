@@ -116,7 +116,9 @@ export default async function PlanPage() {
             {unpaid > 0
               ? ` ${unpaid} ${unpaid === 1 ? "kombi nije plaćen" : "kombija nisu plaćena"} – dok se ne doplate ili isključe, ne možete da šaljete ponude.`
               : waitingVehicles > 0
-                ? ` ${waitingVehicles} ${waitingVehicles === 1 ? "kombi čeka" : "kombija čeka"} doplatu (sačuvani su kao neaktivni).`
+                ? waitingVehicles === 1
+                  ? " 1 kombi čeka doplatu (sačuvan je kao neaktivan)."
+                  : ` ${waitingVehicles} kombija čeka doplatu (sačuvani su kao neaktivni).`
                 : ""}
           </p>
           <p className="text-muted-foreground text-sm">

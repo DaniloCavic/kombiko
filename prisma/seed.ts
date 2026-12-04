@@ -13,6 +13,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "better-auth/crypto";
 
 import { Prisma, PrismaClient } from "../src/generated/prisma/client";
+import { plateKey } from "../src/lib/plates";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL nije postavljen.");
@@ -376,6 +377,7 @@ async function seedDemo() {
           create: demo.vehicles.map((vehicle, i) => ({
             ...vehicle,
             plate: `${demo.city === "beograd" ? "BG" : "NS"}-${100 + index}${i}-AA`,
+            plateKey: plateKey(`${demo.city === "beograd" ? "BG" : "NS"}${100 + index}${i}AA`),
             documents: {
               create: [
                 { type: "REGISTRATION", expiresAt: new Date(now + (20 + i * 90) * DAY) },
@@ -418,6 +420,26 @@ async function seedDemo() {
     });
   }
   console.log(`✔ Demo firme (lozinka za vlasnik1…6@demo.kombiko.rs: ${demoPassword})`);
+
+  // Demo vozači (5B1): vozac1 u firmi vlasnika 1, vozac2 u firmi vlasnika 2.
+  for (const n of [1, 2]) {
+    const email = `vozac${n}@demo.kombiko.rs`;
+    if (await db.user.findUnique({ where: { email } })) continue;
+    const owner = await db.user.findUnique({
+      where: { email: `vlasnik${n}@demo.kombiko.rs` },
+      select: { memberships: { where: { role: "OWNER" }, select: { companyId: true }, take: 1 } },
+    });
+    const companyId = owner?.memberships[0]?.companyId;
+    if (!companyId) continue;
+    const user = await createCredentialUser({
+      email,
+      password: demoPassword,
+      name: n === 1 ? "Marko Vozač" : "Nikola Vozač",
+      phone: n === 1 ? "+381641110101" : "+381641110202",
+    });
+    await db.companyMember.create({ data: { companyId, userId: user.id, role: "DRIVER" } });
+  }
+  console.log(`✔ Demo vozači (vozac1, vozac2@demo.kombiko.rs: ${demoPassword})`);
 
   if ((await db.request.count()) > 0) return;
 
