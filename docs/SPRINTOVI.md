@@ -98,17 +98,17 @@ Radi se u dva dela: **A** paketi i pretplata (stanje, traka, `/panel/paket`, pre
 
 Odluka 4.12.2026. (SPEC 12): početna je pretraga sa spiskom firmi; sedište je tačna adresa baze; krug rada od te adrese.
 
-- [ ] Adresa baze firme (autocomplete + tačka na mapi) u profilu i onboarding-u; krug 50/100/150/200/300 km ili cela Srbija (podrazumevano 150); javno samo mesto; postojeće firme dobijaju podsetnik da dopune adresu
-- [ ] Matching, okvirna cena i lista računaju krug i udaljenost od adrese baze (ako je nema, centar grada)
-- [ ] Uklanjanje radnog vremena i „radi vikendom“ iz profila, liste i filtera
-- [ ] Početna = pretraga: mesto (grad ili adresa), šta se prevozi, datum (opciono, prenosi se u upit); odmah ispod spisak firmi čiji krug pokriva to mesto
-- [ ] Filteri: tip kombija (zatvoren, cerada, otvoren, hladnjača), rampa, nosivost, zapremina, dužina prostora, poseban teret (teško, zatvoren prostor, hlađeno, zapaljivo), radnici, ocena, registrovana firma, udaljenost; na telefonu u fioci „Filteri“
-- [ ] Sortiranje: preporučeno, ocena, cena, udaljenost
-- [ ] Kartica: slika kombija, logo, naziv, mesto i udaljenost, ocena i broj ocena, završeni poslovi, „od X din“, najveći kombi, oznake
-- [ ] Prekidač Lista / Mapa (Leaflet; tačke približne, bez tačne adrese)
-- [ ] „Dodaj u upit“: klijent štiklira više firmi i šalje im jedan upit (pored „jednoj firmi“ i „javno“)
-- [ ] SEO stranice `/prevoz/[grad]/[usluga]` koriste istu pretragu
-- [ ] Testovi (filteri, krug, udaljenost) i E2E: pretraga → filter → upit izabranim firmama
+- [x] Adresa baze firme (autocomplete + tačka na mapi) u profilu i onboarding-u; krug 50/100/150/200/300 km ili cela Srbija (podrazumevano 150); na mapi zastavica sa nazivom firme na tačnoj lokaciji (tekst adrese se ne prikazuje); postojeće firme dobijaju podsetnik da dopune adresu
+- [x] Matching, okvirna cena i lista računaju krug i udaljenost od adrese baze (ako je nema, centar grada)
+- [x] Uklanjanje radnog vremena i „radi vikendom“ iz profila, liste i filtera
+- [x] Početna = pretraga: mesto (grad ili adresa), šta se prevozi, datum (opciono, prenosi se u upit); odmah ispod spisak firmi čiji krug pokriva to mesto
+- [x] Filteri: tip kombija (zatvoren, cerada, otvoren, hladnjača), rampa, nosivost, zapremina, dužina prostora, poseban teret (teško, zatvoren prostor, hlađeno, zapaljivo), radnici, ocena, registrovana firma, udaljenost; na telefonu u fioci „Filteri“
+- [x] Sortiranje: preporučeno, ocena, cena, udaljenost
+- [x] Kartica: slika kombija, logo, naziv, mesto i udaljenost, ocena i broj ocena, završeni poslovi, „od X din“, najveći kombi, oznake
+- [x] Prekidač Lista / Mapa (Leaflet; zastavica sa nazivom firme na lokaciji baze, kao na Booking-u)
+- [x] „Dodaj u upit“: klijent štiklira više firmi i šalje im jedan upit (pored „jednoj firmi“ i „javno“)
+- [x] SEO stranice `/prevoz/[grad]/[usluga]` koriste istu pretragu
+- [x] Testovi (filteri, krug, udaljenost) i E2E: pretraga → filter → upit izabranim firmama
 
 **Gotovo kad:** klijent na početnoj ukuca mesto, filtrira (npr. cerada + rampa + 1.500 kg), vidi firme sa udaljenošću na listi i mapi, štiklira tri i pošalje im upit, a firma iz Novog Sada sa krugom 150 km dobija upit iz Sombora.
 

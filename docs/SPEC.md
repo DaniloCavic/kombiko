@@ -231,7 +231,7 @@ Aplikacija za vozača i praćenje vozila, eFaktura (SEF), Viber/SMS/push, berza 
 
 - **4.12.2026. – Glavna zamisao i „Pretraga kao Booking“ (sprint P, pre 5B2):**
   - Kombiko je za klijenta katalog svih kombi firmi (kao Booking): bira mesto, filtrira, upoređuje i šalje upit jednoj firmi, izabranim firmama ili javno (svim firmama čiji krug pokriva upit), pa dobija više ponuda. Za firmu je alat za vođenje posla. Firma se vidi samo sa aktivnom pretplatom i bar jednim aktivnim, plaćenim kombijem sa tablicama.
-  - **Sedište = tačna adresa baze** (gde stoje kombiji), sa tačkom na mapi. Javno se vidi samo mesto (npr. „Zemun, Beograd“), nikad tačna adresa. Grad firme se određuje iz adrese (najbliži grad iz šifarnika) i služi za SEO stranice.
+  - **Sedište = tačna adresa baze** (gde stoje kombiji), sa tačkom na mapi. Tekst adrese se javno ne prikazuje (vidi se mesto, npr. „Zemun, Beograd“), ali na mapi pretrage i profilu firme stoji zastavica sa nazivom firme na tačnoj lokaciji baze (odluka 4.12.2026., kao na Booking-u). Grad firme se određuje iz adrese (najbliži grad iz šifarnika) i služi za SEO stranice.
   - **Krug rada** se računa od adrese baze. Izbor: 50, 100, 150, 200, 300 km ili cela Srbija; podrazumevano **150 km** (firma iz Novog Sada pokriva celu Vojvodinu). Firma iz kruga dobija upit; da li će voziti dalje, dogovara se sa klijentom.
   - Nema filtera „slobodni tog dana“: jedan kombi može da odradi više poslova dnevno, sa više vozača, i van radnog vremena.
   - Radno vreme i „radi vikendom“ se uklanjaju iz profila, liste i filtera (firme rade i duže i van radnog vremena; svaka sama odlučuje da li prihvata upit).
