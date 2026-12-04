@@ -47,7 +47,7 @@ export async function CompanyListing({
           <Link
             href={`/zatrazi-ponudu?grad=${city.slug}${service ? `&usluga=${service.slug}` : ""}`}
           >
-            Pošalji upit do 3 firme
+            Pošalji upit firmama
           </Link>
         </Button>
       </div>

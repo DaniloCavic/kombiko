@@ -31,7 +31,7 @@ export function dateText(r: { date: Date; flexible: boolean; timeFrom: string | 
 }
 
 /**
- * Šalje upit firmama (SPEC 7, Sprint 3): izabranoj firmi ili do N firmi po pravilima iz matching.ts.
+ * Šalje upit firmama (SPEC 7, Sprint 3): izabranoj firmi ili svim lokalnim firmama (plus udaljene do N) po pravilima iz matching.ts.
  * Pravi RequestRecipient i šalje email svakoj firmi. Vraća broj firmi.
  */
 export async function dispatchRequest(requestId: string): Promise<number> {

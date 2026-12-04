@@ -903,7 +903,7 @@ export function RequestForm({
               onChange={(e) => setValue("targetCompanySlug", e.target.checked ? target.slug : null)}
             />
             <CheckCard
-              label="Do 3 firme u mom gradu"
+              label="Svim firmama u blizini"
               hint="Više ponuda za poređenje."
               checked={!values.targetCompanySlug}
               onChange={(e) => setValue("targetCompanySlug", e.target.checked ? null : target.slug)}
@@ -911,7 +911,7 @@ export function RequestForm({
           </div>
         ) : (
           <div className="bg-card rounded-lg border p-4">
-            <p className="font-medium">Upit šaljemo do 3 firme u gradu {city?.name ?? ""}</p>
+            <p className="font-medium">Upit šaljemo svim firmama u blizini koje rade ovaj prevoz</p>
             <p className="text-muted-foreground text-sm">
               Ponude stižu na vaš email; izaberete onu koja vam odgovara. Bez obaveza.
             </p>

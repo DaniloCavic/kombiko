@@ -4,8 +4,10 @@
  * Firma ulazi ako: pokriva preuzimanje ili dostavu svojim krugom, nudi uslugu, ima sve sposobnosti
  * koje teret traži (SPEC 14) i ima bar jedno aktivno vozilo. (Status firme i pretplate se proveravaju
  * u upitu u bazu.)
- * Redosled: prvo firme sa sedištem blizu preuzimanja (do 30 km), pa prednost (Pro i probni period),
- * pa ocena, pa brzina odgovora; firma koja je u poslednja 24 h dobila ≥ 5 upita ide na kraj (rotacija).
+ * Lokalne firme (sedište do 30 km od prve adrese) dobijaju upit SVE – bez ograničenja broja.
+ * Udaljene firme (čiji krug rada pokriva upit) dopunjuju listu samo dok ukupno ima manje od N firmi.
+ * Redosled udaljenih: prednost (Pro i probni period), pa ocena, pa brzina odgovora; firma koja je u
+ * poslednja 24 h dobila ≥ 5 upita ide na kraj (rotacija).
  */
 import { coversAny } from "./coverage";
 import { haversineKm, type LatLng } from "./geo";
@@ -65,9 +67,12 @@ export function selectRecipients(
   request: MatchRequest,
   max: number,
 ): string[] {
-  return candidates
+  const origin = request.points[0];
+  const sorted = candidates
     .filter((c) => eligible(c, request))
-    .sort((a, b) => compare(a, b, request.points[0]))
-    .slice(0, Math.max(0, max))
-    .map((c) => c.id);
+    .sort((a, b) => compare(a, b, origin));
+  const isLocal = (c: MatchCandidate) => !origin || haversineKm(c.base, origin) <= LOCAL_KM;
+  const local = sorted.filter(isLocal);
+  const remote = sorted.filter((c) => !isLocal(c));
+  return [...local, ...remote.slice(0, Math.max(0, max - local.length))].map((c) => c.id);
 }
