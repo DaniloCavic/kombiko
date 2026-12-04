@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { FEATURE_KEYS, hasFeature, initialSubscription, isSubscriptionLive } from "./plans";
+import {
+  addMonths,
+  extendPeriodEnd,
+  FEATURE_KEYS,
+  getSubscriptionState,
+  hasFeature,
+  initialSubscription,
+  isSubscriptionLive,
+  monthlyPriceRsd,
+  quoteRsd,
+  reminderDue,
+} from "./plans";
 
 describe("hasFeature", () => {
   it("bez pretplate nema Pro funkcija", () => {
@@ -62,5 +73,92 @@ describe("initialSubscription", () => {
       planCode: "BASIC",
       trialEndsAt: now,
     });
+  });
+});
+
+describe("getSubscriptionState", () => {
+  const day = 24 * 60 * 60 * 1000;
+  const now = new Date("2026-12-10T08:00:00Z");
+  const at = (days: number) => new Date(now.getTime() + days * day);
+
+  it("probni period traje do kraja, pa 7 dana mirovanja, pa istek", () => {
+    const trial = { status: "TRIAL" as const, trialEndsAt: at(5), currentPeriodEnd: null };
+    expect(getSubscriptionState(trial, now)).toMatchObject({ status: "TRIAL", daysLeft: 5 });
+    expect(getSubscriptionState(trial, at(5))).toMatchObject({ status: "GRACE", daysLeft: 7 });
+    expect(getSubscriptionState(trial, at(11.5))).toMatchObject({ status: "GRACE", daysLeft: 1 });
+    expect(getSubscriptionState(trial, at(12))).toMatchObject({ status: "EXPIRED", daysLeft: 0 });
+  });
+
+  it("plaćen paket: ACTIVE do kraja perioda, pa GRACE i EXPIRED", () => {
+    const sub = { status: "ACTIVE" as const, trialEndsAt: at(-100), currentPeriodEnd: at(30) };
+    expect(getSubscriptionState(sub, now).status).toBe("ACTIVE");
+    expect(getSubscriptionState(sub, at(31)).status).toBe("GRACE");
+    expect(getSubscriptionState(sub, at(40)).status).toBe("EXPIRED");
+  });
+
+  it("istekla firma ostaje istekla dok ne plati; uplata vraća ACTIVE", () => {
+    const noTrial = { status: "EXPIRED" as const, trialEndsAt: now, currentPeriodEnd: null };
+    expect(getSubscriptionState(noTrial, at(1)).status).toBe("EXPIRED");
+    const paid = { ...noTrial, currentPeriodEnd: at(30) };
+    expect(getSubscriptionState(paid, at(1)).status).toBe("ACTIVE");
+  });
+
+  it("period mirovanja se podešava", () => {
+    const trial = { status: "TRIAL" as const, trialEndsAt: now, currentPeriodEnd: null };
+    expect(getSubscriptionState(trial, at(2), 3).status).toBe("GRACE");
+    expect(getSubscriptionState(trial, at(3), 3).status).toBe("EXPIRED");
+  });
+});
+
+describe("reminderDue", () => {
+  const state = (daysLeft: number, status: "TRIAL" | "ACTIVE" | "GRACE" = "TRIAL") => ({
+    status,
+    daysLeft,
+    endsAt: new Date(),
+    graceEndsAt: new Date(),
+  });
+  it("7, 3 i 1 dan pre isteka, svaki jednom", () => {
+    expect(reminderDue(state(10), null)).toBeNull();
+    expect(reminderDue(state(7), null)).toBe(7);
+    expect(reminderDue(state(6), 7)).toBeNull();
+    expect(reminderDue(state(3), 7)).toBe(3);
+    expect(reminderDue(state(2), 3)).toBeNull();
+    expect(reminderDue(state(1), 3)).toBe(1);
+    expect(reminderDue(state(1), 1)).toBeNull();
+  });
+  it("propušten podsetnik: šalje se najbliži", () => {
+    expect(reminderDue(state(2), null)).toBe(3);
+  });
+  it("u periodu mirovanja nema podsetnika pred istek", () => {
+    expect(reminderDue(state(5, "GRACE"), null)).toBeNull();
+  });
+});
+
+describe("naplata", () => {
+  it("addMonths ne preliva kraj meseca", () => {
+    expect(addMonths(new Date("2027-01-31T10:00:00Z"), 1).toISOString()).toBe(
+      "2027-02-28T10:00:00.000Z",
+    );
+    expect(addMonths(new Date("2026-12-15T00:00:00Z"), 12).toISOString()).toBe(
+      "2027-12-15T00:00:00.000Z",
+    );
+  });
+
+  it("produženje od kasnijeg: danas ili kraj perioda", () => {
+    const now = new Date("2026-12-10T00:00:00Z");
+    const inTrial = {
+      status: "TRIAL" as const,
+      trialEndsAt: new Date("2026-12-20T00:00:00Z"),
+      currentPeriodEnd: null,
+    };
+    expect(extendPeriodEnd(inTrial, 1, now).toISOString()).toBe("2027-01-20T00:00:00.000Z");
+    const expired = { ...inTrial, status: "EXPIRED" as const, trialEndsAt: new Date("2026-10-01") };
+    expect(extendPeriodEnd(expired, 3, now).toISOString()).toBe("2027-03-10T00:00:00.000Z");
+  });
+
+  it("cena: vozila (najmanje 1) × cena × meseci", () => {
+    expect(monthlyPriceRsd(0, 600)).toBe(600);
+    expect(monthlyPriceRsd(3, 1600)).toBe(4800);
+    expect(quoteRsd(2, 600, 6)).toBe(7200);
   });
 });

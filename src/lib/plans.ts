@@ -83,3 +83,99 @@ export function initialSubscription(input: {
     trialEndsAt: new Date(input.now.getTime() + input.trialDays * DAY_MS),
   };
 }
+
+// ─────────────────────────── Sprint 5: stanje pretplate i naplata ───────────────────────────
+
+export const PLAN_LABELS: Record<PlanCode, string> = { BASIC: "Osnovni", PRO: "Pro" };
+export const STATUS_LABELS: Record<SubscriptionStatus, string> = {
+  TRIAL: "Probni period",
+  ACTIVE: "Aktivan",
+  GRACE: "Istekao – period mirovanja",
+  EXPIRED: "Istekao",
+};
+/** Periodi plaćanja u mesecima (F13). */
+export const BILLING_MONTHS = [1, 3, 6, 12] as const;
+export type BillingMonths = (typeof BILLING_MONTHS)[number];
+/** Podsetnici pred istek (dana pre kraja), od najbližeg. */
+export const REMINDER_DAYS = [1, 3, 7] as const;
+
+export type SubscriptionDates = {
+  status: SubscriptionStatus;
+  trialEndsAt: Date;
+  currentPeriodEnd: Date | null;
+};
+
+export type SubscriptionState = {
+  status: SubscriptionStatus;
+  /** Kraj probnog ili plaćenog perioda. */
+  endsAt: Date;
+  /** Kraj perioda mirovanja (endsAt + graceDays). */
+  graceEndsAt: Date;
+  /** Dana do kraja perioda (TRIAL/ACTIVE) ili do kraja mirovanja (GRACE); 0 kad je isteklo. */
+  daysLeft: number;
+};
+
+/**
+ * Jedina funkcija koja računa status pretplate (SPEC 6). Cron upisuje rezultat u bazu.
+ * TRIAL/ACTIVE do kraja perioda → GRACE `graceDays` dana → EXPIRED.
+ * Već istekla pretplata ne vraća se u GRACE (npr. firma kojoj probni period nije odobren);
+ * vraća se u ACTIVE tek kad se plati (novi `currentPeriodEnd`).
+ */
+export function getSubscriptionState(
+  sub: SubscriptionDates,
+  now: Date,
+  graceDays = 7,
+): SubscriptionState {
+  const endsAt = sub.currentPeriodEnd ?? sub.trialEndsAt;
+  const graceEndsAt = new Date(endsAt.getTime() + graceDays * DAY_MS);
+  let status: SubscriptionStatus;
+  if (now < endsAt) status = sub.currentPeriodEnd ? "ACTIVE" : "TRIAL";
+  else if (now < graceEndsAt && sub.status !== "EXPIRED") status = "GRACE";
+  else status = "EXPIRED";
+  const target = status === "GRACE" ? graceEndsAt : endsAt;
+  const daysLeft =
+    status === "EXPIRED" ? 0 : Math.max(0, Math.ceil((target.getTime() - now.getTime()) / DAY_MS));
+  return { status, endsAt, graceEndsAt, daysLeft };
+}
+
+/**
+ * Koji podsetnik (7, 3 ili 1 dan) treba poslati danas, ili null.
+ * `lastReminderDays` je poslednji poslat (resetuje se na null posle uplate).
+ */
+export function reminderDue(
+  state: SubscriptionState,
+  lastReminderDays: number | null,
+): (typeof REMINDER_DAYS)[number] | null {
+  if (state.status !== "TRIAL" && state.status !== "ACTIVE") return null;
+  for (const d of REMINDER_DAYS) {
+    if (state.daysLeft <= d) return lastReminderDays !== null && lastReminderDays <= d ? null : d;
+  }
+  return null;
+}
+
+/** Dodaje mesece; kraj meseca se ne preliva (31.01. + 1 mesec → 28/29.02.). */
+export function addMonths(date: Date, months: number): Date {
+  const d = new Date(date.getTime());
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, last));
+  return d;
+}
+
+/** Uplata produžava od kasnijeg od: danas ili kraj tekućeg (probnog ili plaćenog) perioda. */
+export function extendPeriodEnd(sub: SubscriptionDates, months: number, now: Date): Date {
+  const end = sub.currentPeriodEnd ?? sub.trialEndsAt;
+  const base = end > now ? end : now;
+  return addMonths(base, months);
+}
+
+/** Mesečna cena: broj aktivnih vozila (najmanje 1) × cena paketa po kombiju. */
+export function monthlyPriceRsd(vehicleCount: number, pricePerVehicleRsd: number): number {
+  return Math.max(1, vehicleCount) * pricePerVehicleRsd;
+}
+
+export function quoteRsd(vehicleCount: number, pricePerVehicleRsd: number, months: number) {
+  return monthlyPriceRsd(vehicleCount, pricePerVehicleRsd) * months;
+}

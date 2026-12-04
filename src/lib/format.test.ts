@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   formatDate,
   formatDateOnly,
-  formatEurCents,
   formatRsd,
   fromDateInputValue,
   toDateInputValue,
@@ -17,15 +16,6 @@ describe("formatRsd", () => {
     [1250000, "1.250.000 din"],
     [12499.6, "12.500 din"],
   ])("%d → %s", (n, s) => expect(formatRsd(n)).toBe(s));
-});
-
-describe("formatEurCents", () => {
-  it.each([
-    [500, "5 €"],
-    [1500, "15 €"],
-    [1550, "15,50 €"],
-    [150000, "1.500 €"],
-  ])("%d → %s", (n, s) => expect(formatEurCents(n)).toBe(s));
 });
 
 describe("datumi", () => {

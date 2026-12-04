@@ -76,6 +76,8 @@ Radi se u dva dela: **A** poslovi, kalendar, plan dana, PDF-ovi i klijenti; **B*
 
 ## Sprint 5 – Evidencija, paketi, admin (nedelja 10)
 
+Radi se u dva dela: **A** paketi i pretplata (stanje, traka, `/panel/paket`, predračun, `/admin/pretplate`, dnevni cron); **B** troškovi, podsetnici vozila, kontrolna tabla, ostatak admina i nalozi za vozače.
+
 - [ ] Troškovi (F9) i podsetnici dokumenata vozila (F10)
 - [ ] Kontrolna tabla (F11); Pro: statistika po vozilu i CSV
 - [ ] `plans.ts`: funkcije po paketu, `requireFeature`, `getSubscriptionState` sa testovima za sve prelaze
@@ -83,6 +85,8 @@ Radi se u dva dela: **A** poslovi, kalendar, plan dana, PDF-ovi i klijenti; **B*
 - [ ] Traka statusa pretplate u panelu; skrivanje EXPIRED firmi iz pretrage i matching-a
 - [ ] Dnevni cron `/api/cron/daily` (svi poslovi iz SPEC 7)
 - [ ] Admin A2, A3, A5–A7, uključujući potvrdu uplate i izdavanje računa (A4 je urađen u Sprintu 4)
+- [ ] Nalozi za vozače: vlasnik poziva vozača, vozač vidi samo svoje poslove (plan dana i nedelje, adrese, kontakt klijenta, PDF), bez finansija firme (odluka 4.12.2026.)
+- [ ] Troškovi sa kategorijom „Plate“, da vlasnik vidi plus ili minus firme
 
 **Gotovo kad:** probni period ističe po planu (testirano pomeranjem datuma), firma izdaje predračun, admin potvrđuje uplatu, a paket se produžava.
 

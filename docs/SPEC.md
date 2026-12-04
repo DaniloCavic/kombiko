@@ -10,7 +10,7 @@ Web aplikacija (radi i kao PWA na telefonu) koja spaja klijente i prevoznike sa 
 - **Firma** dobija upite i mini sajt, a posao vodi u kalendaru. Tu su i vozila, troškovi, podsetnici i statistika.
 - Plaćanje prevoza ide direktno između klijenta i firme, ne preko platforme.
 - Firme plaćaju pretplatu po kombiju posle besplatnog probnog perioda od 30 dana.
-- Jezik: srpski, latinica. Valuta prikaza: RSD (paketi u EUR).
+- Jezik: srpski, latinica. Valuta prikaza: RSD (i paketi, odluka 4.12.2026.).
 
 ## 2. Uloge
 
@@ -113,13 +113,13 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 - **A2. Sve firme**: pretraga, izmena, blokiranje, `isFeatured`.
 - **A3. Upiti i poslovi**: pregled svih sa filterima (status, grad, datum).
 - **A4. Ocene i sporovi**: zahtevi firmi za uklanjanje (F12) i prigovori klijenata na „nije bio na adresi" (F7), sa obe strane i dokazima; odluka „ukloni / ostavi" uz obrazloženje, emailovi obema stranama; ručno sakrij ili vrati ocenu; skidanje blokade broja telefona.
-- **A5. Šifarnici i podešavanja**: gradovi, usluge, `maxRecipientsPerRequest`, podaci za uplatu (račun, primalac), kurs EUR ako NBS nije dostupan.
+- **A5. Šifarnici i podešavanja**: gradovi, usluge, `maxRecipientsPerRequest`, podaci za uplatu (primalac, adresa, račun, PIB, MB).
 - **A6. Statistika**: firme (ukupno, aktivne u 30 dana, po statusu pretplate), upiti po danu, % upita sa ponudom, prosečno vreme do prve ponude, prihvaćeni poslovi.
 - **A7. Pretplate `/admin/pretplate`**: lista po statusu, predračuni na čekanju, „Potvrdi uplatu" (predračun → PAID, izdaje se račun, produžava `currentPeriodEnd`), ručno produženje ili poklon dana.
 
 ## 6. Paketi i probni period
 
-| Funkcija (ključ u `plans.ts`) | Osnovni 5 €/kombi | Pro 15 €/kombi |
+| Funkcija (ključ u `plans.ts`) | Osnovni 600 din/kombi mesečno | Pro 1.600 din/kombi mesečno |
 | --- | --- | --- |
 | Profil, upiti, ponude, poslovi, kalendar, klijenti, vozila, troškovi, podsetnici, osnovna tabla | Da | Da |
 | `priority_matching`: prednost pri slanju upita | Ne | Da |
@@ -129,13 +129,13 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 | `gallery_30`: galerija do 30 slika (inače 10) | Ne | Da |
 
 Pravila:
-- Mesečna cena = broj aktivnih vozila (najmanje 1) × cena paketa. Predračun: cena × meseci, preračun u RSD po srednjem kursu NBS na dan izdavanja (ako kurs nije dostupan, koristi `Setting.eurRateFallback`).
+- Mesečna cena = broj aktivnih vozila (najmanje 1) × cena paketa. Predračun: cena × meseci, u dinarima (bez kursa).
 - TRIAL: 30 dana od registracije, sve Pro funkcije, jednom po PIB-u ili telefonu (`TrialClaim`).
 - Podsetnici emailom 7, 3 i 1 dan pre `trialEndsAt` ili `currentPeriodEnd`, plus traka u panelu.
 - Istek bez uplate → GRACE 7 dana (sve radi, crvena traka) → EXPIRED: profil skriven iz pretrage, nema novih upita; prijava, pregled podataka, završavanje zakazanih poslova i plaćanje rade. Podaci se čuvaju 12 meseci.
 - Uplata na osnovu predračuna: admin potvrđuje (A7) → status ACTIVE, `currentPeriodEnd` = max(danas, stari kraj) + meseci, izdaje se račun.
 - Novo vozilo usred perioda naplaćuje se od sledećeg perioda.
-- Predračun (PDF): podaci platforme, podaci firme, stavka „Kombiko {paket} – {n} vozila × {m} meseci", iznos u EUR i RSD, kurs, račun za uplatu, poziv na broj, **IPS QR kod** (NBS IPS standard, tekst `K:PR|V:01|C:1|R:...|N:...|I:RSD...|SF:221|S:...|RO:...`; proveri tačan format u NBS specifikaciji pre implementacije).
+- Predračun (PDF): podaci platforme, podaci firme, stavka „Kombiko {paket} – {n} vozila × {m} meseci", iznos u dinarima, račun za uplatu, poziv na broj, **IPS QR kod** (NBS IPS standard, tekst `K:PR|V:01|C:1|R:...|N:...|I:RSD...|SF:221|S:...|RO:...`; proveri tačan format u NBS specifikaciji pre implementacije).
 - Status pretplate se računa jednom funkcijom `getSubscriptionState(sub, now)` (unit testovi za sve prelaze), a dnevni cron upisuje promene.
 
 ## 7. Poslovna logika
@@ -208,8 +208,8 @@ raspon = [cena × 0,85 ; cena × 1,15], zaokruženo na 100 din
 
 - Gradovi: Beograd (44.8125, 20.4612, radius 15 km), Novi Sad (45.2671, 19.8335, radius 10 km).
 - Usluge: Selidba stana, Prevoz nameštaja, Bela tehnika, Prevoz robe, Odnošenje na deponiju, Ostalo.
-- Paketi: BASIC 500 evro-centi, PRO 1500 evro-centi, sa listom funkcija.
-- Podešavanja: `maxRecipientsPerRequest = 3`, `trialDays = 30`, `graceDays = 7`, `eurRateFallback = 117.2`, `paymentAccount` (prazno, popunjava admin).
+- Paketi: BASIC 600 din, PRO 1.600 din po kombiju mesečno (`Plan.pricePerVehicleRsd`), sa listom funkcija.
+- Podešavanja: `maxRecipientsPerRequest = 3`, `trialDays = 30`, `graceDays = 7`, `paymentAccount` (probni podaci; prave upisuje admin pred početak rada).
 - Admin nalog iz `ADMIN_EMAIL` / `ADMIN_PASSWORD` varijabli.
 - Samo za razvoj (`SEED_DEMO=1`): 6 demo firmi sa vozilima, cenovnicima i par upita.
 
@@ -292,3 +292,5 @@ Ključevi su u kodu (`src/lib/cargo.ts`, Sprint 2), tekstovi za korisnika na srp
 - **3.12.2026. – „Firma nije došla“:** klijent prijavljuje na `/upit/[token]` tek kad prođe dogovoreni termin (bez vremena: podne tog dana), jednom po poslu.
 - **3.12.2026. – Sporovi (A4):** firma traži uklanjanje ocene ili prijave sa razlogom, obrazloženjem i do 5 slika; klijent šalje prigovor na „klijent nije bio / otkazao u poslednji čas“ preko linka iz emaila (`/prigovor/[token]`). Dokaze iz sporova vidi samo admin. Admin u `/admin/ocene` odlučuje „ukloni“ (ocena se sakriva, prijava se briše i ne računa) ili „ostavi“, uz obrazloženje koje emailom dobijaju firma i klijent. Admin može i ručno da sakrije ili vrati ocenu i da skine blokadu broja (posle toga se računaju samo novi slučajevi).
 - **4.12.2026. – Upit ide svim lokalnim firmama:** upit dobijaju **sve** firme sa sedištem do 30 km od prve adrese koje nude uslugu i mogu da prevezu teret (bez ograničenja broja), da svaka lokalna firma ima priliku da pošalje ponudu. `maxRecipientsPerRequest` (3) sada važi samo za dopunu udaljenim firmama: ako lokalnih ima manje od 3, dodaju se udaljene firme čiji krug rada pokriva upit (po prednosti, oceni i rotaciji), dok ukupno ne bude 3. Ovo menja redosled iz SPEC 7.
+- **4.12.2026. – Cene paketa u dinarima:** Osnovni 600 din, Pro 1.600 din po aktivnom kombiju mesečno. Predračun i račun su u dinarima, bez kursa NBS. Poziv na broj je po modelu 97 iz broja predračuna (`PR-2026-0001` → kontrolni broj + `20260001`), a IPS QR kod nosi isti iznos i poziv na broj. Podaci za uplatu (primalac, račun, PIB, MB) upisuju se tek kad Kombiko ima firmu; do tada se koriste probni podaci.
+- **4.12.2026. – Nalozi za vozače (pre pilota):** vlasnik pravi nalog za vozača. Vozač vidi samo svoje poslove (danas, nedelja, naredni), adrese i navigaciju, kontakt klijenta, šta se prevozi i PDF tovarni list, i ima Krenuo/Završeno. Ne vidi ponude, cene paketa, troškove, prihode ni papire firme. Vlasnik vidi sve: upite i ponude, poslove, vozila i podsetnike, troškove i plate (kao kategoriju troškova), pa i koliko je firma u plusu.

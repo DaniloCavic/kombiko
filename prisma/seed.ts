@@ -81,16 +81,22 @@ const services: { slug: string; name: string; isActive?: boolean }[] = [
 ];
 
 const plans = [
-  { code: "BASIC" as const, name: "Osnovni", pricePerVehicleEurCents: 500, features: [] },
-  { code: "PRO" as const, name: "Pro", pricePerVehicleEurCents: 1500, features: FEATURE_KEYS },
+  { code: "BASIC" as const, name: "Osnovni", pricePerVehicleRsd: 600, features: [] },
+  { code: "PRO" as const, name: "Pro", pricePerVehicleRsd: 1600, features: FEATURE_KEYS },
 ];
 
 const settings: Record<string, Prisma.InputJsonValue> = {
   maxRecipientsPerRequest: 3,
   trialDays: 30,
   graceDays: 7,
-  eurRateFallback: 117.2,
-  paymentAccount: { accountNumber: "", recipientName: "", recipientAddress: "", model: "97" },
+  // Podaci za uplatu na predračunu; pravi podaci se upisuju u admin podešavanjima pred početak rada.
+  paymentAccount: {
+    recipientName: "Kombiko (probni podaci)",
+    recipientAddress: "Novi Sad",
+    accountNumber: "160-0000000000000-00",
+    pib: "",
+    mb: "",
+  },
   // SPEC 7: množilac spratova za usko i spiralno/strmo stepenište
   stairsFactorNarrow: 1.25,
   stairsFactorSpiral: 1.5,
@@ -121,7 +127,7 @@ async function seedBase() {
       create: plan,
       update: {
         name: plan.name,
-        pricePerVehicleEurCents: plan.pricePerVehicleEurCents,
+        pricePerVehicleRsd: plan.pricePerVehicleRsd,
         features: plan.features,
       },
     });

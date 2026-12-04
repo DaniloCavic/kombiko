@@ -74,7 +74,7 @@ prisma/
 
 - **Kod, imena promenljivih i tabela su na engleskom. Sav tekst koji korisnik vidi je na srpskom, latinicom**, gramatički ispravno, sa č, ć, š, ž, đ. Bez ćirilice.
 - URL-ovi su na srpskom, bez dijakritika (`/zatrazi-ponudu`, `/panel/troskovi`).
-- Novac: dinari kao `Int` (bez para); cene paketa u evro-centima. Format prikaza: `12.500 din`, `15 €`.
+- Novac: dinari kao `Int` (bez para), i za cene paketa (`Plan.pricePerVehicleRsd`). Format prikaza: `12.500 din`.
 - Datumi: prikaz `dd.MM.yyyy.`, vremenska zona `Europe/Belgrade`.
 - **Svaka Server Action i API ruta proverava prava na serveru**, preko `src/lib/permissions.ts`. Firma nikad ne vidi tuđe upite, ponude ili podatke.
 - Telefon i tačna adresa klijenta vide se samo firmama kojima je upit poslat. Telefon firme klijent vidi tek na `/upit/[token]`, ne na javnom profilu.

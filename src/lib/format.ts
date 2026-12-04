@@ -1,4 +1,4 @@
-/** Prikaz novca i datuma (CLAUDE.md: „12.500 din", „15 €", „dd.MM.yyyy.", Europe/Belgrade). */
+/** Prikaz novca i datuma (CLAUDE.md: „12.500 din", „dd.MM.yyyy.", Europe/Belgrade). */
 
 export const TIME_ZONE = "Europe/Belgrade";
 
@@ -10,15 +10,6 @@ function groupThousands(n: number): string {
 /** 12500 → „12.500 din" */
 export function formatRsd(amount: number): string {
   return `${groupThousands(Math.round(amount))} din`;
-}
-
-/** 1500 (evro-centi) → „15 €", 1550 → „15,50 €" */
-export function formatEurCents(cents: number): string {
-  const whole = Math.trunc(cents / 100);
-  const rest = Math.abs(cents % 100);
-  return rest === 0
-    ? `${groupThousands(whole)} €`
-    : `${groupThousands(whole)},${String(rest).padStart(2, "0")} €`;
 }
 
 const dateParts = new Intl.DateTimeFormat("en-GB", {
