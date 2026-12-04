@@ -25,6 +25,7 @@ export function OfferForm({
   lastDay,
   defaultValid,
   defaultIncludes,
+  exact = false,
 }: {
   companyId: string;
   requestId: string;
@@ -34,6 +35,8 @@ export function OfferForm({
   lastDay: string;
   defaultValid: string;
   defaultIncludes: string;
+  /** Cena ture se prepisuje tačno (bez zaokruživanja na 100 din). */
+  exact?: boolean;
 }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
@@ -45,7 +48,7 @@ export function OfferForm({
   } = useForm<OfferInput, unknown, OfferOutput>({
     resolver: zodResolver(offerSchema),
     defaultValues: {
-      amount: suggested ? Math.round(suggested / 100) * 100 : ("" as unknown as number),
+      amount: suggested ? (exact ? suggested : Math.round(suggested / 100) * 100) : ("" as unknown as number),
       includes: defaultIncludes,
       validUntil: defaultValid,
       note: "",
@@ -82,7 +85,7 @@ export function OfferForm({
           id="amount"
           type="number"
           inputMode="numeric"
-          step={100}
+          step={exact ? 1 : 100}
           aria-invalid={!!errors.amount}
           {...register("amount", { valueAsNumber: true })}
         />

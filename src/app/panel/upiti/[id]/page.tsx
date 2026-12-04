@@ -201,6 +201,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
             lastDay={lastDay}
             defaultValid={defaultValid}
             defaultIncludes={defaultIncludes(request)}
+            exact={!!trip}
           />
           <DeclineRequestForm companyId={company.companyId} requestId={request.id} />
         </>
