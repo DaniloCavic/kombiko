@@ -4,15 +4,16 @@ import {
   ClipboardList,
   CreditCard,
   Inbox,
-  Route,
   LayoutDashboard,
-  type LucideIcon,
+  Mail,
   MessageSquareText,
   Receipt,
+  Route,
   Settings2,
   Star,
   Tags,
   Truck,
+  type LucideIcon,
   Users,
   Wallet,
 } from "lucide-react";
@@ -49,6 +50,7 @@ export const adminNav: NavItem[] = [
   { href: "/admin/upiti", label: "Upiti i poslovi", icon: Inbox, ready: false, mobile: true },
   { href: "/admin/ocene", label: "Ocene", icon: MessageSquareText, ready: true },
   { href: "/admin/pretplate", label: "Pretplate", icon: Receipt, ready: false, mobile: true },
+  { href: "/admin/emailovi", label: "Emailovi", icon: Mail, ready: true },
   { href: "/admin/sifarnici", label: "Šifarnici", icon: Settings2, ready: false },
 ];
 
