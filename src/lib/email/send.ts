@@ -63,7 +63,16 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
     for (let attempt = 0; attempt < 4; attempt++) {
       error = null;
       try {
-        const result = await resend.emails.send({ from: emailFrom(), to, subject, html, text });
+        // Staging: EMAIL_REDIRECT_TO šalje sve emailove na jednu adresu (Resend bez domena
+        // dozvoljava samo adresu vlasnika naloga); pravi primalac je u naslovu.
+        const redirect = process.env.EMAIL_REDIRECT_TO?.trim();
+        const result = await resend.emails.send({
+          from: emailFrom(),
+          to: redirect || to,
+          subject: redirect && redirect !== to ? `[za: ${to}] ${subject}` : subject,
+          html,
+          text,
+        });
         if (result.error) error = `${result.error.name}: ${result.error.message}`;
       } catch (e) {
         error = e instanceof Error ? e.message : String(e);
