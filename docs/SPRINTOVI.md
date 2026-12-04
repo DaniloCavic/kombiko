@@ -100,6 +100,7 @@ Radi se u dva dela: **A** poslovi, kalendar, plan dana, PDF-ovi i klijenti; **B*
 ## Sprint 7 – Priprema pilota (nedelje 13–14)
 
 - [ ] PWA: manifest, ikonice, service worker, „Instaliraj aplikaciju" na telefonu
+- [ ] Push notifikacije na telefonu za firme (novi upit, prihvaćena ponuda), uz email
 - [ ] Playwright testovi: registracija firme → onboarding → upit → ponuda → posao → ocena (sa prijavom oštećenja i sporom); prazna tura → upit → prihvatanje; istek pretplate
 - [ ] Info stranice: kako radi, za prevoznike, cene (paketi), uslovi, privatnost, kontakt
 - [ ] Domen, Turnstile u produkciji, noćni `pg_dump` u bucket

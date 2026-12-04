@@ -9,7 +9,6 @@ import { sendEmail } from "@/lib/email/send";
 import {
   OfferAcceptedClientEmail,
   OfferAcceptedCompanyEmail,
-  OfferNotChosenCompanyEmail,
   RequestCancelledCompanyEmail,
 } from "@/lib/email/templates/request-flow";
 import { appUrl } from "@/lib/env";
@@ -29,7 +28,7 @@ async function limited(): Promise<boolean> {
 
 class Conflict extends Error {}
 
-/** K6: klijent prihvata ponudu → posao kod firme, ostale ponude odbijene, svima email. */
+/** K6: klijent prihvata ponudu → posao kod firme, ostale ponude odbijene; email izabranoj firmi i klijentu. */
 export async function acceptOffer(token: string, offerId: string): Promise<ActionResult> {
   if (await limited()) return { ok: false, error: "Previše pokušaja. Sačekajte nekoliko minuta." };
   if (typeof token !== "string" || typeof offerId !== "string")
@@ -156,20 +155,6 @@ export async function acceptOffer(token: string, offerId: string): Promise<Actio
         dateText: when,
         amountText: formatRsd(offer.amount),
         url: `${base}/upit/${token}`,
-        appUrl: base,
-      }),
-    });
-  }
-  for (const other of request.offers.filter((o) => o.id !== offer.id && o.status === "SENT")) {
-    await sendEmail({
-      to: other.company.email,
-      subject: "Klijent je izabrao drugu ponudu",
-      template: "offer_not_chosen_company",
-      entityId: other.id,
-      once: true,
-      react: createElement(OfferNotChosenCompanyEmail, {
-        serviceName: request.serviceType.name,
-        dateText: when,
         appUrl: base,
       }),
     });

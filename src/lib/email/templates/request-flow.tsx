@@ -105,17 +105,6 @@ export function OfferAcceptedClientEmail(
   );
 }
 
-export function OfferNotChosenCompanyEmail(p: Base & { serviceName: string; dateText: string }) {
-  return (
-    <EmailLayout preview="Klijent je izabrao drugu ponudu" appUrl={p.appUrl}>
-      <EmailText>
-        Za upit „{p.serviceName}“ ({p.dateText}) klijent je izabrao drugu ponudu. Hvala na brzom
-        odgovoru – brzina odgovora utiče na redosled u pretrazi.
-      </EmailText>
-    </EmailLayout>
-  );
-}
-
 export function RequestCancelledCompanyEmail(p: Base & { serviceName: string; dateText: string }) {
   return (
     <EmailLayout preview="Klijent je otkazao upit" appUrl={p.appUrl}>

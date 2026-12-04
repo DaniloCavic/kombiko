@@ -56,7 +56,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 **K6. Praćenje upita `/upit/[token]`**
 - Status, detalji upita, lista firmi kojima je poslat **sa njihovim telefonima** (beleži `PHONE_REVEAL`), ponude (iznos, šta uključuje, važi do, napomena), dugme „Prihvati".
 - **Poređenje ponuda**: uz svaku ponudu ocena i broj ocena, broj završenih poslova preko Kombika, dve poslednje ocene (skraćeno, sa odgovorom firme), pouzdanost (K9: prijavljena oštećenja i otkazivanja firme u poslednjih 12 meseci), oznake „Registrovana firma" i „Prazna tura". Sortiranje: po ceni (podrazumevano) ili po oceni; link na ceo profil.
-- Prihvatanje: ponuda → ACCEPTED, ostale → REJECTED, primaoci bez prihvaćene ponude → LOST, upit → ACCEPTED, nastaje `Job`, emailovi svima.
+- Prihvatanje: ponuda → ACCEPTED, ostale → REJECTED, primaoci bez prihvaćene ponude → LOST, upit → ACCEPTED, nastaje `Job`, email izabranoj firmi i klijentu.
 - Klijent može da otkaže upit (CANCELLED) dok nije prihvaćen.
 - Posle prihvatanja klijent na istoj stranici može da prijavi **„Firma nije došla / otkazala u poslednji čas"** (posle dogovorenog vremena), sa opisom. Prijava ide firmi (javni odgovor) i u pouzdanost firme (K9).
 
@@ -169,7 +169,7 @@ raspon = [cena × 0,85 ; cena × 1,15], zaokruženo na 100 din
 | --- | --- | --- | --- |
 | Upit | → NEW | klijent pošalje | email klijentu (link), email firmama |
 | Upit | NEW → OFFERS | prva ponuda | email klijentu za svaku ponudu |
-| Upit | → ACCEPTED | klijent prihvati | izabranoj firmi „posao je vaš", ostalima „nije izabrano", klijentu potvrda sa telefonom firme |
+| Upit | → ACCEPTED | klijent prihvati | izabranoj firmi „posao je vaš", klijentu potvrda sa telefonom firme (ostale firme ne dobijaju email, samo status u panelu) |
 | Upit | → EXPIRED | cron: datum prošao bez prihvatanja | – |
 | Upit | → CANCELLED | klijent otkaže | email firmama |
 | Ponuda | → EXPIRED | cron: `validUntil` prošao | – |
