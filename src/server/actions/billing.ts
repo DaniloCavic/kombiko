@@ -1,8 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { createElement } from "react";
 
 import { db } from "@/lib/db";
+import { sendEmail } from "@/lib/email/send";
+import { ProformaIssuedEmail } from "@/lib/email/templates/billing";
+import { appUrl } from "@/lib/env";
+import { formatRsd } from "@/lib/format";
 import { referenceFromNumber } from "@/lib/payments";
 import { quoteRsd } from "@/lib/plans";
 import { requireCompanyMember } from "@/lib/permissions";
@@ -52,8 +57,28 @@ export async function createProforma(
             amountRsd: quoteRsd(vehicles, plan.pricePerVehicleRsd, months),
             referenceNumber: referenceFromNumber(number),
           },
-          select: { id: true },
+          select: {
+            id: true,
+            number: true,
+            amountRsd: true,
+            referenceNumber: true,
+            company: { select: { email: true } },
+          },
         });
+      });
+      await sendEmail({
+        to: invoice.company.email,
+        subject: `Predračun ${invoice.number} – Kombiko`,
+        template: "proforma_issued",
+        entityId: invoice.id,
+        once: true,
+        react: createElement(ProformaIssuedEmail, {
+          number: invoice.number,
+          amountText: formatRsd(invoice.amountRsd),
+          reference: invoice.referenceNumber,
+          url: `${appUrl()}/api/pdf/predracun/${invoice.id}`,
+          appUrl: appUrl(),
+        }),
       });
       revalidatePath("/panel/paket");
       revalidatePath("/admin/pretplate");

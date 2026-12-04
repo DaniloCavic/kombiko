@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  extendByDays,
   addMonths,
   extendPeriodEnd,
   FEATURE_KEYS,
@@ -160,5 +161,38 @@ describe("naplata", () => {
     expect(monthlyPriceRsd(0, 600)).toBe(600);
     expect(monthlyPriceRsd(3, 1600)).toBe(4800);
     expect(quoteRsd(2, 600, 6)).toBe(7200);
+  });
+});
+
+describe("extendByDays", () => {
+  const now = new Date("2026-12-04T10:00:00Z");
+  const d = (iso: string) => new Date(iso);
+  it("produžava probni period kao probni", () => {
+    const r = extendByDays(
+      { status: "TRIAL", trialEndsAt: d("2026-12-10T10:00:00Z"), currentPeriodEnd: null },
+      10,
+      now,
+    );
+    expect(r).toEqual({ trialEndsAt: d("2026-12-20T10:00:00Z"), currentPeriodEnd: null });
+  });
+  it("produžava plaćeni period", () => {
+    const r = extendByDays(
+      {
+        status: "ACTIVE",
+        trialEndsAt: d("2026-10-01T00:00:00Z"),
+        currentPeriodEnd: d("2026-12-31T00:00:00Z"),
+      },
+      7,
+      now,
+    );
+    expect(r.currentPeriodEnd).toEqual(d("2027-01-07T00:00:00Z"));
+  });
+  it("istekao paket računa od danas", () => {
+    const r = extendByDays(
+      { status: "EXPIRED", trialEndsAt: d("2026-11-01T00:00:00Z"), currentPeriodEnd: null },
+      3,
+      now,
+    );
+    expect(r.trialEndsAt).toEqual(d("2026-12-07T10:00:00Z"));
   });
 });

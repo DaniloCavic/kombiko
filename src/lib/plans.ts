@@ -179,3 +179,20 @@ export function monthlyPriceRsd(vehicleCount: number, pricePerVehicleRsd: number
 export function quoteRsd(vehicleCount: number, pricePerVehicleRsd: number, months: number) {
   return monthlyPriceRsd(vehicleCount, pricePerVehicleRsd) * months;
 }
+
+/**
+ * Admin poklanja ili ručno produžava dane (A3). Probni period se produžava kao probni,
+ * plaćeni kao plaćeni; računa se od kasnijeg od: danas ili kraj perioda.
+ */
+export function extendByDays(
+  sub: SubscriptionDates,
+  days: number,
+  now: Date,
+): { trialEndsAt: Date; currentPeriodEnd: Date | null } {
+  const end = sub.currentPeriodEnd ?? sub.trialEndsAt;
+  const base = end > now ? end : now;
+  const next = new Date(base.getTime() + days * DAY_MS);
+  return sub.currentPeriodEnd
+    ? { trialEndsAt: sub.trialEndsAt, currentPeriodEnd: next }
+    : { trialEndsAt: next, currentPeriodEnd: null };
+}
