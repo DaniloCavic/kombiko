@@ -6,6 +6,7 @@ import { createElement } from "react";
 
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email/send";
+import { pushSafely, sendPushToCompanyStaff } from "@/lib/push";
 import {
   OfferAcceptedClientEmail,
   OfferAcceptedCompanyEmail,
@@ -135,6 +136,14 @@ export async function acceptOffer(token: string, offerId: string): Promise<Actio
 
   const when = dateText(request);
   const base = appUrl();
+  await pushSafely(
+    sendPushToCompanyStaff(offer.companyId, {
+      title: "Ponuda prihvaćena!",
+      body: `${request.customerName} – ${request.serviceType.name}, ${when}, ${formatRsd(offer.amount)}`,
+      url: `/panel/upiti/${request.id}`,
+      tag: `offer-${offer.id}`,
+    }),
+  );
   await sendEmail({
     to: offer.company.email,
     subject: `Ponuda prihvaćena: ${request.serviceType.name}, ${when}`,

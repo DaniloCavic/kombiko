@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { DriverProfile } from "@/components/driver-app/driver-profile";
+import { AppToolsCard } from "@/components/pwa/app-tools";
 import { requireUser } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Moj nalog" };
@@ -17,6 +18,7 @@ export default async function AccountPage() {
           dodeljen. Podaci firme su na stranici Profil firme.
         </p>
       </div>
+      <AppToolsCard />
       <DriverProfile name={user.name} phone={user.phone ?? ""} mode="account" />
     </div>
   );

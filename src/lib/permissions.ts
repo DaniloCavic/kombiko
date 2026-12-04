@@ -30,7 +30,7 @@ export type CurrentUser = {
 
 /** Uloge u panelu firme. Vozač (DRIVER) nije u panelu – ima svoj ekran /vozac (requireDriver). */
 export type MemberRole = "OWNER" | "DISPATCHER";
-const STAFF_ROLES: MemberRole[] = ["OWNER", "DISPATCHER"];
+export const STAFF_ROLES: MemberRole[] = ["OWNER", "DISPATCHER"];
 
 /** Prisma uslov „korisnik je aktivan član panela firme“ (vlasnik ili dispečer, ne vozač). */
 export function staffMembers(userId: string) {

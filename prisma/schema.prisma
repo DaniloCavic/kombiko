@@ -184,9 +184,10 @@ model User {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  sessions    Session[]
-  accounts    Account[]
-  memberships CompanyMember[]
+  sessions          Session[]
+  accounts          Account[]
+  memberships       CompanyMember[]
+  pushSubscriptions PushSubscription[]
 
   @@map("user")
 }
@@ -861,4 +862,19 @@ model ReturnTrip {
 
   @@index([status, departTo])
   @@index([companyId, status])
+}
+
+/// Web push pretplata jednog uređaja (PWA). Obaveštenja: novi upit, prihvaćena ponuda, posao vozaču.
+model PushSubscription {
+  id         String    @id @default(uuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint   String    @unique
+  p256dh     String
+  auth       String
+  userAgent  String?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
 }

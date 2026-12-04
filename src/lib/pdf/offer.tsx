@@ -93,7 +93,15 @@ export function OfferPdf({ d }: { d: OfferPdfData }) {
             ]}
           >
             <Text style={s.muted}>Cena</Text>
-            <Text style={{ fontSize: 22, fontWeight: 700, color: BRAND }}>
+            <Text
+              style={{
+                fontSize: 22,
+                fontWeight: 700,
+                color: BRAND,
+                lineHeight: 1.2,
+                marginVertical: 4,
+              }}
+            >
               {formatRsd(d.amount)}
             </Text>
             <Text style={s.muted}>Ponuda važi do {formatDateOnly(d.validUntil)}</Text>
@@ -153,8 +161,8 @@ export function OfferPdf({ d }: { d: OfferPdfData }) {
         ) : null}
 
         <Text style={s.muted}>
-          Ponudu prihvatate na stranici svog upita (link iz emaila). Konačna cena se ne menja ako
-          je opis stvari i adresa tačan. Plaćanje se dogovara direktno sa firmom.
+          Ponudu prihvatate na stranici svog upita (link iz emaila). Konačna cena se ne menja ako je
+          opis stvari i adresa tačan. Plaćanje se dogovara direktno sa firmom.
         </Text>
 
         <Footer left={`${d.company.name} · ponuda ${d.number}`} />

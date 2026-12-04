@@ -6,6 +6,7 @@ import { requiredCapabilities } from "@/lib/cargo";
 import { companyBase } from "@/lib/coverage";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email/send";
+import { pushSafely, sendPushToCompanyStaff } from "@/lib/push";
 import { NewRequestCompanyEmail, NoMatchAdminEmail } from "@/lib/email/templates/request-flow";
 import { appUrl } from "@/lib/env";
 import { formatDateOnly, formatRsd } from "@/lib/format";
@@ -140,6 +141,14 @@ export async function dispatchRequest(requestId: string): Promise<number> {
       ? `${formatRsd(request.estimateMin)} – ${formatRsd(request.estimateMax)}`
       : null;
   for (const c of companies) {
+    await pushSafely(
+      sendPushToCompanyStaff(c.id, {
+        title: request.returnTrip ? "Upit sa prazne ture" : "Novi upit",
+        body: `${request.serviceType.name}, ${dateText(request)} · ${route}`,
+        url: `/panel/upiti/${request.id}`,
+        tag: `request-${request.id}`,
+      }),
+    );
     await sendEmail({
       to: c.email,
       subject: request.returnTrip

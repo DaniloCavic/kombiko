@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { CompanyStatusCard } from "@/components/company/company-status";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { PushNudge } from "@/components/pwa/app-tools";
 import { db } from "@/lib/db";
 import { addDays, formatDateOnly, fromDateInputValue, todayInBelgrade } from "@/lib/format";
 import { weekStart } from "@/lib/jobs";
@@ -138,6 +139,8 @@ export default async function PanelHomePage() {
         <h1 className="text-2xl font-semibold">Zdravo, {firstName}</h1>
         <p className="text-muted-foreground">{active.companyName}</p>
       </div>
+
+      <PushNudge />
 
       {company.baseLat === null && company.onboardingStep >= 2 ? (
         <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">

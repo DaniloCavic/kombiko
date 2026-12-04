@@ -1,4 +1,5 @@
 import { DriverProfile } from "@/components/driver-app/driver-profile";
+import { AppToolsCard } from "@/components/pwa/app-tools";
 import { requireDriver } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export default async function DriverProfilePage() {
     <>
       <h1 className="text-xl font-semibold">Profil</h1>
       <p className="text-muted-foreground text-sm">{d.user.email}</p>
+      <AppToolsCard driver />
       <DriverProfile
         name={d.user.name}
         phone={d.user.phone ?? ""}

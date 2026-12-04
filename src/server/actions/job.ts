@@ -12,6 +12,7 @@ import { appUrl } from "@/lib/env";
 import { formatDateOnly, fromDateInputValue, toDateInputValue } from "@/lib/format";
 import { canDo, CANCEL_REASONS, isWithin24h, type JobStatusKey, nearbyJobs } from "@/lib/jobs";
 import { DRIVING_MEMBER, requireCompanyMember } from "@/lib/permissions";
+import { pushSafely, sendPushToUsers } from "@/lib/push";
 import {
   type CancelJobInput,
   cancelJobSchema,
@@ -32,6 +33,21 @@ function refresh() {
   revalidatePath("/panel", "layout");
 }
 
+/** Push vozaču kad dobije posao (ili mu se posao prebaci). */
+async function notifyDriver(driverId: string | null, title: string, date: string) {
+  if (!driverId) return;
+  const m = await db.companyMember.findUnique({ where: { id: driverId }, select: { userId: true } });
+  if (!m) return;
+  await pushSafely(
+    sendPushToUsers([m.userId], {
+      title: "Novi posao za vas",
+      body: `${title} – ${formatDateOnly(fromDateInputValue(date))}`,
+      url: "/vozac",
+      tag: `job-${driverId}`,
+    }),
+  );
+}
+
 async function companyJob(companyId: string, jobId: string) {
   return db.job.findFirst({
     where: { id: jobId, companyId },
@@ -40,6 +56,8 @@ async function companyJob(companyId: string, jobId: string) {
       status: true,
       requestId: true,
       vehicleId: true,
+      driverId: true,
+      title: true,
       date: true,
       time: true,
       company: { select: { name: true } },
@@ -166,6 +184,7 @@ export async function createJob(
     vehicleId,
     driverId,
   });
+  await notifyDriver(driverId, d.title, d.date);
   refresh();
   return { ok: true, data: { id: job.id, warning } };
 }
@@ -210,6 +229,7 @@ export async function updateJobPlan(
     vehicleId,
     driverId,
   });
+  if (driverId && driverId !== job.driverId) await notifyDriver(driverId, job.title, d.date);
   refresh();
   return { ok: true, data: { warning } };
 }
