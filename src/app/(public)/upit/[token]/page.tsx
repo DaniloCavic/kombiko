@@ -9,6 +9,7 @@ import { RequestDetails } from "@/components/requests/request-details";
 import { CompanyIncidentForm } from "@/components/reviews/company-incident-form";
 import { ReliabilityList, ReviewItem } from "@/components/reviews/reliability";
 import { db } from "@/lib/db";
+import { hasFeature } from "@/lib/plans";
 import { publicFileUrl } from "@/lib/files";
 import { formatDateOnly, formatRsd, plural, todayInBelgrade, toDateInputValue } from "@/lib/format";
 import { appointmentPassed } from "@/lib/reliability";
@@ -67,6 +68,7 @@ export default async function RequestStatusPage({
               ratingAvg: true,
               ratingCount: true,
               isVerified: true,
+              subscription: { select: { planCode: true, status: true } },
               _count: { select: { jobs: { where: { status: "DONE", requestId: { not: null } } } } },
             },
           },
@@ -300,6 +302,15 @@ export default async function RequestStatusPage({
                   {o.expired ? "Ponuda je istekla" : `Važi do ${formatDateOnly(o.validUntil)}`}
                 </p>
                 <PhoneLinks numbers={phones(o.company)} />
+                {hasFeature(o.company.subscription, "pdf_offers") ? (
+                  <a
+                    href={`/api/pdf/ponuda/${o.id}?t=${token}`}
+                    target="_blank"
+                    className="text-brand font-medium underline"
+                  >
+                    Preuzmi ponudu (PDF)
+                  </a>
+                ) : null}
                 <details className="rounded-lg border px-3 py-2">
                   <summary className="cursor-pointer font-medium">
                     Pouzdanost i poslednje ocene

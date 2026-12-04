@@ -107,3 +107,17 @@ export async function readLocalObject(key: string): Promise<Buffer | null> {
     return null;
   }
 }
+
+/** Čita fajl iz bucket-a (ili lokalnog foldera) – npr. logo firme za PDF. */
+export async function readObject(key: string): Promise<Buffer | null> {
+  if (!isSafeKey(key)) return null;
+  const cfg = getS3();
+  if (!cfg) return readLocalObject(key);
+  try {
+    const res = await cfg.client.send(new GetObjectCommand({ Bucket: cfg.bucket, Key: key }));
+    if (!res.Body) return null;
+    return Buffer.from(await res.Body.transformToByteArray());
+  } catch {
+    return null;
+  }
+}

@@ -15,6 +15,7 @@ import {
   toDateInputValue,
 } from "@/lib/format";
 import { requireActiveCompany } from "@/lib/permissions";
+import { hasFeature } from "@/lib/plans";
 import { tripPrice } from "@/lib/return-trips";
 import { estimateForCompany } from "@/server/services/estimate";
 
@@ -37,7 +38,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
     });
   }
 
-  const [request, priceList] = await Promise.all([
+  const [request, priceList, sub] = await Promise.all([
     db.request.findUniqueOrThrow({
       where: { id },
       include: {
@@ -62,7 +63,12 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
       },
     }),
     db.priceList.findUnique({ where: { companyId: company.companyId } }),
+    db.subscription.findUnique({
+      where: { companyId: company.companyId },
+      select: { planCode: true, status: true },
+    }),
   ]);
+  const pdfOffers = hasFeature(sub, "pdf_offers");
   const offer = request.offers[0] ?? null;
   const open = request.status === "NEW" || request.status === "OFFERS";
   const canAnswer = open && (recipient.status === "SENT" || recipient.status === "VIEWED");
@@ -137,6 +143,23 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
           {offer.includes ? <p>Uključeno: {offer.includes}</p> : null}
           {offer.note ? <p className="text-muted-foreground">{offer.note}</p> : null}
           <p className="text-muted-foreground">Važi do {formatDateOnly(offer.validUntil)}</p>
+          {pdfOffers ? (
+            <a
+              href={`/api/pdf/ponuda/${offer.id}`}
+              target="_blank"
+              className="text-brand font-medium underline"
+            >
+              PDF ponude (sa vašim logom)
+            </a>
+          ) : (
+            <p className="text-muted-foreground">
+              PDF ponude sa logom je deo{" "}
+              <Link href="/panel/paket" className="underline">
+                Pro paketa
+              </Link>
+              .
+            </p>
+          )}
           <p className="mt-1 font-medium">
             {offer.status === "ACCEPTED"
               ? "Klijent je prihvatio vašu ponudu. Posao je u vašem kalendaru."
