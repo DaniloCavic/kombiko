@@ -94,13 +94,17 @@ export function InstallApp() {
 /** Uključivanje/isključivanje push obaveštenja na ovom uređaju. */
 export function PushToggle() {
   const [status, setStatus] = useState<
-    "loading" | "unsupported" | "off" | "on" | "denied" | "ios-install"
+    "loading" | "unsupported" | "off" | "on" | "denied" | "ios-install" | "not-configured"
   >("loading");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!VAPID_KEY || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+    if (!VAPID_KEY) {
+      setStatus("not-configured");
+      return;
+    }
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
       setStatus(isIos() && !isStandalone() ? "ios-install" : "unsupported");
       return;
     }
@@ -172,6 +176,13 @@ export function PushToggle() {
   }
 
   if (status === "loading") return null;
+  if (status === "not-configured") {
+    return (
+      <p className="text-muted-foreground text-sm">
+        Obaveštenja na telefonu uskoro stižu. Do tada sve važno šaljemo emailom.
+      </p>
+    );
+  }
   if (status === "unsupported") {
     return (
       <p className="text-muted-foreground text-sm">
