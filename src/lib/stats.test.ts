@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { cashByDriver, percent, toCsv, vehicleStats } from "./stats";
+import {
+  averageMinutes,
+  cashByDriver,
+  dailyCounts,
+  formatDuration,
+  percent,
+  toCsv,
+  vehicleStats,
+} from "./stats";
 
 describe("vehicleStats", () => {
   it("sabira po kombiju i dodaje „Bez kombija“ samo kad ima podataka", () => {
@@ -52,8 +60,42 @@ describe("percent", () => {
 
 describe("toCsv", () => {
   it("koristi ; i navodnike kad treba", () => {
-    expect(toCsv(["a", "b"], [["x;y", 'r"e'], [1, null]])).toBe(
-      '﻿a;b\r\n"x;y";"r""e"\r\n1;\r\n',
-    );
+    expect(
+      toCsv(
+        ["a", "b"],
+        [
+          ["x;y", 'r"e'],
+          [1, null],
+        ],
+      ),
+    ).toBe('﻿a;b\r\n"x;y";"r""e"\r\n1;\r\n');
+  });
+});
+
+describe("admin statistika", () => {
+  it("dailyCounts popunjava i dane bez upita", () => {
+    expect(
+      dailyCounts(["2026-12-03", "2026-12-04", "2026-12-04", "2026-11-01"], "2026-12-04", 3),
+    ).toEqual([
+      { day: "2026-12-02", count: 0 },
+      { day: "2026-12-03", count: 1 },
+      { day: "2026-12-04", count: 2 },
+    ]);
+  });
+  it("averageMinutes", () => {
+    const t = new Date("2026-12-04T10:00:00Z");
+    expect(
+      averageMinutes([
+        { from: t, to: new Date("2026-12-04T10:30:00Z") },
+        { from: t, to: new Date("2026-12-04T11:30:00Z") },
+      ]),
+    ).toBe(60);
+    expect(averageMinutes([])).toBeNull();
+  });
+  it("formatDuration", () => {
+    expect(formatDuration(30)).toBe("30 min");
+    expect(formatDuration(95)).toBe("1 h 35 min");
+    expect(formatDuration(1500)).toBe("1 dan 1 h");
+    expect(formatDuration(3000)).toBe("2 dana 2 h");
   });
 });

@@ -49,11 +49,11 @@ export const panelNav: NavItem[] = [
 export const adminNav: NavItem[] = [
   { href: "/admin", label: "Pregled", icon: LayoutDashboard, ready: true, mobile: true },
   { href: "/admin/firme", label: "Firme", icon: Building2, ready: true, mobile: true },
-  { href: "/admin/upiti", label: "Upiti i poslovi", icon: Inbox, ready: false, mobile: true },
+  { href: "/admin/upiti", label: "Upiti i poslovi", icon: Inbox, ready: true, mobile: true },
   { href: "/admin/ocene", label: "Ocene", icon: MessageSquareText, ready: true },
   { href: "/admin/pretplate", label: "Pretplate", icon: Receipt, ready: true, mobile: true },
   { href: "/admin/emailovi", label: "Emailovi", icon: Mail, ready: true },
-  { href: "/admin/sifarnici", label: "Šifarnici", icon: Settings2, ready: false },
+  { href: "/admin/sifarnici", label: "Šifarnici", icon: Settings2, ready: true },
 ];
 
 export const navBySection = { panel: panelNav, admin: adminNav } as const;

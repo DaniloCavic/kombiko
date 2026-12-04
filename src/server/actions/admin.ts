@@ -10,7 +10,9 @@ import { CompanyApprovedEmail, CompanyRejectedEmail } from "@/lib/email/template
 import { appUrl } from "@/lib/env";
 import { requireAdmin } from "@/lib/permissions";
 
-import { type ActionResult, GENERIC_ERROR } from "./types";
+import { normalizePhone, phoneSchema } from "@/lib/validation/phone";
+
+import { type ActionResult, GENERIC_ERROR, invalid } from "./types";
 
 const idSchema = z.uuid();
 
@@ -81,6 +83,68 @@ export async function setCompanyVerified(
   await requireAdmin();
   if (!idSchema.safeParse(companyId).success) return { ok: false, error: GENERIC_ERROR };
   await db.company.update({ where: { id: companyId }, data: { isVerified: verified } });
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+/** A2: blokira firmu (skrivena iz pretrage, ne prima upite) ili je vraća u aktivne. */
+export async function setCompanyBlocked(
+  companyId: string,
+  blocked: boolean,
+): Promise<ActionResult> {
+  await requireAdmin();
+  if (!idSchema.safeParse(companyId).success) return { ok: false, error: GENERIC_ERROR };
+  await db.company.update({
+    where: { id: companyId },
+    data: { status: blocked ? "BLOCKED" : "ACTIVE" },
+  });
+  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** A2: „Preporučeno“ i više mesto u listi (ručno, pored Pro paketa). */
+export async function setCompanyFeatured(
+  companyId: string,
+  featured: boolean,
+): Promise<ActionResult> {
+  await requireAdmin();
+  if (!idSchema.safeParse(companyId).success) return { ok: false, error: GENERIC_ERROR };
+  await db.company.update({ where: { id: companyId }, data: { isFeatured: featured } });
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+const adminCompanySchema = z.object({
+  name: z.string().trim().min(2, "Unesite naziv.").max(80),
+  phone: phoneSchema,
+  email: z.string().trim().pipe(z.email("Email adresa nije ispravna.")),
+  pib: z
+    .string()
+    .trim()
+    .regex(/^(\d{9})?$/, "PIB ima 9 cifara."),
+});
+
+/** A2: admin ispravlja osnovne podatke firme (naziv, telefon, email, PIB). */
+export async function adminUpdateCompany(
+  companyId: string,
+  input: z.input<typeof adminCompanySchema>,
+): Promise<ActionResult> {
+  await requireAdmin();
+  if (!idSchema.safeParse(companyId).success) return { ok: false, error: GENERIC_ERROR };
+  const parsed = adminCompanySchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const d = parsed.data;
+  await db.company.update({
+    where: { id: companyId },
+    data: {
+      name: d.name,
+      phone: normalizePhone(d.phone)!,
+      email: d.email.toLowerCase(),
+      pib: d.pib || null,
+      ...(d.pib ? {} : { isVerified: false }),
+    },
+  });
   revalidatePath("/admin", "layout");
   return { ok: true };
 }

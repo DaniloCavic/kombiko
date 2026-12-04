@@ -447,6 +447,52 @@ async function seedDemo() {
   }
   console.log(`✔ Demo vozači (vozac1, vozac2@demo.kombiko.rs: ${demoPassword})`);
 
+  // Demo troškovi (5B2) za firmu vlasnika 1: gorivo, putarina i plata vozača u tekućem mesecu.
+  const firstOwner = await db.user.findUnique({
+    where: { email: "vlasnik1@demo.kombiko.rs" },
+    select: { memberships: { where: { role: "OWNER" }, select: { companyId: true }, take: 1 } },
+  });
+  const firstCompanyId = firstOwner?.memberships[0]?.companyId;
+  if (firstCompanyId && (await db.expense.count({ where: { companyId: firstCompanyId } })) === 0) {
+    const [van] = await db.vehicle.findMany({ where: { companyId: firstCompanyId }, take: 1 });
+    const driver = await db.companyMember.findFirst({
+      where: { companyId: firstCompanyId, role: "DRIVER" },
+    });
+    const day = (n: number) => {
+      const d = new Date();
+      d.setUTCDate(Math.max(1, d.getUTCDate() - n));
+      return new Date(d.toISOString().slice(0, 10) + "T00:00:00.000Z");
+    };
+    await db.expense.createMany({
+      data: [
+        {
+          companyId: firstCompanyId,
+          vehicleId: van?.id,
+          date: day(1),
+          category: "FUEL",
+          amount: 6500,
+          note: "NIS pumpa",
+        },
+        {
+          companyId: firstCompanyId,
+          vehicleId: van?.id,
+          date: day(2),
+          category: "TOLL",
+          amount: 1240,
+        },
+        {
+          companyId: firstCompanyId,
+          memberId: driver?.id,
+          date: day(0),
+          category: "SALARY",
+          amount: 70000,
+          note: "Plata",
+        },
+      ],
+    });
+    console.log("✔ Demo troškovi");
+  }
+
   if ((await db.request.count()) > 0) return;
 
   const bg = cityBySlug["beograd"];

@@ -51,7 +51,13 @@ export function vehicleStats(
     .filter((r) => r.vehicleId !== null || r.jobs > 0 || r.expenses > 0);
 }
 
-export type DriverCash = { driverId: string; cash: number; bank: number; other: number; jobs: number };
+export type DriverCash = {
+  driverId: string;
+  cash: number;
+  bank: number;
+  other: number;
+  jobs: number;
+};
 
 /** Koliko je koji vozač naplatio (gotovina kod njega / na račun) – za razduženje. */
 export function cashByDriver(jobs: StatJob[]): DriverCash[] {
@@ -84,4 +90,38 @@ export function toCsv(header: string[], rows: (string | number | null | undefine
     return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return "﻿" + [header, ...rows].map((r) => r.map(cell).join(";")).join("\r\n") + "\r\n";
+}
+
+/** Broj događaja po danu za poslednjih `days` dana (do `today` uključeno), datumi „yyyy-mm-dd“. */
+export function dailyCounts(
+  dates: string[],
+  today: string,
+  days: number,
+): { day: string; count: number }[] {
+  const out: { day: string; count: number }[] = [];
+  const base = new Date(`${today}T12:00:00Z`);
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(base);
+    d.setUTCDate(d.getUTCDate() - i);
+    const day = d.toISOString().slice(0, 10);
+    out.push({ day, count: dates.filter((x) => x === day).length });
+  }
+  return out;
+}
+
+/** Prosek minuta između para trenutaka (npr. upit → prva ponuda); null kad nema parova. */
+export function averageMinutes(pairs: { from: Date; to: Date }[]): number | null {
+  if (pairs.length === 0) return null;
+  const total = pairs.reduce((s, p) => s + (p.to.getTime() - p.from.getTime()), 0);
+  return Math.round(total / pairs.length / 60_000);
+}
+
+/** 95 → „1 h 35 min“, 30 → „30 min“, 1500 → „1 dan 1 h“. */
+export function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`;
+  const days = Math.floor(minutes / 1440);
+  const h = Math.floor((minutes % 1440) / 60);
+  const m = minutes % 60;
+  if (days > 0) return `${days} ${days === 1 ? "dan" : "dana"}${h ? ` ${h} h` : ""}`;
+  return `${h} h${m ? ` ${m} min` : ""}`;
 }

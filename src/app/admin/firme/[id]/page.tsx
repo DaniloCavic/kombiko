@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CompanyAdminControls } from "@/components/admin/company-admin-controls";
 import { CompanyReviewActions } from "@/components/admin/company-review-actions";
 import { Badge } from "@/components/ui/badge";
 import { capabilityLabel } from "@/lib/cargo";
@@ -98,6 +99,18 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
         rejectReason={company.rejectReason}
         ready={company.onboardingStep >= 4}
         pib={company.pib}
+      />
+
+      <CompanyAdminControls
+        companyId={company.id}
+        status={company.status}
+        isFeatured={company.isFeatured}
+        initial={{
+          name: company.name,
+          phone: company.phone,
+          email: company.email,
+          pib: company.pib ?? "",
+        }}
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
