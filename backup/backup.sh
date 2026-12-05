@@ -3,6 +3,7 @@
 # Varijable: DATABASE_URL, S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY,
 # opciono S3_REGION (auto), BACKUP_PREFIX (private/backups), BACKUP_KEEP_DAYS (30).
 set -eu
+set -o pipefail
 
 : "${DATABASE_URL:?DATABASE_URL nije postavljen}"
 : "${S3_ENDPOINT:?S3_ENDPOINT nije postavljen}"
