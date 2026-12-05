@@ -188,6 +188,9 @@ Uz svaku stavku piše šta treba da vidiš. Ako nešto ne izgleda tako, zapiši 
 
 ## 7. Paket i pretplata
 
+- **Obaveštenje u zaglavlju**: kad paket uskoro ističe ili je istekao, pored imena gore desno je ikonica (narandžasta ili crvena sa tačkom). Klik otvara objašnjenje: koliko dana je ostalo i da firma postaje neaktivna na sajtu ako se ne uplati, uz dugme „Produži paket“.
+- **Više firmi**: meni naloga (ime gore desno) → „Dodaj još jednu firmu“; sa dve firme isti meni nudi prelazak između njih.
+
 48. **Paket**:
     - status (probni / aktivan / grace / istekao);
     - cena po kombiju;

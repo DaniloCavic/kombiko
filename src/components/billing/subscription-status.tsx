@@ -1,5 +1,4 @@
 import { AlertTriangle, Clock, ShieldCheck } from "lucide-react";
-import Link from "next/link";
 
 import { formatDate, plural } from "@/lib/format";
 import {
@@ -20,57 +19,64 @@ export type SubscriptionViewData = {
 
 const days = (n: number) => `${n} ${plural(n, ["dan", "dana", "dana"])}`;
 
-/** Tekst i ton trake (null = ne prikazuje se). */
-export function bannerFor(state: SubscriptionState): {
+export type SubscriptionAlertData = {
   tone: "info" | "warn" | "danger";
-  text: string;
-} | null {
+  title: string;
+  lines: string[];
+  cta: string;
+};
+
+/**
+ * Obaveštenje o pretplati za ikonicu u zaglavlju panela (F11, SPEC 6); null = nema obaveštenja.
+ * Objašnjava koliko je dana ostalo i šta se dešava ako se ne uplati.
+ */
+export function subscriptionAlertFor(state: SubscriptionState): SubscriptionAlertData | null {
+  const hidden =
+    "firma postaje neaktivna na sajtu: profil se ne vidi u pretrazi i ne stižu novi upiti.";
   switch (state.status) {
     case "TRIAL":
       return {
         tone: state.daysLeft <= 7 ? "warn" : "info",
-        text: `Probni period (sve Pro funkcije) traje još ${days(state.daysLeft)}.`,
+        title: "Probni period",
+        lines: [
+          `Probni period (sve Pro funkcije) traje još ${days(state.daysLeft)}, do ${formatDate(state.endsAt)}`,
+          "Izaberite paket na vreme da bi firma ostala vidljiva na sajtu i da biste i dalje dobijali upite.",
+        ],
+        cta: "Izaberi paket",
       };
     case "ACTIVE":
       return state.daysLeft <= 7
-        ? { tone: "warn", text: `Paket ističe za ${days(state.daysLeft)}.` }
+        ? {
+            tone: "warn",
+            title: "Paket uskoro ističe",
+            lines: [
+              `Paket je plaćen do ${formatDate(state.endsAt)} (još ${days(state.daysLeft)}).`,
+              `Ako ga ne produžite, posle kratkog roka za uplatu ${hidden}`,
+            ],
+            cta: "Produži paket",
+          }
         : null;
     case "GRACE":
       return {
         tone: "danger",
-        text: `Paket je istekao. Imate još ${days(state.daysLeft)} da uplatite – posle toga profil se ne vidi i ne stižu novi upiti.`,
+        title: "Paket je istekao",
+        lines: [
+          `Paket je istekao ${formatDate(state.endsAt)} Imate još ${days(state.daysLeft)} da uplatite pretplatu, najkasnije do ${formatDate(state.graceEndsAt)}`,
+          `Ako ne uplatite, ${hidden} Poslovi i podaci ostaju sačuvani.`,
+        ],
+        cta: "Produži paket",
       };
     case "EXPIRED":
       return {
         tone: "danger",
-        text: "Paket je istekao: profil se ne vidi u pretrazi i ne stižu novi upiti. Poslovi i podaci su sačuvani.",
+        title: "Firma je neaktivna na sajtu",
+        lines: [
+          `Paket je istekao ${formatDate(state.endsAt)} Profil se ne vidi u pretrazi i ne stižu novi upiti.`,
+          "Poslovi i podaci su sačuvani. Čim uplata bude potvrđena, firma je ponovo aktivna.",
+        ],
+        cta: "Produži paket",
       };
   }
-}
-
-const toneClass = {
-  info: "bg-brand-surface text-brand",
-  warn: "bg-amber-100 text-amber-950",
-  danger: "bg-red-600 text-white",
-} as const;
-
-/** Traka statusa pretplate na vrhu panela (F11, SPEC 6). */
-export function SubscriptionBanner({ state }: { state: SubscriptionState }) {
-  const b = bannerFor(state);
-  if (!b) return null;
-  return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm",
-        toneClass[b.tone],
-      )}
-    >
-      <span className="flex-1">{b.text}</span>
-      <Link href="/panel/paket" className="font-semibold underline">
-        {state.status === "TRIAL" ? "Izaberi paket" : "Produži paket"}
-      </Link>
-    </div>
-  );
 }
 
 /** Kartica na stranici Paket. */

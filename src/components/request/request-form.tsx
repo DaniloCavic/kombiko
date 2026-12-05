@@ -414,7 +414,7 @@ export function RequestForm({
         }
         void handleSubmit(onSubmit, () => setFormError("Proverite označena polja."))(e);
       }}
-      className="grid gap-6 pb-28 sm:pb-6"
+      className="grid gap-6 pb-6"
       noValidate
     >
       <div>
@@ -1048,7 +1048,7 @@ export function RequestForm({
 
       <FormError message={formError} />
 
-      <div className="bg-background fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:static sm:border-0 sm:bg-transparent sm:p-0">
+      <div className="flex gap-2">
         {step > 0 ? (
           <Button type="button" variant="outline" size="lg" onClick={back}>
             <ChevronLeft /> Nazad

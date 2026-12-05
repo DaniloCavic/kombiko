@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { BottomNav, SideNav } from "./app-nav";
 import { Logo } from "./logo";
 import type { NavSection } from "./nav-config";
-import { UserMenu } from "./user-menu";
+import { type MenuCompanies, UserMenu } from "./user-menu";
 
 /** Okvir za panel firme i admin panel: bočni meni na računaru, donji na telefonu. */
 export function AppShell({
@@ -13,6 +13,7 @@ export function AppShell({
   banner,
   counts,
   headerExtra,
+  companies,
   children,
 }: {
   section: NavSection;
@@ -23,6 +24,8 @@ export function AppShell({
   counts?: Record<string, number>;
   /** Dodatak u zaglavlju pre menija naloga (npr. prekidač Vlasnik ⇄ Vozač). */
   headerExtra?: ReactNode;
+  /** Firme korisnika za meni naloga (panel firme). */
+  companies?: MenuCompanies;
   children: ReactNode;
 }) {
   const home = section === "admin" ? "/admin" : "/panel";
@@ -48,7 +51,12 @@ export function AppShell({
           <Logo href={home} className="md:hidden" />
           <div className="ml-auto flex items-center gap-2">
             {headerExtra}
-            <UserMenu name={user.name} email={user.email} isAdmin={user.isAdmin} />
+            <UserMenu
+              name={user.name}
+              email={user.email}
+              isAdmin={user.isAdmin}
+              companies={companies}
+            />
           </div>
         </header>
         {banner}
