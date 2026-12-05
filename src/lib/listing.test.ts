@@ -76,7 +76,7 @@ describe("parseFilters", () => {
       nosivost: "1500",
       teret: ["heavy", "nepostoji"],
       udaljenost: "50",
-      sort: "udaljenost",
+      sort: "ocena",
     });
     expect(f).toMatchObject({
       karoserija: "TARP",
@@ -84,7 +84,7 @@ describe("parseFilters", () => {
       nosivost: 1500,
       teret: ["heavy"],
       udaljenost: 50,
-      sort: "udaljenost",
+      sort: "ocena",
     });
     expect(parseFilters({ karoserija: "X", nosivost: "1234", sort: "x" })).toMatchObject({
       karoserija: null,
@@ -123,11 +123,22 @@ describe("applyFilters", () => {
 });
 
 describe("sortCards", () => {
-  it("preporučeno, ocena, cena, udaljenost", () => {
+  it("bez mesta: istaknute pa ocena; po oceni", () => {
     expect(sortCards([a, b, c], "preporuceno").map((x) => x.name)).toEqual(["B", "A", "C"]);
     expect(sortCards([a, b, c], "ocena").map((x) => x.name)).toEqual(["A", "B", "C"]);
-    expect(sortCards([a, b, c], "cena").map((x) => x.name)).toEqual(["B", "A", "C"]);
-    const near = withDistance([b, a], { lat: 45.2, lng: 19.8 }); // Novi Sad
-    expect(sortCards(near, "udaljenost").map((x) => x.name)).toEqual(["B", "A"]);
+  });
+
+  it("sa mestom: uvek najbliže prvo, i ispred istaknutih", () => {
+    const fromNs = withDistance([a, b], { lat: 45.2, lng: 19.8 }); // Novi Sad
+    expect(sortCards(fromNs, "preporuceno").map((x) => x.name)).toEqual(["B", "A"]);
+    // Istaknuta firma B (Novi Sad) ide iza bliže firme iz Beograda.
+    const bg = { ...a, name: "BG", base: { lat: 44.81, lng: 20.46 } };
+    const fromBg = withDistance([b, bg], { lat: 44.8, lng: 20.46 });
+    expect(sortCards(fromBg, "preporuceno").map((x) => x.name)).toEqual(["BG", "B"]);
+  });
+
+  it("stari linkovi za cenu i udaljenost daju podrazumevani redosled", () => {
+    expect(parseFilters({ sort: "cena" }).sort).toBe("preporuceno");
+    expect(parseFilters({ sort: "udaljenost" }).sort).toBe("preporuceno");
   });
 });

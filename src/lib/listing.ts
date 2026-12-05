@@ -36,7 +36,7 @@ export type ListingCard = {
   vehicles: ListingVehicle[];
 };
 
-export type ListingSort = "preporuceno" | "ocena" | "cena" | "udaljenost";
+export type ListingSort = "preporuceno" | "ocena";
 export type BodyKey = ListingVehicle["body"];
 
 export type ListingFilters = {
@@ -101,7 +101,8 @@ export function parseFilters(params: Params): ListingFilters {
     ocena: num("ocena", RATING_OPTIONS),
     registrovana: one("registrovana") === "1",
     udaljenost: num("udaljenost", DISTANCE_OPTIONS),
-    sort: sort === "ocena" || sort === "cena" || sort === "udaljenost" ? sort : "preporuceno",
+    // Stari linkovi (`cena`, `udaljenost`) padaju na podrazumevani redosled.
+    sort: sort === "ocena" ? "ocena" : "preporuceno",
   };
 }
 
@@ -158,23 +159,21 @@ const byRating = (a: ListingCard, b: ListingCard) =>
   b.ratingAvg - a.ratingAvg || b.ratingCount - a.ratingCount || a.name.localeCompare(b.name, "sr");
 
 /**
- * Preporučeno: Pro / istaknute firme prve, pa ocena. Cena: „od X din“ rastuće, bez cene na kraju.
- * Udaljenost: najbliže prvo (bez zadatog mesta isto kao preporučeno).
+ * Podrazumevano: kad je zadato mesto, najbliže firme prve (pa istaknute, pa ocena); bez mesta
+ * istaknute firme prve, pa ocena. Po ceni se ne sortira: cena zavisi od rute i stvari (odluka
+ * 5.12.2026.), „od X din“ je samo orijentir.
  */
 export function sortCards(cards: ListingCard[], sort: ListingSort): ListingCard[] {
   const list = [...cards];
   if (sort === "ocena") return list.sort(byRating);
-  if (sort === "cena") {
+  const byFeatured = (a: ListingCard, b: ListingCard) =>
+    Number(b.featured) - Number(a.featured) || byRating(a, b);
+  if (list.some((c) => c.distanceKm !== null)) {
     return list.sort(
-      (a, b) => (a.minPrice ?? Infinity) - (b.minPrice ?? Infinity) || byRating(a, b),
+      (a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity) || byFeatured(a, b),
     );
   }
-  if (sort === "udaljenost" && list.some((c) => c.distanceKm !== null)) {
-    return list.sort(
-      (a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity) || byRating(a, b),
-    );
-  }
-  return list.sort((a, b) => Number(b.featured) - Number(a.featured) || byRating(a, b));
+  return list.sort(byFeatured);
 }
 
 /** Parametri filtera nazad u URL (za linkove „Lista / Mapa“, sortiranje i sl.). */

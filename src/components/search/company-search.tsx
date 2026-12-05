@@ -149,10 +149,10 @@ export async function CompanySearch({ path, state }: { path: string; state: Sear
             <label className="grid gap-1 font-medium">
               Redosled
               <select name="sort" defaultValue={f.sort} className={select}>
-                <option value="preporuceno">Preporučeno</option>
+                <option value="preporuceno">
+                  {state.place ? "Najbliže prvo" : "Preporučeno"}
+                </option>
                 <option value="ocena">Najbolja ocena</option>
-                <option value="cena">Najniža cena</option>
-                {state.place ? <option value="udaljenost">Najbliže</option> : null}
               </select>
             </label>
 

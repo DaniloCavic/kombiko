@@ -42,7 +42,7 @@ Uz svaku stavku piše šta treba da vidiš. Ako nešto ne izgleda tako, zapiši 
    - poseban teret.
 
    Spisak se sužava. „Poništi“ vraća sve.
-5. **Sortiranje**: preporučeno, ocena, cena, udaljenost. Redosled se menja.
+5. **Redosled**: sa upisanim mestom firme idu od najbliže ka najdaljoj; „Najbolja ocena“ menja redosled. Sortiranja po ceni nema.
 6. **Kartica firme** ima:
    - sliku kombija ili logo;
    - naziv, mesto i udaljenost;

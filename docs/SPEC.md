@@ -30,7 +30,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 **K2. Lista firmi `/prevoz/[grad]` i `/prevoz/[grad]/[usluga]`**
 - Prikazuju se samo firme sa `status = ACTIVE` i aktivnom pretplatom (TRIAL, ACTIVE ili GRACE).
 - Kartica: logo, naziv, ocena i broj ocena, broj završenih poslova preko Kombika, „od X din" (= `minPrice`), najveća nosivost, oznake „Registrovana firma" (`isVerified`) i „Preporučeno" (Pro).
-- Filteri: sa radnicima, min. nosivost, min. ocena, radi vikendom. Sortiranje: preporučeno (Pro, pa ocena), ocena, cena.
+- Filteri: sa radnicima, min. nosivost, min. ocena, radi vikendom. Sortiranje: preporučeno (Pro, pa ocena) i ocena; kad je zadato mesto, podrazumevano najbliže prvo. Bez sortiranja po ceni (odluka 5.12.2026.: cena zavisi od rute i stvari, „od X din“ je samo orijentir).
 - SEO: naslov i opis po gradu i usluzi (npr. „Kombi prevoz Beograd"), `sitemap.xml`, `robots.txt`.
 
 **K3. Profil firme `/f/[slug]`**: opis, usluge, oblast rada, radno vreme, vozila sa slikama, cenovnik, galerija, ocene sa odgovorima, **pouzdanost** (K9), objavljene prazne ture (F14), dugme „Zatraži ponudu od ove firme". **Telefon firme se NE prikazuje javno.** Prikaz profila beleži `ContactEvent(PROFILE_VIEW)`.
