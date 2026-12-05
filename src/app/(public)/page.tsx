@@ -74,7 +74,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <div className="relative mx-auto grid max-w-6xl gap-5 px-4 pt-2 pb-8 md:py-12">
           <div className="max-w-xl lg:max-w-2xl">
             <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-              Pronađite kombi prevoz ili pošaljite upit za transport
+              Nađi kombi za svaki prevoz
             </h1>
             <p className="mt-3 text-white/85 sm:text-lg">
               Uporedite ponude više prevoznika, pregledajte ocene i cene, i izaberite najbolju

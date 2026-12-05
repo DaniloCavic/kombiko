@@ -43,7 +43,11 @@ export function SubscriptionAlert({ alert }: { alert: SubscriptionAlertData }) {
           ) : null}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="grid w-80 max-w-[calc(100vw-2rem)] gap-2 p-4">
+      <DropdownMenuContent
+        align="center"
+        collisionPadding={16}
+        className="grid w-80 max-w-[calc(100vw-2rem)] gap-2 p-4"
+      >
         <p className={cn("flex items-center gap-2 font-semibold", toneClass[alert.tone])}>
           <Icon className="size-5 shrink-0" aria-hidden /> {alert.title}
         </p>
