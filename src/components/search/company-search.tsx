@@ -29,6 +29,8 @@ import { SelectionBar } from "./selection";
 export type SearchState = {
   /** Traženo mesto (grad ili adresa). */
   place: { label: string; lat: number; lng: number } | null;
+  /** Odredište („Dokle“), opciono: prenosi se u formular upita. */
+  dest: { label: string; lat: number | null; lng: number | null } | null;
   service: { id: string; slug: string; name: string } | null;
   date: string;
   view: "lista" | "mapa";
@@ -59,6 +61,12 @@ export async function CompanySearch({ path, state }: { path: string; state: Sear
   }
   if (state.service && path === "/") keep.push(["usluga", state.service.slug]);
   if (state.date) keep.push(["datum", state.date]);
+  if (state.dest) {
+    keep.push(["do", state.dest.label]);
+    if (state.dest.lat !== null && state.dest.lng !== null) {
+      keep.push(["doLat", String(state.dest.lat)], ["doLng", String(state.dest.lng)]);
+    }
+  }
   const href = (extra: [string, string][], view = state.view) => {
     const q = new URLSearchParams([
       ...keep,
@@ -69,9 +77,23 @@ export async function CompanySearch({ path, state }: { path: string; state: Sear
     return `${path}${s ? `?${s}` : ""}#firme`;
   };
   const filterParams = filtersToParams(f);
-  const requestQuery =
-    (state.date ? `&datum=${state.date}` : "") +
-    (state.service ? `&usluga=${state.service.slug}` : "");
+  // Parametri koji se prenose u formular upita: datum, usluga, polazna i odredišna adresa.
+  const requestParams = new URLSearchParams();
+  if (state.date) requestParams.set("datum", state.date);
+  if (state.service) requestParams.set("usluga", state.service.slug);
+  if (state.place) {
+    requestParams.set("od", state.place.label);
+    requestParams.set("odLat", String(state.place.lat));
+    requestParams.set("odLng", String(state.place.lng));
+  }
+  if (state.dest) {
+    requestParams.set("do", state.dest.label);
+    if (state.dest.lat !== null && state.dest.lng !== null) {
+      requestParams.set("doLat", String(state.dest.lat));
+      requestParams.set("doLng", String(state.dest.lng));
+    }
+  }
+  const requestQuery = requestParams.size ? `&${requestParams}` : "";
   const count = activeFilterCount(f);
 
   return (
@@ -327,7 +349,7 @@ export async function CompanySearch({ path, state }: { path: string; state: Sear
           </div>
         </div>
       </div>
-      <SelectionBar date={state.date || undefined} service={state.service?.slug} />
+      <SelectionBar query={requestParams.toString()} />
     </div>
   );
 }

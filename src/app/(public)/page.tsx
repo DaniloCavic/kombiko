@@ -1,5 +1,16 @@
-import { ClipboardList, MessageSquareText, Star, Truck } from "lucide-react";
+import {
+  ClipboardList,
+  MapPin,
+  MessageSquareText,
+  ShieldCheck,
+  Star,
+  Truck,
+  Zap,
+} from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
+
+import heroVan from "../../../public/images/hero-kombi.webp";
 
 import { CompanySearch } from "@/components/search/company-search";
 import { SearchBar } from "@/components/search/search-bar";
@@ -10,6 +21,13 @@ import { searchStateFrom } from "@/server/queries/search";
 
 // Početna čita firme i ocene iz baze (nije dostupna tokom build-a).
 export const dynamic = "force-dynamic";
+
+const trust = [
+  { icon: ShieldCheck, text: "Provereni prevoznici" },
+  { icon: Star, text: "Ocene i recenzije" },
+  { icon: Zap, text: "Brze ponude" },
+  { icon: Truck, text: "Prevoz u celom regionu" },
+];
 
 const steps = [
   {
@@ -38,28 +56,48 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <>
-      <section className="bg-brand text-white">
-        <div className="mx-auto grid max-w-6xl gap-5 px-4 py-8 sm:py-12">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Pronađite kombi prevoz u svom kraju
+      <section className="bg-brand relative z-10 text-white">
+        {/* Kombi na putu: na telefonu traka iznad naslova, na većim ekranima desno iza teksta. */}
+        <div className="relative h-44 overflow-hidden sm:h-56 md:absolute md:inset-y-0 md:right-0 md:h-auto md:w-[60%]">
+          <Image
+            src={heroVan}
+            alt=""
+            fill
+            priority
+            placeholder="blur"
+            sizes="(min-width: 768px) 60vw, 100vw"
+            className="object-cover object-[50%_60%] md:object-[44%_60%]"
+          />
+          <div className="from-brand via-brand/10 md:via-brand/25 absolute inset-0 bg-gradient-to-t to-transparent md:bg-gradient-to-r md:via-25%" />
+          <RouteDecoration />
+        </div>
+        <div className="relative mx-auto grid max-w-6xl gap-5 px-4 pt-2 pb-8 md:py-12">
+          <div className="max-w-xl lg:max-w-2xl">
+            <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+              Pronađite kombi prevoz ili pošaljite upit za transport
             </h1>
-            <p className="mt-2 max-w-2xl text-white/80">
-              Sve firme sa kombijem na jednom mestu: uporedite ocene, cene i kombije, pa pošaljite
-              upit jednoj, nekolicini ili svima.
+            <p className="mt-3 text-white/85 sm:text-lg">
+              Uporedite ponude više prevoznika, pregledajte ocene i cene, i izaberite najbolju
+              opciju za vaš prevoz.
             </p>
           </div>
           <SearchBar
             services={services.map((s) => ({ slug: s.slug, name: s.name }))}
             today={todayInBelgrade()}
-            initial={{ place: state.place, service: state.service?.slug ?? "", date: state.date }}
+            initial={{
+              place: state.place,
+              dest: state.dest,
+              service: state.service?.slug ?? "",
+              date: state.date,
+            }}
           />
-          <p className="text-sm text-white/70">
-            Imate kombi?{" "}
-            <Link href="/registracija" className="font-medium text-white underline">
-              Prijavite firmu i dobijajte upite
-            </Link>
-          </p>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-white/90 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-10">
+            {trust.map((t) => (
+              <li key={t.text} className="flex items-center gap-2">
+                <t.icon className="text-brand-accent size-5 shrink-0" aria-hidden /> {t.text}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -109,5 +147,30 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </section>
       ) : null}
     </>
+  );
+}
+
+/** Isprekidana ruta sa dve oznake preko slike kombija (ukras). */
+function RouteDecoration() {
+  return (
+    <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden>
+      <svg
+        className="absolute inset-0 size-full"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        fill="none"
+      >
+        <path
+          d="M0 56 C 6 48, 10 44, 14 44 S 58 60, 95 50"
+          stroke="var(--brand-accent)"
+          strokeWidth="3"
+          strokeDasharray="8 8"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <MapPin className="text-brand-accent fill-brand-accent/30 absolute top-[44%] left-[14%] size-10 -translate-x-1/2 -translate-y-full drop-shadow-lg" />
+      <MapPin className="text-brand-accent fill-brand-accent/30 absolute top-[50%] left-[95%] size-9 -translate-x-1/2 -translate-y-full drop-shadow-lg" />
+    </div>
   );
 }

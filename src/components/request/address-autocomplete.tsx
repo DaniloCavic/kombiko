@@ -34,14 +34,12 @@ export function AddressAutocomplete({
   const [active, setActive] = useState(-1);
   const listId = useId();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const skipNext = useRef(false);
+  // Predlozi se traže samo kad korisnik kuca (ne pri učitavanju stranice sa već upisanom adresom).
+  const typed = useRef(false);
 
   useEffect(() => {
-    if (skipNext.current) {
-      skipNext.current = false;
-      return;
-    }
     if (timer.current) clearTimeout(timer.current);
+    if (!typed.current) return;
     if (query.trim().length < 3) return; // lista se tada i ne prikazuje
     timer.current = setTimeout(async () => {
       setLoading(true);
@@ -55,7 +53,8 @@ export function AddressAutocomplete({
         const res = await fetch(`/api/geo/search?${params}`);
         const json = (await res.json()) as { results?: AddressSuggestion[] };
         setResults(json.results ?? []);
-        setOpen(true);
+        // Lista se otvara samo dok je korisnik u polju (ne posle slanja pretrage).
+        setOpen(document.activeElement?.id === id);
         setActive(-1);
       } catch {
         setResults([]);
@@ -66,10 +65,10 @@ export function AddressAutocomplete({
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [query, near, cityName]);
+  }, [query, near, cityName, id]);
 
   function choose(s: AddressSuggestion) {
-    skipNext.current = true;
+    typed.current = false;
     setQuery(s.label);
     setOpen(false);
     onChange({ address: s.label, lat: s.lat, lng: s.lng });
@@ -87,12 +86,17 @@ export function AddressAutocomplete({
         aria-invalid={invalid}
         placeholder={placeholder}
         onChange={(e) => {
+          typed.current = true;
           setQuery(e.target.value);
           onChange({ address: e.target.value, lat: null, lng: null });
         }}
         onFocus={() => results.length && setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
+          if (e.key === "Escape" || (e.key === "Enter" && active < 0)) {
+            setOpen(false);
+            return;
+          }
           if (!open || results.length === 0) return;
           if (e.key === "ArrowDown") {
             e.preventDefault();
@@ -116,7 +120,7 @@ export function AddressAutocomplete({
         <ul
           id={listId}
           role="listbox"
-          className="bg-popover absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-md border shadow-md"
+          className="bg-popover absolute z-[1100] mt-1 max-h-64 w-full overflow-auto rounded-md border shadow-md"
         >
           {results.length === 0 && !loading ? (
             <li className="text-muted-foreground px-3 py-2 text-sm">

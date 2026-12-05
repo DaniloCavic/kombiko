@@ -90,6 +90,8 @@ const ADDRESS_LABEL = {
   DROPOFF: "Dostava",
 } as const;
 
+type PrefillAddress = { address: string; lat: number | null; lng: number | null };
+
 const emptyAddress = (kind: "PICKUP" | "STOP" | "DROPOFF") => ({
   kind,
   address: "",
@@ -122,6 +124,8 @@ export function RequestForm({
   initialServiceId,
   initialCityId,
   initialDate,
+  initialPickup = null,
+  initialDropoff = null,
   picked = [],
   trip = null,
 }: {
@@ -134,6 +138,9 @@ export function RequestForm({
   initialServiceId?: string;
   initialCityId?: string;
   initialDate?: string;
+  /** Adrese iz pretrage na početnoj (Odakle / Dokle). */
+  initialPickup?: PrefillAddress | null;
+  initialDropoff?: PrefillAddress | null;
   /** Firme izabrane u pretrazi („Dodaj u upit“). */
   picked?: { slug: string; name: string }[];
   /** Upit za praznu turu (`?tura=`), F14. */
@@ -171,7 +178,10 @@ export function RequestForm({
       date: initialDate ?? "",
       timeFrom: "",
       flexible: false,
-      addresses: [emptyAddress("PICKUP"), emptyAddress("DROPOFF")],
+      addresses: [
+        { ...emptyAddress("PICKUP"), ...initialPickup },
+        { ...emptyAddress("DROPOFF"), ...initialDropoff },
+      ],
       description: "",
       items: [],
       valuablesNote: "",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { RequestForm } from "@/components/request/request-form";
+import { nearestCity } from "@/lib/coverage";
 import { db } from "@/lib/db";
 import { addDays, formatRsd, toDateInputValue, todayInBelgrade } from "@/lib/format";
 import { tripPriceLabel, tripWindowLabel } from "@/lib/return-trips";
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-ponudu">) {
-  const { firma, firme, grad, usluga, datum, tura } = await searchParams;
+  const sp = await searchParams;
+  const { firma, firme, grad, usluga, datum, tura } = sp;
 
   // Upiti iz cele Srbije (SPEC 12): svi aktivni gradovi, pilot gradovi prvi.
   const [allCities, services, stairs] = await Promise.all([
@@ -86,6 +88,13 @@ export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-
     typeof datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(datum) && datum >= today
       ? datum
       : undefined;
+  // Adrese iz pretrage na početnoj (?od=&odLat=&odLng=&do=&doLat=&doLng=).
+  const pickup = addressFrom(sp.od, sp.odLat, sp.odLng);
+  const dropoff = addressFrom(sp.do, sp.doLat, sp.doLng);
+  const pickupCity =
+    pickup && pickup.lat !== null && pickup.lng !== null
+      ? nearestCity({ lat: pickup.lat, lng: pickup.lng }, cities)
+      : null;
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
       <RequestForm
@@ -96,8 +105,11 @@ export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-
         today={today}
         maxDate={addDays(today, 180)}
         initialCityId={
-          typeof grad === "string" ? cities.find((c) => c.slug === grad)?.id : undefined
+          (typeof grad === "string" ? cities.find((c) => c.slug === grad)?.id : undefined) ??
+          pickupCity?.id
         }
+        initialPickup={pickup}
+        initialDropoff={dropoff}
         initialDate={initialDate}
         picked={trip ? [] : picked}
         trip={trip}
@@ -107,4 +119,16 @@ export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-
       />
     </div>
   );
+}
+
+type Param = string | string[] | undefined;
+
+/** Adresa iz URL-a: tekst + koordinate samo ako su u Srbiji (inače ih korisnik bira iz liste). */
+function addressFrom(rawLabel: Param, rawLat: Param, rawLng: Param) {
+  const label = typeof rawLabel === "string" ? rawLabel.trim().slice(0, 160) : "";
+  if (!label) return null;
+  const lat = Number(rawLat);
+  const lng = Number(rawLng);
+  const ok = lat >= 41 && lat <= 47 && lng >= 18 && lng <= 24;
+  return { address: label, lat: ok ? lat : null, lng: ok ? lng : null };
 }

@@ -85,12 +85,11 @@ export function AddToRequest({ slug, name }: Picked) {
 }
 
 /** Traka na dnu: izabrane firme i „Zatraži ponude“. */
-export function SelectionBar({ date, service }: { date?: string; service?: string }) {
+export function SelectionBar({ query = "" }: { query?: string }) {
   const { picked, clear, toggle } = useSelection();
   if (picked.length === 0) return null;
-  const q = new URLSearchParams({ firme: picked.map((p) => p.slug).join(",") });
-  if (date) q.set("datum", date);
-  if (service) q.set("usluga", service);
+  const q = new URLSearchParams(query);
+  q.set("firme", picked.map((p) => p.slug).join(","));
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-white/95 shadow-[0_-4px_12px_rgba(0,0,0,.08)] backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">

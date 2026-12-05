@@ -42,6 +42,16 @@ export async function resolvePlaceText(
   return first ? { label: first.label, lat: first.lat, lng: first.lng } : null;
 }
 
+/** Odredište iz URL-a (`do` + opciono `doLat`/`doLng`); bez geokodiranja, samo se prenosi u upit. */
+function parseDest(p: Params): SearchState["dest"] {
+  const label = one(p, "do")?.trim().slice(0, 160);
+  if (!label) return null;
+  const lat = Number(one(p, "doLat"));
+  const lng = Number(one(p, "doLng"));
+  const ok = lat >= 41 && lat <= 47 && lng >= 18 && lng <= 24;
+  return { label, lat: ok ? lat : null, lng: ok ? lng : null };
+}
+
 /** Stanje pretrage sa početne (`/?mesto=&lat=&lng=&usluga=&datum=&prikaz=` + filteri). */
 export async function searchStateFrom(
   p: Params,
@@ -57,6 +67,7 @@ export async function searchStateFrom(
         : slug && /^[a-z0-9-]{1,60}$/.test(slug)
           ? await getServiceBySlug(slug)
           : null,
+    dest: parseDest(p),
     date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "",
     view: one(p, "prikaz") === "mapa" ? "mapa" : "lista",
     filters: parseFilters(p),

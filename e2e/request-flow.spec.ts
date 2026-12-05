@@ -9,6 +9,8 @@ import { closeDb, day, fillRequestForm, login, mockGeo, sql } from "./helpers";
 test.afterAll(closeDb);
 
 test("upit → ponuda → posao → ocena sa oštećenjem", async ({ browser }) => {
+  // Dug tok kroz više stranica; na hladnom dev serveru prvo prevođenje stranica traje.
+  test.setTimeout(300_000);
   const stamp = Date.now();
   const email = `e2e-${stamp}@example.com`;
   const [firm] = await sql<{ slug: string; id: string }>(
@@ -45,7 +47,11 @@ test("upit → ponuda → posao → ocena sa oštećenjem", async ({ browser }) 
   await owner.goto("/panel/upiti");
   await expect(owner.getByText(`E2E Klijent ${stamp}`).first()).toBeVisible();
   await owner.goto(`/panel/upiti/${req.id}`);
-  await owner.locator("#amount").fill("8500");
+  // Polje dobija predlog cene posle učitavanja; tek tada upisujemo naš iznos.
+  const amount = owner.locator("#amount");
+  await expect(amount).not.toHaveValue("");
+  await amount.fill("8500");
+  await expect(amount).toHaveValue("8500");
   await owner.getByRole("button", { name: "Pošalji ponudu" }).click();
   await expect(owner.getByText("Vaša ponuda")).toBeVisible();
 
