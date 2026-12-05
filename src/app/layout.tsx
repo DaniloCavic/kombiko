@@ -8,7 +8,12 @@ import { appUrl } from "@/lib/env";
 import "./globals.css";
 
 // latin-ext je potreban za č, ć, š, ž, đ
-const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"] });
+// Italic se koristi za slogan na početnoj.
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin", "latin-ext"],
+  style: ["normal", "italic"],
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),

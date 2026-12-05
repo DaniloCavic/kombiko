@@ -12,6 +12,8 @@
   --brand: #0b2d6b;
   --brand-accent: #14b8a6;
   --brand-surface: #e5e7eb;
+  /* Svetla tirkizna za naglaske na tamnoj pozadini (linija ispod slogana). */
+  --brand-highlight: #00d5d4;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -40,6 +42,7 @@
   --font-sans: var(--font-inter);
   --color-brand: var(--brand);
   --color-brand-accent: var(--brand-accent);
+  --color-brand-highlight: var(--brand-highlight);
   --color-brand-surface: var(--brand-surface);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);

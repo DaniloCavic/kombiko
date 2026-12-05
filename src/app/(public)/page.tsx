@@ -72,11 +72,17 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           <RouteDecoration />
         </div>
         <div className="relative mx-auto grid max-w-6xl gap-5 px-4 pt-2 pb-8 md:py-12">
-          <div className="max-w-xl lg:max-w-2xl">
-            <h1 className="text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
-              Kombi prevoz na dohvat ruke
+          <div className="max-w-xl text-center md:text-left lg:max-w-2xl">
+            <h1 className="italic">
+              <span className="block text-[clamp(2.25rem,11vw,3rem)] leading-none font-extrabold tracking-tight md:text-6xl">
+                Kombi prevoz
+              </span>
+              <span className="mt-1 block text-[clamp(2rem,10vw,2.75rem)] leading-[1.05] font-normal md:text-[3.25rem]">
+                na dohvat ruke
+              </span>
             </h1>
-            <p className="mt-3 text-white/85 sm:text-lg">
+            <SloganUnderline />
+            <p className="mx-auto mt-3 max-w-sm text-white/85 sm:max-w-md sm:text-lg md:mx-0">
               Svi kombi prevoznici na jednom mestu, pronađite odgovarajući za Vas.
             </p>
           </div>
@@ -171,5 +177,20 @@ function RouteDecoration() {
       <MapPin className="text-brand-accent fill-brand-accent/30 absolute top-[44%] left-[14%] size-10 -translate-x-1/2 -translate-y-full drop-shadow-lg" />
       <MapPin className="text-brand-accent fill-brand-accent/30 absolute top-[50%] left-[95%] size-9 -translate-x-1/2 -translate-y-full drop-shadow-lg" />
     </div>
+  );
+}
+
+/** Blago zakrivljena tirkizna linija ispod slogana. */
+function SloganUnderline() {
+  return (
+    <svg
+      className="text-brand-highlight mx-auto mt-2 h-3 w-[78%] max-w-sm md:mx-0"
+      viewBox="0 0 300 12"
+      preserveAspectRatio="none"
+      fill="none"
+      aria-hidden
+    >
+      <path d="M3 10 Q 150 -2 297 6" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+    </svg>
   );
 }
