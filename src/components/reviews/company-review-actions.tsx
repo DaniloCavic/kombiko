@@ -138,7 +138,7 @@ export function CompanyReviewActions({
                     photoKeys: photos.map((p) => p.key),
                     draftId,
                   }),
-                "Zahtev je poslat. Javićemo vam odluku emailom.",
+                "Zahtev je poslat. Javićemo Vam odluku emailom.",
               )
             }
           >

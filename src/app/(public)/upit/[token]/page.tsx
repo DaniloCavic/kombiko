@@ -152,7 +152,7 @@ export default async function RequestStatusPage({
           <div>
             <h1 className="text-xl font-bold">Upit je poslat</h1>
             <p className="text-sm">
-              Poslali smo vam email sa linkom do ove stranice. Ponude firmi stižu na{" "}
+              Poslali smo Vam email sa linkom do ove stranice. Ponude firmi stižu na{" "}
               {request.customerEmail}.
             </p>
           </div>
@@ -190,8 +190,8 @@ export default async function RequestStatusPage({
         <section className="grid gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-4">
           <h2 className="font-semibold">Izabrali ste: {accepted.company.name}</h2>
           <p className="text-sm">
-            Dogovorena cena {formatRsd(accepted.amount)}. Firma je dobila vaše podatke i javiće vam
-            se da potvrdi termin. Možete i vi da je pozovete:
+            Dogovorena cena {formatRsd(accepted.amount)}. Firma je dobila Vaše podatke i javiće Vam
+            se da potvrdi termin. Možete i Vi da je pozovete:
           </p>
           <PhoneLinks numbers={phones(accepted.company)} />
           {job && (job.status === "SCHEDULED" || job.status === "IN_PROGRESS") ? (
@@ -252,10 +252,10 @@ export default async function RequestStatusPage({
 
       {open && companies.length === 0 ? (
         <section className="bg-card grid gap-2 rounded-xl border p-4 text-sm">
-          <h2 className="font-semibold">Tražimo firmu za vas</h2>
+          <h2 className="font-semibold">Tražimo firmu za Vas</h2>
           <p>
             Trenutno nijedna firma u blizini ne radi ovu vrstu prevoza. Obavestili smo naš tim –
-            javićemo vam se emailom čim pronađemo prevoznika.
+            javićemo Vam se emailom čim pronađemo prevoznika.
           </p>
         </section>
       ) : null}
@@ -351,7 +351,7 @@ export default async function RequestStatusPage({
             {offers.length ? "Još čekamo ponudu od" : "Upit je poslat firmama"}
           </h2>
           <p className="text-muted-foreground">
-            Firme obično odgovore u roku od nekoliko sati. Čim stigne ponuda, javljamo vam emailom.
+            Firme obično odgovore u roku od nekoliko sati. Čim stigne ponuda, javljamo Vam emailom.
             Možete ih i pozvati direktno.
           </p>
           <ul className="grid gap-3">
@@ -374,7 +374,7 @@ export default async function RequestStatusPage({
         <div className="grid gap-2 text-sm">
           <CancelRequestButton token={token} />
           <p className="text-muted-foreground">
-            Ako ste se dogovorili telefonom ili vam prevoz više ne treba, otkažite upit da firme ne
+            Ako ste se dogovorili telefonom ili Vam prevoz više ne treba, otkažite upit da firme ne
             čekaju.
           </p>
         </div>
@@ -468,7 +468,7 @@ function JobState({
   if (job.status === "CANCELLED") {
     return (
       <p className="text-sm font-medium">
-        Firma je otkazala prevoz. Detalje smo vam poslali emailom.
+        Firma je otkazala prevoz. Detalje smo Vam poslali emailom.
       </p>
     );
   }

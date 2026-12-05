@@ -61,16 +61,16 @@ export function LoginAttemptAlert({ ownerMode = false }: { ownerMode?: boolean }
           <p className="font-semibold text-red-900">Pokušaj otvaranja vozačkog ekrana</p>
           <p className="text-red-900">
             Neko je pokušao da otvori vozački ekran sa drugog uređaja ({time}). To je odbijeno jer
-            vozački ekran može biti otvoren samo na jednom uređaju. Ako to niste bili vi, promenite
+            vozački ekran može biti otvoren samo na jednom uređaju. Ako to niste bili Vi, promenite
             lozinku u profilu.
           </p>
         </>
       ) : (
         <>
-          <p className="font-semibold text-red-900">Neko je pokušao da se prijavi na vaš nalog</p>
+          <p className="font-semibold text-red-900">Neko je pokušao da se prijavi na Vaš nalog</p>
           <p className="text-red-900">
             Pokušaj sa drugog uređaja ({time}) je odbijen – dva uređaja ne mogu biti prijavljena u
-            isto vreme. Ako to niste bili vi, promenite lozinku u profilu i javite vlasniku firme.
+            isto vreme. Ako to niste bili Vi, promenite lozinku u profilu i javite vlasniku firme.
           </p>
         </>
       )}

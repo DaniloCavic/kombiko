@@ -87,7 +87,7 @@ Uz svaku stavku piše šta treba da vidiš. Ako nešto ne izgleda tako, zapiši 
     - pošalji upit firmi vlasnik1 ili vlasnik4 (Pro) i ona da ponudu;
     - na `/upit/…` kod te ponude je link **„Preuzmi ponudu (PDF)“**;
     - PDF ima logo firme (ako ga ima u profilu), cenu, adrese, stvari i rok važenja;
-    - u panelu firme, kod „Vaša ponuda“, je link **„PDF ponude (sa vašim logom)“**.
+    - u panelu firme, kod „Vaša ponuda“, je link **„PDF ponude (sa Vašim logom)“**.
 
     Proveri i firmu **Osnovni** (vlasnik5):
     - klijent nema link za PDF;

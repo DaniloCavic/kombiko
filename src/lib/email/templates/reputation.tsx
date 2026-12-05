@@ -26,7 +26,7 @@ export function NewReviewCompanyEmail(p: Base & { rating: number; damage: boolea
   return (
     <EmailLayout preview={`Nova ocena: ${p.rating}/5`} appUrl={p.appUrl}>
       <EmailText>
-        Klijent je ocenio vaš prevoz:{" "}
+        Klijent je ocenio Vaš prevoz:{" "}
         <strong>
           {"★".repeat(p.rating)}
           {"☆".repeat(5 - p.rating)}
@@ -39,7 +39,7 @@ export function NewReviewCompanyEmail(p: Base & { rating: number; damage: boolea
         </EmailText>
       ) : (
         <EmailText>
-          Možete da odgovorite javno – odgovor se vidi ispod ocene na vašem profilu.
+          Možete da odgovorite javno – odgovor se vidi ispod ocene na Vašem profilu.
         </EmailText>
       )}
       <EmailButton href={p.url}>Pogledaj ocenu</EmailButton>

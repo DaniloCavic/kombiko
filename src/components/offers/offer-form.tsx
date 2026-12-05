@@ -77,7 +77,7 @@ export function OfferForm({
         error={errors.amount?.message}
         hint={
           suggested
-            ? `Po ${hasPriceList ? "vašem cenovniku" : "prosečnom cenovniku (niste uneli svoj)"}: ${formatRsd(suggested)}. Možete da promenite.`
+            ? `Po ${hasPriceList ? "Vašem cenovniku" : "prosečnom cenovniku (niste uneli svoj)"}: ${formatRsd(suggested)}. Možete da promenite.`
             : undefined
         }
       >
@@ -123,7 +123,7 @@ export function OfferForm({
         {isSubmitting ? "Šaljem…" : "Pošalji ponudu"}
       </Button>
       <p className="text-muted-foreground text-xs">
-        Klijent dobija email i vidi vaš telefon. Ponudu posle slanja ne možete da menjate.
+        Klijent dobija email i vidi Vaš telefon. Ponudu posle slanja ne možete da menjate.
       </p>
     </form>
   );

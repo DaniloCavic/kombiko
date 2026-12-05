@@ -91,7 +91,7 @@ export function CompanyStatusCard({
         <div>
           <h2 className="font-semibold">Profil čeka odobrenje</h2>
           <p className="text-muted-foreground text-sm">
-            Proveravamo podatke, obično u roku od jednog radnog dana. Javićemo vam emailom. U
+            Proveravamo podatke, obično u roku od jednog radnog dana. Javićemo Vam emailom. U
             međuvremenu možete da sredite vozila, cenovnik i galeriju.
           </p>
           <Link href={`/f/${slug}`} className="text-brand mt-2 inline-block text-sm underline">

@@ -4,7 +4,7 @@ const messages: Record<string, string> = {
   INVALID_EMAIL: "Email adresa nije ispravna.",
   INVALID_PASSWORD: "Pogrešna lozinka.",
   EMAIL_NOT_VERIFIED:
-    "Email adresa još nije potvrđena. Poslali smo vam novi link za potvrdu – proverite inbox i spam.",
+    "Email adresa još nije potvrđena. Poslali smo Vam novi link za potvrdu – proverite inbox i spam.",
   USER_ALREADY_EXISTS: "Nalog sa ovom email adresom već postoji.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Nalog sa ovom email adresom već postoji.",
   PASSWORD_TOO_SHORT: "Lozinka je prekratka.",
@@ -13,7 +13,7 @@ const messages: Record<string, string> = {
   TOKEN_EXPIRED: "Link je istekao. Zatražite novi.",
   INVALID_PHONE: "Broj telefona nije ispravan.",
   DRIVER_ALREADY_SIGNED_IN:
-    "Na ovaj nalog je već neko prijavljen sa drugog uređaja. Dva uređaja ne mogu biti prijavljena u isto vreme. Ako ste to vi na novom telefonu, zamolite vlasnika firme da vas odjavi sa svih uređaja ili promenite lozinku preko „Zaboravili ste lozinku“.",
+    "Na ovaj nalog je već neko prijavljen sa drugog uređaja. Dva uređaja ne mogu biti prijavljena u isto vreme. Ako ste to Vi na novom telefonu, zamolite vlasnika firme da Vas odjavi sa svih uređaja ili promenite lozinku preko „Zaboravili ste lozinku“.",
   DRIVER_INACTIVE: "Nalog vozača je isključen. Javite se vlasniku firme.",
 };
 

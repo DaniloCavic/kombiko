@@ -60,7 +60,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/panel/
           <p className="mt-2">{q ? "Nema klijenata za ovu pretragu." : "Još nema klijenata."}</p>
           {!q ? (
             <p className="text-muted-foreground mt-1 text-sm">
-              Klijent se dodaje sam kad prihvati vašu ponudu ili kad dodate posao.
+              Klijent se dodaje sam kad prihvati Vašu ponudu ili kad dodate posao.
             </p>
           ) : null}
         </div>

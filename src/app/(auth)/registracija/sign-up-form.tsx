@@ -86,7 +86,7 @@ export function SignUpForm({
             id="companyName"
             label="Naziv firme"
             error={errors.companyName?.message}
-            hint="Ili vaše ime, ako radite kao preduzetnik."
+            hint="Ili Vaše ime, ako radite kao preduzetnik."
           >
             <Input
               id="companyName"

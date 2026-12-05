@@ -40,7 +40,7 @@ async function notifyDriver(driverId: string | null, title: string, date: string
   if (!m) return;
   await pushSafely(
     sendPushToUsers([m.userId], {
-      title: "Novi posao za vas",
+      title: "Novi posao za Vas",
       body: `${title} – ${formatDateOnly(fromDateInputValue(date))}`,
       url: "/vozac",
       tag: `job-${driverId}`,

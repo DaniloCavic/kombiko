@@ -60,7 +60,7 @@ export default async function DriverJobsPage({ searchParams }: PageProps<"/vozac
         <section className="bg-card grid gap-1 rounded-xl border p-4 text-sm">
           <h2 className="font-semibold">Za razduženje danas</h2>
           <p>
-            Gotovina kod vas: <b className="text-base">{formatRsd(settlement.cash)}</b>
+            Gotovina kod Vas: <b className="text-base">{formatRsd(settlement.cash)}</b>
           </p>
           <p>Uplata na račun: {formatRsd(settlement.bank)}</p>
           {settlement.other > 0 ? <p>Drugo: {formatRsd(settlement.other)}</p> : null}

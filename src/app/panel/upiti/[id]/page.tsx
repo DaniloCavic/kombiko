@@ -121,7 +121,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
         </p>
         <p className="text-muted-foreground text-sm">
           {trip
-            ? "Upit je sa vaše prazne ture i stigao je samo vama. Ponuda je popunjena cenom ture."
+            ? "Upit je sa Vaše prazne ture i stigao je samo vama. Ponuda je popunjena cenom ture."
             : request.targetCompanyId === company.companyId
               ? "Klijent je upit poslao samo vama."
               : `Upit je poslat firmama u blizini (ukupno ${request._count.recipients}).`}
@@ -149,7 +149,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
               target="_blank"
               className="text-brand font-medium underline"
             >
-              PDF ponude (sa vašim logom)
+              PDF ponude (sa Vašim logom)
             </a>
           ) : (
             <p className="text-muted-foreground">
@@ -162,7 +162,7 @@ export default async function RequestDetailPage({ params }: PageProps<"/panel/up
           )}
           <p className="mt-1 font-medium">
             {offer.status === "ACCEPTED"
-              ? "Klijent je prihvatio vašu ponudu. Posao je u vašem kalendaru."
+              ? "Klijent je prihvatio Vašu ponudu. Posao je u Vašem kalendaru."
               : offer.status === "REJECTED"
                 ? "Klijent je izabrao drugu firmu."
                 : request.status === "CANCELLED"

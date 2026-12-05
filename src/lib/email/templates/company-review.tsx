@@ -10,7 +10,7 @@ export function CompanyApprovedEmail(props: {
       <EmailText>Zdravo,</EmailText>
       <EmailText>
         firma <strong>{props.companyName}</strong> je odobrena. Vaš profil je sada javan, a čim
-        klijenti iz vaših gradova pošalju upit, stiže vam email.
+        klijenti iz Vaših gradova pošalju upit, stiže Vam email.
       </EmailText>
       <EmailButton href={props.profileUrl}>Pogledaj javni profil</EmailButton>
       <EmailSmall>

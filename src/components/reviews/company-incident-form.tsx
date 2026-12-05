@@ -58,7 +58,7 @@ export function CompanyIncidentForm({ token }: { token: string }) {
         maxLength={1000}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
-        placeholder="Šta se desilo? Opis se vidi javno uz profil firme (bez vašeg imena)."
+        placeholder="Šta se desilo? Opis se vidi javno uz profil firme (bez Vašeg imena)."
         aria-label="Opis"
       />
       <FormError message={error} />

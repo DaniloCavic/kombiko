@@ -14,7 +14,7 @@ export default async function AccountPage() {
       <div className="grid gap-1">
         <h1 className="text-2xl font-semibold">Moj nalog</h1>
         <p className="text-muted-foreground text-sm">
-          {user.email}. Vaše ime i telefon važe i kad vozite: klijent ih vidi uz posao koji vam je
+          {user.email}. Vaše ime i telefon važe i kad vozite: klijent ih vidi uz posao koji Vam je
           dodeljen. Podaci firme su na stranici Profil firme.
         </p>
       </div>

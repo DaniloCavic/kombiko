@@ -73,7 +73,7 @@ export default function CompaniesMap({
               <b style={{ fontSize: 14 }}>{c.name}</b>
               <span>
                 ★ {c.rating}
-                {c.distanceKm !== null ? ` · ${c.distanceKm} km od vas` : ""}
+                {c.distanceKm !== null ? ` · ${c.distanceKm} km od Vas` : ""}
               </span>
               <span>{c.minPrice ? `od ${formatRsd(c.minPrice)}` : "Cena na upit"}</span>
               <span style={{ display: "flex", gap: 10, marginTop: 4 }}>

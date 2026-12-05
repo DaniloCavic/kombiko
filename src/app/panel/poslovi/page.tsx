@@ -84,7 +84,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/panel/poslo
           </p>
           {tab === "predstojeci" ? (
             <p className="text-muted-foreground mt-1 text-sm">
-              Posao nastaje kad klijent prihvati vašu ponudu, a poslove dogovorene telefonom
+              Posao nastaje kad klijent prihvati Vašu ponudu, a poslove dogovorene telefonom
               dodajete dugmetom „Novi posao“.
             </p>
           ) : null}

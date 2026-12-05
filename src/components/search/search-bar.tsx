@@ -78,7 +78,7 @@ export function SearchBar({
     >
       <div className="grid gap-1">
         <label htmlFor="search-place" className={label}>
-          <CircleDot className="text-brand-accent size-4" aria-hidden /> Odakle vam treba usluga?
+          <CircleDot className="text-brand-accent size-4" aria-hidden /> Odakle Vam treba usluga?
         </label>
         <AddressAutocomplete
           id="search-place"

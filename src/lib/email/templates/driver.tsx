@@ -9,15 +9,15 @@ export function DriverWelcomeEmail(p: {
   loginUrl: string;
 }) {
   return (
-    <EmailLayout preview={`${p.companyName} vas je dodala kao vozača`} appUrl={p.appUrl}>
+    <EmailLayout preview={`${p.companyName} Vas je dodala kao vozača`} appUrl={p.appUrl}>
       <EmailText>Zdravo {p.name},</EmailText>
       <EmailText>
-        Firma <strong>{p.companyName}</strong> vas je dodala kao vozača na Kombiku. U aplikaciji
+        Firma <strong>{p.companyName}</strong> Vas je dodala kao vozača na Kombiku. U aplikaciji
         vidite svoje poslove za danas i narednih dana, adrese sa navigacijom, kontakt klijenta i
         tovarni list.
       </EmailText>
       <EmailText>
-        Prijavite se emailom <strong>{p.email}</strong> i lozinkom koju vam je dao vlasnik firme.
+        Prijavite se emailom <strong>{p.email}</strong> i lozinkom koju Vam je dao vlasnik firme.
         Lozinku posle možete da promenite u svom profilu.
       </EmailText>
       <EmailButton href={p.loginUrl}>Prijavi se</EmailButton>

@@ -117,7 +117,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/panel/u
           <p className="mt-2">{archive ? "Arhiva je prazna." : "Trenutno nema novih upita."}</p>
           {!archive ? (
             <p className="text-muted-foreground mt-1 text-sm">
-              Kad klijent iz vašeg kruga rada pošalje upit, stiže vam email i pojavljuje se ovde.
+              Kad klijent iz Vašeg kruga rada pošalje upit, stiže Vam email i pojavljuje se ovde.
             </p>
           ) : null}
         </div>

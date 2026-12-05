@@ -449,7 +449,7 @@ export function RequestForm({
       {/* 1. Usluga i datum */}
       <section hidden={step !== 0} className="grid gap-5">
         <fieldset className="grid gap-2">
-          <legend className="mb-2 text-sm font-medium">Šta vam treba?</legend>
+          <legend className="mb-2 text-sm font-medium">Šta Vam treba?</legend>
           <Controller
             control={control}
             name="serviceTypeId"
@@ -976,7 +976,7 @@ export function RequestForm({
             <p className="text-sm font-medium text-emerald-900">
               {trip
                 ? "Prazna tura"
-                : "Postoji prazna tura na vašoj relaciji – prevoz je jeftiniji:"}
+                : "Postoji prazna tura na Vašoj relaciji – prevoz je jeftiniji:"}
             </p>
             {tripOptions.map((t) => (
               <CheckCard
@@ -1036,7 +1036,7 @@ export function RequestForm({
           <div className="bg-card rounded-lg border p-4">
             <p className="font-medium">Upit šaljemo svim firmama u blizini koje rade ovaj prevoz</p>
             <p className="text-muted-foreground text-sm">
-              Ponude stižu na vaš email; izaberete onu koja vam odgovara. Bez obaveza.
+              Ponude stižu na Vaš email; izaberete onu koja Vam odgovara. Bez obaveza.
             </p>
           </div>
         )}

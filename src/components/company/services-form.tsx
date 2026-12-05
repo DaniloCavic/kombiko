@@ -84,7 +84,7 @@ export function ServicesForm({
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">Adresa baze</legend>
         <p className="text-muted-foreground text-sm">
-          Gde stoje vaši kombiji. Klijenti vide vašu firmu na mapi na ovom mestu, a krug rada i
+          Gde stoje Vaši kombiji. Klijenti vide Vašu firmu na mapi na ovom mestu, a krug rada i
           udaljenost računaju se odavde. Počnite da kucate i izaberite adresu iz liste.
         </p>
         <AddressAutocomplete
@@ -116,7 +116,7 @@ export function ServicesForm({
         <legend className="mb-1 text-sm font-medium">Koliko daleko idete?</legend>
         <p className="text-muted-foreground text-sm">
           Od adrese baze. Upit stiže ako je preuzimanje ili dostava u ovom krugu – npr. selidba iz
-          vašeg kraja do bilo kog mesta u Srbiji. Vi odlučujete da li šaljete ponudu. Što veći krug,
+          Vašeg kraja do bilo kog mesta u Srbiji. Vi odlučujete da li šaljete ponudu. Što veći krug,
           to više upita.
         </p>
         <Controller
@@ -193,7 +193,7 @@ export function ServicesForm({
                   label={c.label}
                   hint={
                     suggested.includes(c.key) && !field.value.includes(c.key)
-                      ? `${c.hint} · predlog iz vaših vozila`
+                      ? `${c.hint} · predlog iz Vaših vozila`
                       : c.hint
                   }
                   checked={field.value.includes(c.key)}

@@ -88,7 +88,7 @@ export default async function PlanPage() {
           <p>
             Uplatite po predračunu (IPS QR kod možete skenirati u m-banking aplikaciji).{" "}
             {p.topUpDays !== null
-              ? "Kad uplata stigne, javljamo vam emailom i možete da uključite kombi."
+              ? "Kad uplata stigne, javljamo Vam emailom i možete da uključite kombi."
               : "Paket se produžava kad uplata stigne, obično za 1–2 radna dana."}
           </p>
           <a

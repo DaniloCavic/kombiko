@@ -15,13 +15,13 @@ export default function HowItWorksPage() {
   return (
     <InfoPage
       title="Kako radi Kombiko"
-      intro="Kombiko je spisak kombi firmi u Srbiji na jednom mestu. Uporedite firme, pošaljite jedan upit i izaberite ponudu koja vam odgovara. Bez registracije i bez obaveza."
+      intro="Kombiko je spisak kombi firmi u Srbiji na jednom mestu. Uporedite firme, pošaljite jedan upit i izaberite ponudu koja Vam odgovara. Bez registracije i bez obaveza."
     >
       <InfoSection title="Za klijente">
         <ol>
           <li>
             <b>Pronađite firme.</b> Na početnoj upišite mesto, a ispod vidite sve firme koje rade u
-            vašem kraju, sa ocenama, cenom „od“ i udaljenošću. Filterima birate tip kombija, rampu,
+            Vašem kraju, sa ocenama, cenom „od“ i udaljenošću. Filterima birate tip kombija, rampu,
             nosivost i ostalo. Na mapi vidite gde je koja firma.
           </li>
           <li>
@@ -30,11 +30,11 @@ export default function HowItWorksPage() {
             u upit“) ili svim firmama u blizini.
           </li>
           <li>
-            <b>Dobijte ponude.</b> Ponude stižu na vaš email. Na stranici upita ih upoređujete po
+            <b>Dobijte ponude.</b> Ponude stižu na Vaš email. Na stranici upita ih upoređujete po
             ceni, oceni i pouzdanosti firme.
           </li>
           <li>
-            <b>Prihvatite ponudu.</b> Kad prihvatite, firma dobija vaš telefon i adresu, a vi njen
+            <b>Prihvatite ponudu.</b> Kad prihvatite, firma dobija Vaš telefon i adresu, a Vi njen
             telefon. Dogovor oko detalja je direktno sa firmom.
           </li>
           <li>
@@ -47,7 +47,7 @@ export default function HowItWorksPage() {
       <InfoSection title="Prazne ture – jeftiniji prevoz">
         <p>
           Kombiji koji se vraćaju prazni (npr. Novi Sad → Beograd) objavljuju{" "}
-          <Link href="/prazne-ture">prazne ture</Link>. Ako vaš prevoz ide istom relacijom, plaćate
+          <Link href="/prazne-ture">prazne ture</Link>. Ako Vaš prevoz ide istom relacijom, plaćate
           cenu ture, koja je obično niža. Forma upita sama predloži turu kad se relacija i datum
           poklapaju.
         </p>
@@ -56,7 +56,7 @@ export default function HowItWorksPage() {
       <InfoSection title="Vaši podaci">
         <p>
           Telefon i tačnu adresu vide samo firme kojima šaljete upit. Javno se ne prikazuje ništa od
-          vaših podataka. Više u <Link href="/privatnost">politici privatnosti</Link>.
+          Vaših podataka. Više u <Link href="/privatnost">politici privatnosti</Link>.
         </p>
       </InfoSection>
 
@@ -66,7 +66,7 @@ export default function HowItWorksPage() {
           dogovoru.
         </p>
         <p>
-          <b>Da li moram da prihvatim ponudu?</b> Ne. Upit vas ni na šta ne obavezuje i možete da ga
+          <b>Da li moram da prihvatim ponudu?</b> Ne. Upit Vas ni na šta ne obavezuje i možete da ga
           otkažete.
         </p>
         <p>
@@ -75,7 +75,7 @@ export default function HowItWorksPage() {
         </p>
         <p>
           <b>Ko je prevoznik?</b> Kombiko nije prevoznik. Posao i odgovornost za prevoz su između
-          vas i firme.
+          Vas i firme.
         </p>
       </InfoSection>
 

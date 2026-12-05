@@ -341,7 +341,7 @@ export async function CompanySearch({ path, state }: { path: string; state: Sear
           <div className="bg-brand-surface grid gap-2 rounded-xl p-4 text-sm sm:flex sm:items-center sm:justify-between">
             <p>
               <b>Ne želite da birate?</b> Pošaljite jedan upit, a ponude šalju sve firme koje rade u
-              vašem kraju.
+              Vašem kraju.
             </p>
             <Button asChild variant="outline" className="shrink-0">
               <Link href={`/zatrazi-ponudu?${requestQuery.slice(1)}`}>Pošalji upit svima</Link>

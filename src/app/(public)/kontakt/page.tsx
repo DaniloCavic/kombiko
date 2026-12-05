@@ -20,7 +20,7 @@ export default function ContactPage() {
         <ul>
           <li>
             Za pitanja o konkretnom prevozu (cena, termin, adresa) javite se direktno firmi – njen
-            telefon je na stranici vašeg upita (link iz emaila).
+            telefon je na stranici Vašeg upita (link iz emaila).
           </li>
           <li>
             Oštećenje ili problem sa prevozom prijavite kroz formu za ocenu posle posla – tako

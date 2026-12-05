@@ -36,7 +36,7 @@ export default async function ProfilePage() {
         <div>
           <h1 className="text-2xl font-semibold">Profil firme</h1>
           <p className="text-muted-foreground text-sm">
-            Ovo klijenti vide na vašoj javnoj stranici.
+            Ovo klijenti vide na Vašoj javnoj stranici.
           </p>
         </div>
         <Link

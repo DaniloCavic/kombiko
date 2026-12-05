@@ -15,7 +15,7 @@ export default function ForCarriersPage() {
   return (
     <InfoPage
       title="Kombiko za prevoznike"
-      intro="Više poslova i manje papira. Klijenti vas nalaze u pretrazi, a ceo posao vodite sa telefona u kombiju."
+      intro="Više poslova i manje papira. Klijenti Vas nalaze u pretrazi, a ceo posao vodite sa telefona u kombiju."
     >
       <InfoSection title="Novi klijenti">
         <ul>
@@ -24,9 +24,9 @@ export default function ForCarriersPage() {
             Srbija).
           </li>
           <li>Upiti stižu sa adresama, spratom, liftom, prilazom kombijem i slikama stvari.</li>
-          <li>Odmah vidite okvirnu cenu po vašem cenovniku i šaljete ponudu za minut.</li>
+          <li>Odmah vidite okvirnu cenu po Vašem cenovniku i šaljete ponudu za minut.</li>
           <li>Prazne ture: vraćate se prazni? Objavite turu i nađite posao za povratak.</li>
-          <li>Ocene i pouzdanost grade vaše ime; na svaku ocenu imate javni odgovor.</li>
+          <li>Ocene i pouzdanost grade Vaše ime; na svaku ocenu imate javni odgovor.</li>
         </ul>
       </InfoSection>
 

@@ -72,7 +72,7 @@ export function CompanyCard({
             {card.distanceKm !== null ? (
               <b className="text-foreground font-medium">
                 {" "}
-                · {card.distanceKm < 1 ? "manje od 1" : card.distanceKm} km od vas
+                · {card.distanceKm < 1 ? "manje od 1" : card.distanceKm} km od Vas
               </b>
             ) : null}
           </span>

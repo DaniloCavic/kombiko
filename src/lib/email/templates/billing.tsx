@@ -89,7 +89,7 @@ export function SubscriptionGraceEmail(p: Base & { graceEndsText: string; url: s
     <EmailLayout preview="Paket je istekao – produžite ga" appUrl={p.appUrl}>
       <EmailText>
         Vaš paket je istekao. Do <strong>{p.graceEndsText}</strong> profil se i dalje vidi i stižu
-        vam upiti; posle toga profil se skriva dok se paket ne produži.
+        Vam upiti; posle toga profil se skriva dok se paket ne produži.
       </EmailText>
       <EmailButton href={p.url}>Produži paket</EmailButton>
     </EmailLayout>
@@ -101,7 +101,7 @@ export function SubscriptionExpiredEmail(p: Base & { url: string }) {
   return (
     <EmailLayout preview="Profil je sakriven – paket nije produžen" appUrl={p.appUrl}>
       <EmailText>
-        Paket nije produžen, pa se vaš profil više ne vidi u pretrazi i ne stižu vam novi upiti.
+        Paket nije produžen, pa se Vaš profil više ne vidi u pretrazi i ne stižu Vam novi upiti.
         Poslovi, klijenti i ostali podaci su sačuvani.
       </EmailText>
       <EmailText>Čim uplata za novi predračun stigne, profil je ponovo vidljiv.</EmailText>
@@ -117,7 +117,7 @@ export function SubscriptionExtendedEmail(
   return (
     <EmailLayout preview={`Paket je produžen za ${p.daysText}`} appUrl={p.appUrl}>
       <EmailText>
-        Produžili smo vaš paket za <strong>{p.daysText}</strong>. Važi do{" "}
+        Produžili smo Vaš paket za <strong>{p.daysText}</strong>. Važi do{" "}
         <strong>{p.endsText}</strong>
       </EmailText>
       {p.note ? <EmailText>{p.note}</EmailText> : null}

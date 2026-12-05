@@ -22,7 +22,7 @@ export default async function VerifyEmailPage({ searchParams }: PageProps<"/potv
             {expired ? "Link je istekao" : "Link nije ispravan"}
           </CardTitle>
           <CardDescription>
-            Prijavite se emailom i lozinkom – automatski ćemo vam poslati novi link za potvrdu.
+            Prijavite se emailom i lozinkom – automatski ćemo Vam poslati novi link za potvrdu.
           </CardDescription>
         </CardHeader>
         <CardContent>

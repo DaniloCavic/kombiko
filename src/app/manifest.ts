@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/panel",
     name: "Kombiko – panel prevoznika",
     short_name: "Kombiko",
-    description: "Upiti, poslovi, kombiji i troškovi vaše firme – na telefonu.",
+    description: "Upiti, poslovi, kombiji i troškovi Vaše firme – na telefonu.",
     lang: "sr",
     start_url: "/panel",
     scope: "/",

@@ -19,7 +19,7 @@ export default async function DriverProfilePage() {
       />
       {d.ownerMode ? (
         <p className="text-muted-foreground text-sm">
-          Ovo su podaci vašeg naloga – isti su u panelu i kad vozite. Lozinku menjate u panelu, u
+          Ovo su podaci Vašeg naloga – isti su u panelu i kad vozite. Lozinku menjate u panelu, u
           meniju naloga gore desno → „Moj nalog“.
         </p>
       ) : null}

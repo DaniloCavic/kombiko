@@ -27,7 +27,7 @@ export function JobCancelledClientEmail(p: {
         </EmailText>
       ) : (
         <EmailText>
-          Ako vam prevoz i dalje treba, pošaljite novi upit – stiže do više firmi.
+          Ako Vam prevoz i dalje treba, pošaljite novi upit – stiže do više firmi.
         </EmailText>
       )}
       <EmailButton href={p.objectionUrl ?? `${p.appUrl}/zatrazi-ponudu`}>

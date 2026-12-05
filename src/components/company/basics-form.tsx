@@ -67,7 +67,7 @@ export function BasicsForm({
         <FormField
           id="cover"
           label="Naslovna slika (opciono)"
-          hint="Npr. vaš kombi ili ekipa. Široka slika."
+          hint="Npr. Vaš kombi ili ekipa. Široka slika."
         >
           <Controller
             control={control}
@@ -90,7 +90,7 @@ export function BasicsForm({
         id="description"
         label="O firmi"
         error={errors.description?.message}
-        hint="Šta radite, koliko dugo, po čemu ste dobri. Ovo klijenti čitaju na vašem profilu."
+        hint="Šta radite, koliko dugo, po čemu ste dobri. Ovo klijenti čitaju na Vašem profilu."
       >
         <Textarea
           id="description"

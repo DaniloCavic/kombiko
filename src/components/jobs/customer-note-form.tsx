@@ -35,7 +35,7 @@ export function CustomerNoteForm({
   return (
     <section className="bg-card grid gap-2 rounded-xl border p-4 text-sm">
       <label htmlFor="customer-note" className="font-semibold">
-        Napomena (vidi samo vaša firma)
+        Napomena (vidi samo Vaša firma)
       </label>
       <Textarea
         id="customer-note"

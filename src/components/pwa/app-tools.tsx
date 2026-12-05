@@ -229,8 +229,8 @@ export function AppToolsCard({ driver = false }: { driver?: boolean }) {
         <h2 className="font-semibold">Aplikacija na telefonu</h2>
         <p className="text-muted-foreground text-sm">
           {driver
-            ? "Instalirajte Kombiko i uključite obaveštenja – javićemo vam kad dobijete novi posao."
-            : "Instalirajte Kombiko i uključite obaveštenja – javićemo vam za svaki novi upit i prihvaćenu ponudu, odmah, bez čekanja emaila."}
+            ? "Instalirajte Kombiko i uključite obaveštenja – javićemo Vam kad dobijete novi posao."
+            : "Instalirajte Kombiko i uključite obaveštenja – javićemo Vam za svaki novi upit i prihvaćenu ponudu, odmah, bez čekanja emaila."}
         </p>
       </div>
       <InstallApp />
@@ -260,7 +260,7 @@ export function PushNudge() {
   return (
     <section className="border-brand/30 bg-brand/5 grid gap-2 rounded-xl border p-4 text-sm">
       <p className="font-semibold">Ne propustite nijedan upit</p>
-      <p>Uključite obaveštenja na ovom telefonu – javićemo vam čim stigne novi upit.</p>
+      <p>Uključite obaveštenja na ovom telefonu – javićemo Vam čim stigne novi upit.</p>
       <div className="flex flex-wrap items-center gap-3">
         <PushToggle />
         <button

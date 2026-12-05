@@ -195,7 +195,7 @@ async function Incidents({ companyId }: { companyId: string }) {
               </span>
             </div>
             <p className="text-muted-foreground">
-              {byClient ? "Prijavio klijent" : "Označila vaša firma pri otkazivanju posla"}
+              {byClient ? "Prijavio klijent" : "Označila Vaša firma pri otkazivanju posla"}
               {i.status === "DISMISSED" ? " · uklonjeno, ne računa se" : ""}
             </p>
             {i.description ? <p>„{i.description}“</p> : null}

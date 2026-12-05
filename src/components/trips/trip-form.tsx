@@ -221,7 +221,7 @@ export function TripForm({
           <FormField
             id="discountPct"
             label="Popust (%)"
-            hint="Klijent dobija cenu po vašem cenovniku umanjenu za ovaj procenat."
+            hint="Klijent dobija cenu po Vašem cenovniku umanjenu za ovaj procenat."
             error={errors.discountPct?.message}
           >
             <Input

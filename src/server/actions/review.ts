@@ -198,7 +198,7 @@ export async function submitObjection(token: string, input: ObjectionInput): Pro
   });
   if (!incident) return { ok: false, error: "Link nije ispravan." };
   if (incident.disputes.length)
-    return { ok: false, error: "Prigovor je već poslat. Javićemo vam odluku emailom." };
+    return { ok: false, error: "Prigovor je već poslat. Javićemo Vam odluku emailom." };
   if (incident.status !== "OPEN") return { ok: false, error: "O ovom slučaju je već odlučeno." };
 
   await db.dispute.create({

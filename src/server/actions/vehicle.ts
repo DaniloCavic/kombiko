@@ -33,7 +33,7 @@ function vehicleData(d: ReturnType<typeof vehicleSchema.parse>) {
 }
 
 const PLATE_TAKEN =
-  "Kombi sa ovim tablicama je već prijavljen na Kombiku. Ako je to vaš kombi (npr. kupljen od druge firme), pišite nam preko stranice Kontakt.";
+  "Kombi sa ovim tablicama je već prijavljen na Kombiku. Ako je to Vaš kombi (npr. kupljen od druge firme), pišite nam preko stranice Kontakt.";
 
 /** Tablice su jedinstvene u celoj aplikaciji (5B1). */
 async function plateTaken(key: string | null, exceptVehicleId?: string) {

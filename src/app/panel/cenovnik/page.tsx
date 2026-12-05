@@ -15,7 +15,7 @@ export default async function PriceListPage() {
       <div>
         <h1 className="text-2xl font-semibold">Cenovnik</h1>
         <p className="text-muted-foreground text-sm">
-          Po ovim cenama klijent odmah vidi okvirnu cenu. Tačnu cenu uvek dajete vi, u ponudi.
+          Po ovim cenama klijent odmah vidi okvirnu cenu. Tačnu cenu uvek dajete Vi, u ponudi.
         </p>
       </div>
       <div className="bg-card rounded-xl border p-4 sm:p-6">

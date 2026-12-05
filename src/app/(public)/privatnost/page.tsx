@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     <InfoPage
       title="Politika privatnosti"
       updated="05.12.2026."
-      intro="Ukratko: vaše podatke vide samo firme kojima šaljete upit, ne prodajemo ih i brišemo ih kad više nisu potrebni."
+      intro="Ukratko: Vaše podatke vide samo firme kojima šaljete upit, ne prodajemo ih i brišemo ih kad više nisu potrebni."
     >
       <InfoSection title="Koje podatke prikupljamo">
         <ul>
@@ -45,7 +45,7 @@ export default function PrivacyPage() {
         </ul>
       </InfoSection>
 
-      <InfoSection title="Ko vidi vaše podatke">
+      <InfoSection title="Ko vidi Vaše podatke">
         <ul>
           <li>
             Telefon i tačne adrese iz upita vide samo firme kojima je upit poslat. Telefon firme

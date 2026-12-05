@@ -149,7 +149,7 @@ export function ExpenseForm({
           <Input id="note" placeholder="npr. pumpa NIS, Futoški put" {...register("note")} />
         </FormField>
       </div>
-      <FormField id="receipt" label="Slika računa" hint="Vidite je samo vi i dispečer">
+      <FormField id="receipt" label="Slika računa" hint="Vidite je samo Vi i dispečer">
         <Controller
           control={control}
           name="receiptKey"

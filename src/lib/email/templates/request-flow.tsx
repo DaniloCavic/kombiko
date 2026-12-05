@@ -42,7 +42,7 @@ export function NewOfferClientEmail(
     <EmailLayout preview={`Nova ponuda: ${p.companyName} – ${p.amountText}`} appUrl={p.appUrl}>
       <EmailText>Zdravo {p.name},</EmailText>
       <EmailText>
-        firma <strong>{p.companyName}</strong> vam je poslala ponudu:{" "}
+        firma <strong>{p.companyName}</strong> Vam je poslala ponudu:{" "}
         <strong>{p.amountText}</strong>.
       </EmailText>
       <EmailButton href={p.url}>Pogledaj i uporedi ponude</EmailButton>
@@ -61,8 +61,8 @@ export function OfferAcceptedCompanyEmail(
   },
 ) {
   return (
-    <EmailLayout preview="Posao je vaš – klijent je prihvatio ponudu" appUrl={p.appUrl}>
-      <EmailText>Odlično – klijent je prihvatio vašu ponudu ({p.amountText}).</EmailText>
+    <EmailLayout preview="Posao je Vaš – klijent je prihvatio ponudu" appUrl={p.appUrl}>
+      <EmailText>Odlično – klijent je prihvatio Vašu ponudu ({p.amountText}).</EmailText>
       <EmailText>
         {p.customerName}, <strong>{p.customerPhone}</strong>
         <br />
@@ -95,7 +95,7 @@ export function OfferAcceptedClientEmail(
         <br />
         Telefon firme: <strong>{p.companyPhone}</strong>
       </EmailText>
-      <EmailText>Firma će vas pozvati da potvrdi termin. Možete i vi da je pozovete.</EmailText>
+      <EmailText>Firma će Vas pozvati da potvrdi termin. Možete i Vi da je pozovete.</EmailText>
       <EmailButton href={p.url}>Pogledaj upit</EmailButton>
       <EmailSmall>
         Posle prevoza dobićete link da ocenite firmu. Ako firma ne dođe, javite nam preko stranice

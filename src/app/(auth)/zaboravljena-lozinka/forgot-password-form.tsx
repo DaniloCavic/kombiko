@@ -60,7 +60,7 @@ export function ForgotPasswordForm() {
     <Card>
       <CardHeader>
         <CardTitle className="text-xl">Zaboravljena lozinka</CardTitle>
-        <CardDescription>Unesite email i poslaćemo vam link za novu lozinku.</CardDescription>
+        <CardDescription>Unesite email i poslaćemo Vam link za novu lozinku.</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4" noValidate>

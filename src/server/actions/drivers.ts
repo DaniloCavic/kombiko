@@ -102,7 +102,7 @@ export async function createDriver(
 
   await sendEmail({
     to: email,
-    subject: `${company.name} vas je dodala kao vozača – Kombiko`,
+    subject: `${company.name} Vas je dodala kao vozača – Kombiko`,
     template: "driver_welcome",
     entityId: memberId,
     once: true,

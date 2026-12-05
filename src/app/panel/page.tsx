@@ -147,7 +147,7 @@ export default async function PanelHomePage() {
           <p className="font-semibold">Upišite adresu baze firme</p>
           <p className="mt-1">
             Klijenti sada traže firme na mapi i po udaljenosti. Dok ne upišete adresu gde stoje
-            kombiji, prikazujemo vas u centru grada.{" "}
+            kombiji, prikazujemo Vas u centru grada.{" "}
             <Link href="/panel/profil" className="text-brand font-medium underline">
               Upiši adresu
             </Link>

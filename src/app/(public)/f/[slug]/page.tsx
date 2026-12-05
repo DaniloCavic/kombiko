@@ -265,7 +265,7 @@ export default async function CompanyProfilePage({ params }: Props) {
                   ) : null}
                 </dl>
                 <p className="text-muted-foreground mt-3 text-xs">
-                  Tačnu cenu firma daje u ponudi, po vašem upitu.
+                  Tačnu cenu firma daje u ponudi, po Vašem upitu.
                 </p>
               </section>
             ) : (
@@ -273,7 +273,7 @@ export default async function CompanyProfilePage({ params }: Props) {
                 <h2 className="font-semibold">Cena</h2>
                 <p className="text-brand mt-1 text-xl font-bold">Po dogovoru</p>
                 <p className="text-muted-foreground mt-1 text-sm">
-                  Firma daje cenu u ponudi, po vašem upitu.
+                  Firma daje cenu u ponudi, po Vašem upitu.
                 </p>
               </section>
             )}

@@ -44,7 +44,7 @@ export default async function ObjectionPage({ params }: PageProps<"/prigovor/[to
           <p className="text-muted-foreground">„{incident.description}“</p>
         ) : null}
         <p className="text-muted-foreground">
-          Ovakvi slučajevi se vide javno (bez vašeg imena), a posle dva slučaja broj telefona
+          Ovakvi slučajevi se vide javno (bez Vašeg imena), a posle dva slučaja broj telefona
           privremeno ne može da šalje upite.
         </p>
       </section>
@@ -59,7 +59,7 @@ export default async function ObjectionPage({ params }: PageProps<"/prigovor/[to
                 : "Prigovor je odbijen – prijava ostaje"}
           </p>
           {dispute.status === "OPEN" ? (
-            <p>Proverićemo obe strane i javiti vam odluku emailom.</p>
+            <p>Proverićemo obe strane i javiti Vam odluku emailom.</p>
           ) : null}
           {dispute.decisionNote ? <p>Obrazloženje: {dispute.decisionNote}</p> : null}
         </div>

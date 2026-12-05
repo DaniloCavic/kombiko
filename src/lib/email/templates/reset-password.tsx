@@ -12,7 +12,7 @@ export function ResetPassword({ name, url, appUrl }: ResetPasswordProps) {
       <EmailButton href={url}>Postavi novu lozinku</EmailButton>
       <EmailSmall>Link važi 1 sat.</EmailSmall>
       <EmailSmall>
-        Ako niste vi tražili promenu lozinke, zanemarite ovaj email – lozinka ostaje ista.
+        Ako niste Vi tražili promenu lozinke, zanemarite ovaj email – lozinka ostaje ista.
       </EmailSmall>
     </EmailLayout>
   );

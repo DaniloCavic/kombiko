@@ -38,7 +38,7 @@ const steps = [
   {
     icon: MessageSquareText,
     title: "Dobijte ponude",
-    text: "Odmah vidite okvirnu cenu, a ponude firmi stižu vam na email.",
+    text: "Odmah vidite okvirnu cenu, a ponude firmi stižu Vam na email.",
   },
   {
     icon: Truck,

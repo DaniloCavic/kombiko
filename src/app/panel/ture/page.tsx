@@ -88,7 +88,7 @@ export default async function TripsPage() {
       </div>
       <p className="text-muted-foreground text-sm">
         Vraćate se prazni? Objavite turu i klijenti na toj relaciji dobiće jeftiniji prevoz. Upiti
-        sa ture stižu samo vama, a ponuda je unapred popunjena cenom ture.
+        sa ture stižu samo Vama, a ponuda je unapred popunjena cenom ture.
       </p>
       {active.length === 0 ? (
         <div className="bg-card rounded-xl border p-6 text-center">

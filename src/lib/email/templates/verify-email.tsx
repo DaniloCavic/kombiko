@@ -12,7 +12,7 @@ export function VerifyEmail({ name, url, appUrl }: VerifyEmailProps) {
       </EmailText>
       <EmailButton href={url}>Potvrdi email</EmailButton>
       <EmailSmall>Link važi 24 sata.</EmailSmall>
-      <EmailSmall>Ako niste vi napravili nalog, slobodno zanemarite ovaj email.</EmailSmall>
+      <EmailSmall>Ako niste Vi napravili nalog, slobodno zanemarite ovaj email.</EmailSmall>
     </EmailLayout>
   );
 }
