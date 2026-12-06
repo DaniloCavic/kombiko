@@ -48,7 +48,7 @@ export default async function VerifyEmailPage({ searchParams }: PageProps<"/potv
       </CardHeader>
       <CardContent>
         <Button asChild className="w-full">
-          <Link href={user ? target : "/prijava"}>{user ? "Nastavi na panel" : "Prijava"}</Link>
+          <Link href={user ? target : "/prijava"}>{user ? "Nastavi" : "Prijava"}</Link>
         </Button>
       </CardContent>
     </Card>

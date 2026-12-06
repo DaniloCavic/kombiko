@@ -36,7 +36,10 @@ function refresh() {
 /** Push vozaču kad dobije posao (ili mu se posao prebaci). */
 async function notifyDriver(driverId: string | null, title: string, date: string) {
   if (!driverId) return;
-  const m = await db.companyMember.findUnique({ where: { id: driverId }, select: { userId: true } });
+  const m = await db.companyMember.findUnique({
+    where: { id: driverId },
+    select: { userId: true },
+  });
   if (!m) return;
   await pushSafely(
     sendPushToUsers([m.userId], {

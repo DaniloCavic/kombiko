@@ -313,8 +313,13 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
     console.error("[request] dispatch failed:", e);
   }
 
+  const customerEmail = d.customerEmail.toLowerCase();
+  const hasAccount = !!(await db.user.findUnique({
+    where: { email: customerEmail },
+    select: { id: true },
+  }));
   await sendEmail({
-    to: d.customerEmail.toLowerCase(),
+    to: customerEmail,
     subject: "Vaš upit je poslat – Kombiko",
     template: "request_received",
     entityId: publicToken,
@@ -331,6 +336,9 @@ export async function submitRequest(input: RequestInput): Promise<ActionResult<{
           ? `${formatRsd(range.min)} (cena prazne ture)`
           : `${formatRsd(range.min)} – ${formatRsd(range.max)}`,
       trackUrl: `${appUrl()}/upit/${publicToken}`,
+      accountUrl: hasAccount
+        ? null
+        : `${appUrl()}/registracija?tip=klijent&email=${encodeURIComponent(customerEmail)}`,
       appUrl: appUrl(),
     }),
   });

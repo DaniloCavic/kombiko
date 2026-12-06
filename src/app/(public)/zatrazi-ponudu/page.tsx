@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { RequestForm } from "@/components/request/request-form";
 import { nearestCity } from "@/lib/coverage";
 import { db } from "@/lib/db";
+import { getCurrentUser } from "@/lib/permissions";
 import { addDays, formatRsd, toDateInputValue, todayInBelgrade } from "@/lib/format";
 import { tripPriceLabel, tripWindowLabel } from "@/lib/return-trips";
 import { averagePriceListsFor, liveCompanyWhere, stairsFactors } from "@/server/services/estimate";
@@ -83,6 +84,13 @@ export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-
       }
     : null;
 
+  // Prijavljen korisnik sa potvrđenim emailom: kontakt podaci iz naloga.
+  const user = await getCurrentUser();
+  const customer =
+    user && user.emailVerified
+      ? { name: user.name, phone: user.phone ?? "", email: user.email }
+      : null;
+
   const today = todayInBelgrade();
   const initialDate =
     typeof datum === "string" && /^\d{4}-\d{2}-\d{2}$/.test(datum) && datum >= today
@@ -113,6 +121,7 @@ export default async function RequestPage({ searchParams }: PageProps<"/zatrazi-
         initialDate={initialDate}
         picked={trip ? [] : picked}
         trip={trip}
+        customer={customer}
         initialServiceId={
           typeof usluga === "string" ? services.find((s) => s.slug === usluga)?.id : undefined
         }

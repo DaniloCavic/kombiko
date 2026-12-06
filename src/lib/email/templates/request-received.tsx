@@ -7,6 +7,8 @@ export function RequestReceivedEmail(props: {
   dateText: string;
   estimateText: string | null;
   trackUrl: string;
+  /** Link za nalog klijenta (registracija sa ovim emailom); null kad nalog već postoji. */
+  accountUrl?: string | null;
   appUrl: string;
 }) {
   return (
@@ -20,6 +22,13 @@ export function RequestReceivedEmail(props: {
         <EmailText>Okvirna cena: {props.estimateText}. Tačnu cenu daje firma u ponudi.</EmailText>
       ) : null}
       <EmailButton href={props.trackUrl}>Prati upit i ponude</EmailButton>
+      {props.accountUrl ? (
+        <EmailText>
+          Želite sve prevoze na jednom mestu?{" "}
+          <a href={props.accountUrl}>Napravite nalog sa ovom email adresom</a> – videćete ovaj i sve
+          buduće upite, statuse prevoza i ocene.
+        </EmailText>
+      ) : null}
       <EmailSmall>
         Sačuvajte ovaj email – link je Vaš lični pristup upitu, bez lozinke. Ne prosleđujte ga
         drugima.

@@ -1,16 +1,14 @@
-import { Building2, CalendarDays, Inbox, Star, Truck } from "lucide-react";
+import { CalendarDays, Inbox, Star, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { CompanyStatusCard } from "@/components/company/company-status";
-import { Button } from "@/components/ui/button";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PushNudge } from "@/components/pwa/app-tools";
 import { db } from "@/lib/db";
 import { addDays, formatDateOnly, fromDateInputValue, todayInBelgrade } from "@/lib/format";
 import { weekStart } from "@/lib/jobs";
-import { getActiveCompany, requireUser } from "@/lib/permissions";
+import { getActiveCompany, getDriverMembership, requireUser } from "@/lib/permissions";
 import { dashboardStats } from "@/server/queries/dashboard";
 import { countNewRequests } from "@/server/queries/requests";
 import { monthLabel } from "@/lib/expenses";
@@ -79,28 +77,10 @@ export default async function PanelHomePage() {
   const user = await requireUser({ returnTo: "/panel" });
   const { active } = await getActiveCompany(user);
   if (!active && user.role === "ADMIN") redirect("/admin");
-  const firstName = user.name.split(" ")[0];
 
-  if (!active) {
-    return (
-      <div className="grid gap-6">
-        <h1 className="text-2xl font-semibold">Zdravo, {firstName}</h1>
-        <Card>
-          <CardHeader>
-            <Building2 className="text-brand-accent size-8" aria-hidden />
-            <CardTitle>Dodajte svoju firmu</CardTitle>
-            <CardDescription>
-              Unesite naziv i grad firme, pa podesite profil, vozila i cenovnik. Prvih 30 dana je
-              besplatno.
-            </CardDescription>
-            <Button asChild className="mt-3 w-fit">
-              <Link href="/panel/firme/nova">Dodaj firmu</Link>
-            </Button>
-          </CardHeader>
-        </Card>
-      </div>
-    );
-  }
+  // Nalog bez firme je nalog klijenta: istorija upita i prevoza (Sprint 8).
+  if (!active) redirect((await getDriverMembership(user.id)) ? "/vozac" : "/moj-nalog");
+  const firstName = user.name.split(" ")[0];
 
   const { company, now, newRequests, jobsThisWeek, jobsToday, stats } = await loadDashboard(
     active.companyId,

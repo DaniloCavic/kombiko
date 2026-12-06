@@ -128,6 +128,7 @@ export function RequestForm({
   initialDropoff = null,
   picked = [],
   trip = null,
+  customer = null,
 }: {
   cities: FormCity[];
   services: FormService[];
@@ -145,6 +146,8 @@ export function RequestForm({
   picked?: { slug: string; name: string }[];
   /** Upit za praznu turu (`?tura=`), F14. */
   trip?: FormTrip | null;
+  /** Prijavljen klijent: ime, telefon i email iz naloga. */
+  customer?: { name: string; phone: string; email: string } | null;
 }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -189,9 +192,9 @@ export function RequestForm({
       workers: 2,
       needsAssembly: false,
       needsPacking: false,
-      customerName: "",
-      customerPhone: "",
-      customerEmail: "",
+      customerName: customer?.name ?? "",
+      customerPhone: customer?.phone ?? "",
+      customerEmail: customer?.email ?? "",
       note: "",
       consent: false as unknown as true,
       targetCompanySlug: target?.slug ?? null,

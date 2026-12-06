@@ -22,3 +22,27 @@ export async function updateMyAccount(input: DriverUpdateInput): Promise<ActionR
   revalidatePath("/vozac", "layout");
   return { ok: true };
 }
+
+/**
+ * Brisanje naloga klijenta (bez firme). Upiti i poslovi ostaju kod firmi kojima su poslati –
+ * briše se samo nalog (prijava, sesije, push). Vlasnik firme i vozač nalog brišu preko podrške.
+ */
+export async function deleteMyClientAccount(confirm: string): Promise<ActionResult> {
+  const user = await requireUser();
+  if (confirm !== "OBRIŠI") {
+    return { ok: false, error: "Upišite OBRIŠI da potvrdite brisanje naloga." };
+  }
+  if (user.role === "ADMIN") return { ok: false, error: "Admin nalog se ne može obrisati ovde." };
+  const member = await db.companyMember.findFirst({
+    where: { userId: user.id },
+    select: { id: true },
+  });
+  if (member) {
+    return {
+      ok: false,
+      error: "Nalog je povezan sa firmom. Za brisanje nam se javite preko stranice Kontakt.",
+    };
+  }
+  await db.user.delete({ where: { id: user.id } });
+  return { ok: true };
+}

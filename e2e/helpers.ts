@@ -52,7 +52,7 @@ export async function login(page: Page, email: string, password = DEMO_PASSWORD)
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: /Prijavi/ }).click();
-  await expect(page).toHaveURL(/\/(panel|admin|vozac)/, { timeout: 30_000 });
+  await expect(page).toHaveURL(/\/(panel|admin|vozac|moj-nalog)/, { timeout: 30_000 });
 }
 
 /** Klijent popunjava formu upita (koraci 1–5) i stiže do poslednjeg koraka. */

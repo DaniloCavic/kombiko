@@ -21,6 +21,7 @@ import {
   toDateInputValue,
 } from "@/lib/format";
 import { reviewDeadline, reviewOpen } from "@/lib/job-progress";
+import { getCurrentUser } from "@/lib/permissions";
 import { appointmentPassed } from "@/lib/reliability";
 import { cn } from "@/lib/utils";
 import { latestReviewsFor, reliabilityFor } from "@/server/services/reputation";
@@ -127,9 +128,11 @@ export default async function RequestStatusPage({
     );
   const accepted = offers.find((o) => o.status === "ACCEPTED");
   const offerCompanyIds = accepted ? [] : offers.map((o) => o.companyId);
-  const [reliability, reviews] = await Promise.all([
+  const [reliability, reviews, viewer, account] = await Promise.all([
     reliabilityFor(offerCompanyIds),
     latestReviewsFor(offerCompanyIds, 2),
+    getCurrentUser(),
+    db.user.findUnique({ where: { email: request.customerEmail }, select: { id: true } }),
   ]);
   const job = request.job;
   const offeredIds = new Set(offers.map((o) => o.companyId));
@@ -385,6 +388,12 @@ export default async function RequestStatusPage({
         photoUrl={(id: string) => `/api/request-photo/${token}/${id}`}
       />
 
+      <AccountCta
+        email={request.customerEmail}
+        signedIn={viewer?.email === request.customerEmail}
+        hasAccount={!!account}
+      />
+
       {open ? (
         <div className="grid gap-2 text-sm">
           <CancelRequestButton token={token} />
@@ -457,6 +466,48 @@ function PhoneLinks({ numbers }: { numbers: string[] }) {
   );
 }
 
+/** Sprint 8: nalog klijenta sa istorijom svih upita poslatih sa ove adrese. */
+function AccountCta({
+  email,
+  signedIn,
+  hasAccount,
+}: {
+  email: string;
+  signedIn: boolean;
+  hasAccount: boolean;
+}) {
+  if (signedIn) {
+    return (
+      <p className="text-sm">
+        <Link href="/moj-nalog" className="text-brand font-medium underline">
+          Svi Vaši upiti i prevozi
+        </Link>{" "}
+        su u nalogu.
+      </p>
+    );
+  }
+  return (
+    <section className="bg-card grid gap-2 rounded-xl border p-4 text-sm">
+      <h2 className="font-semibold">Svi prevozi na jednom mestu</h2>
+      <p className="text-muted-foreground">
+        {hasAccount
+          ? "Prijavite se i u nalogu pratite sve upite, prevoze i ocene."
+          : `Napravite nalog sa adresom ${email} i u njemu ćete videti ovaj i sve buduće upite, statuse prevoza i ocene. Ništa od ranije se ne gubi.`}
+      </p>
+      <Link
+        href={
+          hasAccount
+            ? "/prijava?next=/moj-nalog"
+            : `/registracija?tip=klijent&email=${encodeURIComponent(email)}`
+        }
+        className="text-brand w-fit font-medium underline"
+      >
+        {hasAccount ? "Prijava" : "Napravite nalog"}
+      </Link>
+    </section>
+  );
+}
+
 function JobState({
   job,
   token,
@@ -483,9 +534,7 @@ function JobState({
         <Link href={`/ocena/${job.reviewToken}`} className="text-brand font-medium underline">
           Prevoz je završen – ocenite firmu
         </Link>{" "}
-        <span className="text-muted-foreground">
-          (do {formatDate(reviewDeadline(completed))})
-        </span>
+        <span className="text-muted-foreground">(do {formatDate(reviewDeadline(completed))})</span>
       </p>
     ) : (
       <p className="text-muted-foreground text-sm">
