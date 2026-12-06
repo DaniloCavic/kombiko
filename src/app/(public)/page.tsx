@@ -1,6 +1,5 @@
 import {
   ClipboardList,
-  MapPin,
   MessageSquareText,
   ShieldCheck,
   Star,
@@ -69,7 +68,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             className="object-cover object-[50%_60%] md:object-[44%_60%]"
           />
           <div className="from-brand via-brand/10 md:via-brand/25 absolute inset-0 bg-gradient-to-t to-transparent md:bg-gradient-to-r md:via-25%" />
-          <RouteDecoration />
         </div>
         <div className="relative mx-auto grid max-w-6xl gap-5 px-4 pt-2 pb-8 md:py-12">
           <div className="max-w-xl text-center md:text-left lg:max-w-2xl">
@@ -152,31 +150,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </section>
       ) : null}
     </>
-  );
-}
-
-/** Isprekidana ruta sa dve oznake preko slike kombija (ukras). */
-function RouteDecoration() {
-  return (
-    <div className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden>
-      <svg
-        className="absolute inset-0 size-full"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        fill="none"
-      >
-        <path
-          d="M0 56 C 6 48, 10 44, 14 44 S 58 60, 95 50"
-          stroke="var(--brand-accent)"
-          strokeWidth="3"
-          strokeDasharray="8 8"
-          strokeLinecap="round"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      <MapPin className="text-brand-accent fill-brand-accent/30 absolute top-[44%] left-[14%] size-10 -translate-x-1/2 -translate-y-full drop-shadow-lg" />
-      <MapPin className="text-brand-accent fill-brand-accent/30 absolute top-[50%] left-[95%] size-9 -translate-x-1/2 -translate-y-full drop-shadow-lg" />
-    </div>
   );
 }
 
