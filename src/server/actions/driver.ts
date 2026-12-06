@@ -8,7 +8,7 @@ import { requireDriver } from "@/lib/permissions";
 import { type CompleteJobInput, completeJobSchema } from "@/lib/validation/job";
 import { type DriverUpdateInput, driverUpdateSchema } from "@/lib/validation/driver";
 import { normalizePhone } from "@/lib/validation/phone";
-import { completeJobCore, startJobCore } from "@/server/services/job-run";
+import { advanceJobCore, completeJobCore, startJobCore } from "@/server/services/job-run";
 
 import { type ActionResult, GENERIC_ERROR, invalid } from "./types";
 
@@ -24,6 +24,26 @@ export async function driverStartJob(jobId: string): Promise<ActionResult> {
   const d = await requireDriver();
   if (!idSchema.safeParse(jobId).success) return { ok: false, error: GENERIC_ERROR };
   const r = await startJobCore(jobId, { companyId: d.companyId, driverMemberId: d.memberId });
+  if (!r.ok) return r;
+  refresh();
+  return { ok: true };
+}
+
+const stepSchema = z.enum(["arrived", "loaded"]);
+
+/** Vozač: „Stigao na preuzimanje“ / „Utovareno, na putu“ – klijent to vidi na stranici upita. */
+export async function driverAdvanceJob(
+  jobId: string,
+  step: "arrived" | "loaded",
+): Promise<ActionResult> {
+  const d = await requireDriver();
+  if (!idSchema.safeParse(jobId).success || !stepSchema.safeParse(step).success)
+    return { ok: false, error: GENERIC_ERROR };
+  const r = await advanceJobCore(
+    jobId,
+    { companyId: d.companyId, driverMemberId: d.memberId },
+    step,
+  );
   if (!r.ok) return r;
   refresh();
   return { ok: true };

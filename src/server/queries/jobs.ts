@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { fromDateInputValue } from "@/lib/format";
 import { DRIVING_MEMBER } from "@/lib/permissions";
+import { nextDriverStep } from "@/lib/job-progress";
 import { jobAddresses, type JobStatusKey, sortDayJobs } from "@/lib/jobs";
 
 export const jobCardSelect = {
@@ -17,6 +18,8 @@ export const jobCardSelect = {
   note: true,
   addresses: true,
   createdAt: true,
+  arrivedAt: true,
+  loadedAt: true,
   vehicleId: true,
   driverId: true,
   customer: { select: { name: true, phone: true } },
@@ -58,6 +61,11 @@ export function toJobCard(
     customer: row.customer,
     vehicle: row.vehicle,
     driverName: row.driver?.user.name ?? null,
+    nextStep: nextDriverStep({
+      status: row.status as JobStatusKey,
+      arrivedAt: row.arrivedAt,
+      loadedAt: row.loadedAt,
+    }),
   };
 }
 

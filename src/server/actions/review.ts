@@ -14,6 +14,7 @@ import {
 import { appUrl } from "@/lib/env";
 import { formatDateOnly, toDateInputValue } from "@/lib/format";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { reviewOpen } from "@/lib/job-progress";
 import { appointmentPassed, INCIDENT_LABELS } from "@/lib/reliability";
 import { isEvidenceKey } from "@/lib/validation/request";
 import {
@@ -56,11 +57,17 @@ export async function submitReview(token: string, input: ReviewInput): Promise<A
       id: true,
       companyId: true,
       status: true,
+      date: true,
+      completedAt: true,
       review: { select: { id: true } },
       vehicle: { select: { plate: true } },
     },
   });
   if (!job || job.status !== "DONE") return { ok: false, error: "Link za ocenu nije ispravan." };
+  if (job.review) return { ok: false, error: "Ovaj prevoz je već ocenjen. Hvala!" };
+  if (!reviewOpen(job.completedAt ?? job.date)) {
+    return { ok: false, error: "Rok za ocenu (30 dana od prevoza) je istekao." };
+  }
   const askedVehicle = !!job.vehicle?.plate;
   if (askedVehicle && typeof d.vehicleMatched !== "boolean") {
     return {
@@ -69,7 +76,6 @@ export async function submitReview(token: string, input: ReviewInput): Promise<A
       fieldErrors: { vehicleMatched: "Odgovorite na pitanje." },
     };
   }
-  if (job.review) return { ok: false, error: "Ovaj prevoz je već ocenjen. Hvala!" };
 
   try {
     await db.review.create({

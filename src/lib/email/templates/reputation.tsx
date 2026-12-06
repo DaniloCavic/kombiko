@@ -12,7 +12,8 @@ export function ReviewRequestEmail(p: Base & { name: string; companyName: string
         Vaša ocena pomaže drugima da izaberu dobrog prevoznika – traje manje od minuta.
       </EmailText>
       <EmailText>
-        Ako je nešto oštećeno ili izgubljeno, to možete prijaviti u istoj formi.
+        Ako je nešto oštećeno ili izgubljeno, to možete prijaviti u istoj formi. Ocenu možete
+        ostaviti u roku od 30 dana.
       </EmailText>
       <EmailButton href={p.url}>Ocenite prevoz</EmailButton>
       <EmailSmall>

@@ -6,6 +6,7 @@ import { createElement } from "react";
 
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email/send";
+import { DriverDepartedClientEmail } from "@/lib/email/templates/request-flow";
 import { ReviewRequestEmail } from "@/lib/email/templates/reputation";
 import { appUrl } from "@/lib/env";
 import type { CompleteJobOutput } from "@/lib/validation/job";
@@ -26,6 +27,12 @@ const scopeWhere = (jobId: string, s: JobScope) => ({
  * samo jedan posao u toku. Zaključavanje po kombiju sprečava dva istovremena pokretanja.
  */
 export async function startJobCore(jobId: string, scope: JobScope): Promise<RunResult> {
+  const r = await startJobTx(jobId, scope);
+  if (r.ok) await notifyDeparture(jobId);
+  return r;
+}
+
+async function startJobTx(jobId: string, scope: JobScope): Promise<RunResult> {
   return db.$transaction(async (tx) => {
     const job = await tx.job.findFirst({
       where: scopeWhere(jobId, scope),
@@ -77,6 +84,67 @@ export async function startJobCore(jobId: string, scope: JobScope): Promise<RunR
     if (r.count !== 1) return { ok: false, error: "Posao je već pokrenut." } as const;
     return { ok: true } as const;
   });
+}
+
+/** Sprint 8: email klijentu kad vozač krene (samo za posao preko Kombika, jednom po poslu). */
+async function notifyDeparture(jobId: string) {
+  const job = await db.job.findUnique({
+    where: { id: jobId },
+    select: {
+      company: { select: { name: true } },
+      vehicle: { select: { plate: true } },
+      driver: { select: { user: { select: { name: true, phone: true } } } },
+      request: { select: { customerName: true, customerEmail: true, publicToken: true } },
+    },
+  });
+  const req = job?.request;
+  if (!job || !req?.customerEmail) return;
+  const driver = job.driver?.user;
+  const driverText = driver
+    ? `Vozač: ${driver.name}${driver.phone ? `, ${driver.phone}` : ""}${job.vehicle?.plate ? ` · kombi ${job.vehicle.plate}` : ""}`
+    : job.vehicle?.plate
+      ? `Kombi: ${job.vehicle.plate}`
+      : null;
+  await sendEmail({
+    to: req.customerEmail,
+    subject: `Vozač firme ${job.company.name} je krenuo ka Vama`,
+    template: "driver_departed_client",
+    entityId: jobId,
+    once: true,
+    react: createElement(DriverDepartedClientEmail, {
+      name: req.customerName.split(" ")[0],
+      companyName: job.company.name,
+      driverText,
+      url: `${appUrl()}/upit/${req.publicToken}`,
+      appUrl: appUrl(),
+    }),
+  });
+}
+
+export type DriverStep = "arrived" | "loaded";
+
+/** Sprint 8: „Stigao na preuzimanje“ i „Utovareno, na putu“ – samo dok je posao u toku, redom. */
+export async function advanceJobCore(
+  jobId: string,
+  scope: JobScope,
+  step: DriverStep,
+): Promise<RunResult> {
+  const now = new Date();
+  const r = await db.job.updateMany({
+    where:
+      step === "arrived"
+        ? { ...scopeWhere(jobId, scope), status: "IN_PROGRESS", arrivedAt: null }
+        : {
+            ...scopeWhere(jobId, scope),
+            status: "IN_PROGRESS",
+            arrivedAt: { not: null },
+            loadedAt: null,
+          },
+    data: step === "arrived" ? { arrivedAt: now } : { loadedAt: now },
+  });
+  if (r.count !== 1)
+    return { ok: false, error: "Ovaj korak je već označen ili posao nije u toku." };
+  return { ok: true };
 }
 
 /** „Završeno“ sa naplatom; klijent dobija link za ocenu (K7). */

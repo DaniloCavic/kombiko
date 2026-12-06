@@ -14,8 +14,8 @@ import {
   PAYMENT_METHODS,
   type PaymentMethodKey,
 } from "@/lib/jobs";
-import { driverCompleteJob, driverStartJob } from "@/server/actions/driver";
-import { cancelJob, completeJob, startJob } from "@/server/actions/job";
+import { driverAdvanceJob, driverCompleteJob, driverStartJob } from "@/server/actions/driver";
+import { advanceJob, cancelJob, completeJob, startJob } from "@/server/actions/job";
 
 type Mode = null | "complete" | "cancel";
 
@@ -25,12 +25,15 @@ export function JobStatusActions({
   jobId,
   status,
   agreedAmount,
+  nextStep = null,
   driver = false,
 }: {
   companyId: string;
   jobId: string;
   status: JobStatusKey;
   agreedAmount: number | null;
+  /** Sledeći korak praćenja za klijenta (Sprint 8). */
+  nextStep?: "arrived" | "loaded" | null;
   /** Vozačev ekran: svoje akcije, bez otkazivanja (otkazuje vlasnik). */
   driver?: boolean;
 }) {
@@ -168,6 +171,21 @@ export function JobStatusActions({
           }
         >
           Krenuo
+        </Button>
+      ) : null}
+      {nextStep ? (
+        <Button
+          variant="outline"
+          disabled={pending}
+          onClick={() =>
+            run(
+              () =>
+                driver ? driverAdvanceJob(jobId, nextStep) : advanceJob(companyId, jobId, nextStep),
+              "Klijent vidi novi status.",
+            )
+          }
+        >
+          {nextStep === "arrived" ? "Stigao na preuzimanje" : "Utovareno, na putu"}
         </Button>
       ) : null}
       <Button

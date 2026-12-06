@@ -129,3 +129,32 @@ export function NoMatchAdminEmail(p: Base & { serviceName: string; route: string
     </EmailLayout>
   );
 }
+
+/** Sprint 8: klijent dobija samo ovaj email tokom posla – ostali koraci se vide na stranici. */
+export function DriverDepartedClientEmail(
+  p: Base & {
+    name: string;
+    companyName: string;
+    driverText: string | null;
+    url: string;
+  },
+) {
+  return (
+    <EmailLayout preview={`Vozač firme ${p.companyName} je krenuo ka Vama`} appUrl={p.appUrl}>
+      <EmailText>Zdravo {p.name},</EmailText>
+      <EmailText>
+        vozač firme <strong>{p.companyName}</strong> je upravo krenuo ka adresi preuzimanja.
+        {p.driverText ? (
+          <>
+            <br />
+            {p.driverText}
+          </>
+        ) : null}
+      </EmailText>
+      <EmailButton href={p.url}>Prati prevoz</EmailButton>
+      <EmailSmall>
+        Na stranici upita vidite kada vozač stigne, kada je utovareno i kada je prevoz završen.
+      </EmailSmall>
+    </EmailLayout>
+  );
+}

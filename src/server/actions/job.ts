@@ -25,7 +25,7 @@ import {
   manualJobSchema,
 } from "@/lib/validation/job";
 import { normalizePhone } from "@/lib/validation/phone";
-import { completeJobCore, startJobCore } from "@/server/services/job-run";
+import { advanceJobCore, completeJobCore, startJobCore } from "@/server/services/job-run";
 
 import { type ActionResult, GENERIC_ERROR, invalid } from "./types";
 
@@ -238,6 +238,20 @@ export async function updateJobPlan(
 export async function startJob(companyId: string, jobId: string): Promise<ActionResult> {
   await requireCompanyMember(companyId);
   const r = await startJobCore(jobId, { companyId });
+  if (!r.ok) return r;
+  refresh();
+  return { ok: true };
+}
+
+/** Sprint 8: međukoraci praćenja (stigao, utovareno) iz panela – npr. kad vlasnik sam vozi. */
+export async function advanceJob(
+  companyId: string,
+  jobId: string,
+  step: "arrived" | "loaded",
+): Promise<ActionResult> {
+  await requireCompanyMember(companyId);
+  if (step !== "arrived" && step !== "loaded") return { ok: false, error: GENERIC_ERROR };
+  const r = await advanceJobCore(jobId, { companyId }, step);
   if (!r.ok) return r;
   refresh();
   return { ok: true };

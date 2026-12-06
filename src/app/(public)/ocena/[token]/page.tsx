@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { Stars } from "@/components/reviews/stars";
 import { db } from "@/lib/db";
-import { formatDateOnly } from "@/lib/format";
+import { formatDate, formatDateOnly } from "@/lib/format";
+import { reviewDeadline, reviewOpen } from "@/lib/job-progress";
 
 export const metadata: Metadata = {
   title: "Ocenite prevoz",
@@ -21,6 +22,7 @@ export default async function ReviewPage({ params }: PageProps<"/ocena/[token]">
       status: true,
       title: true,
       date: true,
+      completedAt: true,
       company: { select: { name: true, slug: true } },
       customer: { select: { name: true } },
       vehicle: { select: { name: true, plate: true } },
@@ -30,6 +32,7 @@ export default async function ReviewPage({ params }: PageProps<"/ocena/[token]">
   if (!job || job.status !== "DONE") notFound();
   const parts = (job.customer?.name ?? "").trim().split(/\s+/);
   const defaultName = parts.length > 1 ? `${parts[0]} ${parts[1][0]}.` : (parts[0] ?? "");
+  const completed = job.completedAt ?? job.date;
 
   return (
     <div className="mx-auto grid max-w-xl gap-6 px-4 py-8">
@@ -55,6 +58,14 @@ export default async function ReviewPage({ params }: PageProps<"/ocena/[token]">
           <a href={`/f/${job.company.slug}`} className="text-brand text-sm underline">
             Pogledaj profil firme
           </a>
+        </div>
+      ) : !reviewOpen(completed) ? (
+        <div className="bg-muted grid gap-1 rounded-xl p-4 text-sm">
+          <p className="font-semibold">Rok za ocenu je istekao</p>
+          <p>
+            Prevoz se može oceniti u roku od 30 dana od završetka (rok je bio{" "}
+            {formatDate(reviewDeadline(completed))}).
+          </p>
         </div>
       ) : (
         <ReviewForm

@@ -26,6 +26,19 @@ export function formatDate(date: Date | string): string {
   return `${parts.day}.${parts.month}.${parts.year}.`;
 }
 
+const timeParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Trenutak → „09:05" po beogradskom vremenu. */
+export function formatTime(date: Date | string): string {
+  const d = typeof date === "string" ? new Date(date) : date;
+  return timeParts.format(d);
+}
+
 /**
  * Datum sačuvan kao `@db.Date` (ponoć UTC) → „09.12.2026.", bez pomeranja zone.
  * Koristiti za datume bez vremena (istek dokumenta, datum prevoza).

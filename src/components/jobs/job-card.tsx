@@ -27,6 +27,8 @@ export type JobCardData = {
   customer: { name: string; phone: string | null } | null;
   vehicle: { name: string; plate?: string | null } | null;
   driverName?: string | null;
+  /** Sledeći korak praćenja koji vozač označava (Sprint 8). */
+  nextStep?: "arrived" | "loaded" | null;
 };
 
 export const STATUS_TONE: Record<JobStatusKey, string> = {
@@ -165,6 +167,7 @@ export function JobCard({
           jobId={job.id}
           status={job.status}
           agreedAmount={job.agreedAmount}
+          nextStep={job.nextStep ?? null}
           driver={driver}
         />
       ) : null}

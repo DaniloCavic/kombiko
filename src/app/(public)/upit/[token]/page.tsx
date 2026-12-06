@@ -6,12 +6,21 @@ import { after } from "next/server";
 
 import { AcceptOfferButton, CancelRequestButton } from "@/components/offers/client-actions";
 import { RequestDetails } from "@/components/requests/request-details";
+import { JobProgressTimeline } from "@/components/jobs/job-progress";
 import { CompanyIncidentForm } from "@/components/reviews/company-incident-form";
 import { ReliabilityList, ReviewItem } from "@/components/reviews/reliability";
 import { db } from "@/lib/db";
 import { hasFeature } from "@/lib/plans";
 import { publicFileUrl } from "@/lib/files";
-import { formatDateOnly, formatRsd, plural, todayInBelgrade, toDateInputValue } from "@/lib/format";
+import {
+  formatDate,
+  formatDateOnly,
+  formatRsd,
+  plural,
+  todayInBelgrade,
+  toDateInputValue,
+} from "@/lib/format";
+import { reviewDeadline, reviewOpen } from "@/lib/job-progress";
 import { appointmentPassed } from "@/lib/reliability";
 import { cn } from "@/lib/utils";
 import { latestReviewsFor, reliabilityFor } from "@/server/services/reputation";
@@ -80,6 +89,11 @@ export default async function RequestStatusPage({
           status: true,
           date: true,
           time: true,
+          createdAt: true,
+          startedAt: true,
+          arrivedAt: true,
+          loadedAt: true,
+          completedAt: true,
           reviewToken: true,
           cancelReason: true,
           vehicle: { select: { name: true, plate: true } },
@@ -231,6 +245,7 @@ export default async function RequestStatusPage({
               </div>
             ) : null
           ) : null}
+          {job ? <JobProgressTimeline job={job} /> : null}
           {job ? <JobState job={job} token={token} /> : null}
         </section>
       ) : null}
@@ -451,19 +466,32 @@ function JobState({
     date: Date;
     time: string | null;
     reviewToken: string | null;
+    completedAt: Date | null;
     review: { id: string } | null;
     incidents: { kind: string }[];
   };
   token: string;
 }) {
   if (job.status === "DONE") {
-    return job.review ? (
-      <p className="text-sm font-medium">Prevoz je završen. Hvala na oceni!</p>
-    ) : job.reviewToken ? (
-      <Link href={`/ocena/${job.reviewToken}`} className="text-brand text-sm font-medium underline">
-        Prevoz je završen – ocenite firmu
-      </Link>
-    ) : null;
+    if (job.review) {
+      return <p className="text-sm font-medium">Prevoz je završen. Hvala na oceni!</p>;
+    }
+    if (!job.reviewToken) return null;
+    const completed = job.completedAt ?? job.date;
+    return reviewOpen(completed) ? (
+      <p className="text-sm">
+        <Link href={`/ocena/${job.reviewToken}`} className="text-brand font-medium underline">
+          Prevoz je završen – ocenite firmu
+        </Link>{" "}
+        <span className="text-muted-foreground">
+          (do {formatDate(reviewDeadline(completed))})
+        </span>
+      </p>
+    ) : (
+      <p className="text-muted-foreground text-sm">
+        Prevoz je završen. Rok za ocenu (30 dana) je istekao.
+      </p>
+    );
   }
   if (job.status === "CANCELLED") {
     return (

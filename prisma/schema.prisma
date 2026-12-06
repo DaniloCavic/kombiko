@@ -468,6 +468,7 @@ model Request {
 
   @@index([status, date])
   @@index([customerPhone, createdAt])
+  @@index([customerEmail, createdAt]) // nalog klijenta: istorija po potvrđenom emailu
 }
 
 model RequestAddress {
@@ -579,7 +580,9 @@ model Job {
   description   String? // šta se prevozi (ručni posao); za posao iz upita detalji su u upitu
   note          String? // interna napomena firme (vozaču), klijent je ne vidi
   status        JobStatus        @default(SCHEDULED)
-  startedAt     DateTime?
+  startedAt     DateTime? // „Krenuo“ (klijent dobija email)
+  arrivedAt     DateTime? // „Stigao na preuzimanje“ (praćenje za klijenta)
+  loadedAt      DateTime? // „Utovareno, na putu“
   cancelReason  JobCancelReason?
   cancelNote    String?
   cancelledAt   DateTime?
