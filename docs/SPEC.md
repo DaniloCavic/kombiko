@@ -220,6 +220,14 @@ Aplikacija za vozača i praćenje vozila, eFaktura (SEF), Viber/SMS/push, berza 
 ## 12. Odluke (dopune posle v1 dokumenta)
 
 - **6.12.2026. – Načelo: aplikacija je posrednik, ne procenjuje posao.** Kombiko povezuje klijenta i firmu i olakšava dogovor i izvršenje posla. Aplikacija **ne računa** koliko kombija, tura ili vremena treba, niti koliko su stvari velike; to procenjuje i u ponudi navodi firma. Za firmu aplikacija donosi više poslova i vodi posao: papiri (PDF), mape i rute, kalendar, vozači, troškovi, statistika, slike i dokumenti na jednom mestu. Za klijenta: lako nalaženje prevoza, poređenje ponuda, sve informacije o firmi i poslu, a sa nalogom i istorija svih poslova i praćenje trenutnog. Nove funkcije se proveravaju prema ovom načelu.
+- **6.12.2026. – Nalog klijenta i praćenje prevoza (Sprint 8):**
+  - Upit i dalje može bez naloga. Nalog klijenta je korisnik bez firme (`UserRole.USER`, bez `CompanyMember`); registracija na `/registracija?tip=klijent`.
+  - Istorija na `/moj-nalog` = svi `Request` gde je `customerEmail` jednak emailu naloga, **samo kad je email potvrđen**. Zato se vide i upiti, poslovi i ocene od pre registracije.
+  - Koraci posla: Zakazano → Vozač je krenuo → Vozač je na adresi preuzimanja → Utovareno, na putu ka dostavi → Završeno. Beleži ih vozač ili firma; međukoraci nisu obavezni. Aplikacija ništa ne procenjuje, samo prikazuje šta je označeno i kada.
+  - Email klijentu ide **samo kad vozač krene** (ostali koraci se vide na stranici upita i u nalogu).
+  - Ocena je moguća **30 dana od završetka** posla (`completedAt`, a ako ga nema, datum posla). Posle toga link za ocenu prikazuje „Rok za ocenu je istekao“.
+  - Brisanje naloga klijenta briše samo nalog; upiti i poslovi ostaju kod firmi. Nalog povezan sa firmom se briše preko podrške.
+  - Za kasnije (faza 2): više kombija na jednom poslu i praćenje kombija na mapi uživo.
 - **2.12.2026. – Firma bez probnog perioda:** ako PIB ili telefon postoje u `TrialClaim`, nastaje `Subscription` sa `status = EXPIRED`, `trialEndsAt` = trenutak registracije. Firma vidi panel i `/panel/paket` dok ne plati.
 - **2.12.2026. – Telefoni:** pri registraciji se uneti telefon upisuje i na `User.phone` (lični broj vlasnika) i na `Company.phone` (glavni poslovni broj); posle toga su nezavisni. Firma može imati i dodatne poslovne brojeve (`Company.extraPhones`).
 - **2.12.2026. – Više firmi po korisniku:** jedan korisnik može biti vlasnik više firmi (npr. jedna u Kruševcu, druga u Novom Sadu), preko `CompanyMember`. Panel radi nad jednom „aktivnom" firmom, a korisnik sa više firmi bira firmu u meniju naloga (gore desno), gde je i „Dodaj još jednu firmu" (5.12.2026.: bez posebnog reda sa nazivom firme u panelu). Svaka provera prava ide po konkretnoj firmi (`requireCompanyMember(companyId)`).

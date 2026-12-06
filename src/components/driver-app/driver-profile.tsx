@@ -27,7 +27,8 @@ export function DriverProfile({
 }: {
   name: string;
   phone: string;
-  mode?: "driver" | "account";
+  /** `client`: nalog klijenta (/moj-nalog) – isti podaci, drugačiji opis telefona. */
+  mode?: "driver" | "account" | "client";
   password?: boolean;
 }) {
   const router = useRouter();
@@ -45,7 +46,7 @@ export function DriverProfile({
         onSubmit={(e) => {
           e.preventDefault();
           start(async () => {
-            const save = mode === "account" ? updateMyAccount : updateMyDriverProfile;
+            const save = mode !== "driver" ? updateMyAccount : updateMyDriverProfile;
             const r = await save({ name: n, phone: p });
             if (!r.ok) {
               const first = r.fieldErrors ? Object.values(r.fieldErrors)[0] : undefined;
@@ -62,7 +63,9 @@ export function DriverProfile({
           <Input id="p-name" value={n} onChange={(e) => setN(e.target.value)} />
         </div>
         <div className="grid gap-1">
-          <Label htmlFor="p-phone">Telefon (klijent ga vidi uz posao)</Label>
+          <Label htmlFor="p-phone">
+            {mode === "client" ? "Telefon (za upite)" : "Telefon (klijent ga vidi uz posao)"}
+          </Label>
           <Input
             id="p-phone"
             type="tel"

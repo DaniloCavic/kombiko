@@ -136,11 +136,30 @@ Odluka 4.12.2026. (SPEC 12): početna je pretraga sa spiskom firmi; sedište je 
 
 **Gotovo kad:** produkcija radi na domenu, prvi pravi prevoznici su registrovani, a glavni tok prolazi automatske testove.
 
+## Sprint 8 – Nalog klijenta i praćenje prevoza (6.12.2026.)
+
+- [x] Koraci posla koje beleži vozač ili firma: Krenuo → Stigao na preuzimanje → Utovareno, na putu → Završeno (`Job.arrivedAt`, `Job.loadedAt`; međukoraci nisu obavezni)
+- [x] Klijent na `/upit/[token]` vidi korake sa vremenom; email klijentu **samo kad vozač krene**
+- [x] Ocena je moguća **30 dana** od završetka (stranica ocene, akcija na serveru, `/upit`, nalog, email)
+- [x] Registracija bira „Tražim prevoz“ (nalog klijenta) ili „Imam kombi / firmu“
+- [x] `/moj-nalog`: upiti i prevozi u toku sa statusima, istorija (firma, datum, ruta, cena), ocene sa odgovorima firmi, dugme „Oceni“ dok traje rok, prijave i prigovori, podaci, lozinka, brisanje naloga
+- [x] Istorija se vezuje **samo po potvrđenom emailu**: vide se i upiti poslati pre registracije, ništa se ne gubi
+- [x] Poziv „Napravite nalog“ na `/upit` i u emailu potvrde upita (email je popunjen); prijavljen klijent dobija popunjene podatke u formi upita
+- [x] Nalog bez firme posle prijave ide na `/moj-nalog`; u zaglavlju piše „Moj nalog“
+- [x] Testovi: unit (`job-progress`, `client-history`) i Playwright tok `e2e/client-account.spec.ts`
+
+**Gotovo kad:** klijent bez naloga pošalje upit i oceni prevoz, napravi nalog sa istim emailom i u istoriji vidi taj prevoz i ocenu.
+
+## Faza 2 (dogovoreno 6.12.2026., radimo kasnije)
+
+- [ ] Više kombija na jednom poslu (velika selidba): jedna ponuda sa više kombija, posao sa više vozila i vozača
+- [ ] Praćenje kombija na mapi uživo za klijenta
+
 ## Opcije za kasnije (odlučujemo posle pilota)
 
 Ovo nije obavezno. Posle pilota gledamo šta firme i klijenti stvarno traže i tek onda odlučujemo da li pravimo.
 
-- [ ] Nalozi za klijente koji često zakazuju (magacini, velike firme): svi upiti i poslovi na jednom mestu, sačuvane adrese, ponovljen upit jednim klikom, podaci za račun (PIB). Obični klijenti i dalje šalju upit bez naloga.
+- [ ] Dopune naloga klijenta za one koji često zakazuju (magacini, velike firme): sačuvane adrese, ponovljen upit jednim klikom, podaci za račun (PIB). Osnovni nalog sa istorijom je urađen u Sprintu 8; upit i dalje može bez naloga.
 - [ ] „Javni upiti“ velikih firmi koje vide sve odgovarajuće firme; telefon i tačna adresa i dalje tek posle prihvatanja ponude.
 - [ ] Ponavljajući poslovi (npr. svakog ponedeljka u 8:00) u rasporedu firme.
 - [ ] Kartica kao način naplate, ako je firme traže.

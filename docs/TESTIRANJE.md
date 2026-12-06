@@ -311,7 +311,21 @@ pnpm db:seed
 pnpm e2e
 ```
 
-Treba da piše `13 passed`. U `.env` mora biti `SEED_DEMO=1`, `CRON_SECRET` (bilo šta osim `promeni-me`) i `ADMIN_EMAIL`.
+Treba da piše `14 passed`. U `.env` mora biti `SEED_DEMO=1`, `CRON_SECRET` (bilo šta osim `promeni-me`) i `ADMIN_EMAIL`.
+
+## 14. Nalog klijenta i praćenje prevoza (Sprint 8)
+
+79. **Upit bez naloga**: pošalji upit sa svojim emailom. Na stranici upita i u emailu potvrde stoji „Napravite nalog“ (link popunjava email).
+80. **Koraci prevoza**: firma prihvati, dodeli kombi i na poslu (panel ili ekran vozača) klikne redom Krenuo → Stigao na preuzimanje → Utovareno, na putu → Završeno.
+    - posle „Krenuo“ klijentu stiže email „Vozač je krenuo“ (samo tada);
+    - na stranici upita klijent vidi korake sa vremenom (osveži stranicu).
+81. **Ocena** preko linka iz emaila, bez naloga.
+82. **Nalog sa istim emailom**: „Napravite nalog“ → potvrdi email → prijava vodi na **Moj nalog**. U Istoriji je ranije poslat upit, firma, cena i Vaša ocena (sa odgovorom firme, ako ga ima).
+83. **Oceni iz naloga**: završi još jedan posao, ne ocenjuj ga iz emaila; u nalogu stoji dugme „Oceni“ i rok (30 dana).
+84. **Rok od 30 dana**: posle 30 dana od završetka link za ocenu kaže „Rok za ocenu je istekao“ (lokalno se proverava izmenom `completedAt` u bazi).
+85. **Forma upita** za prijavljenog klijenta ima popunjeno ime, telefon i email.
+86. **Registracija**: na `/registracija` su dva izbora, „Tražim prevoz“ i „Imam kombi / firmu“. Klijent može kasnije da doda firmu (Moj nalog → Dodaj firmu).
+87. **Brisanje naloga** (Moj nalog, dole): upiši OBRIŠI. Nalog nestaje; link `/upit/...` iz emaila i dalje radi.
 
 ---
 

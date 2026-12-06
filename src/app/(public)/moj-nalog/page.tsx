@@ -114,7 +114,7 @@ export default async function ClientAccountPage() {
         <p className="text-muted-foreground text-sm">
           Ime i telefon se automatski popunjavaju kada šaljete upit.
         </p>
-        <DriverProfile name={user.name} phone={user.phone ?? ""} mode="account" />
+        <DriverProfile name={user.name} phone={user.phone ?? ""} mode="client" />
       </section>
 
       {!membership ? (

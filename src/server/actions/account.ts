@@ -20,6 +20,7 @@ export async function updateMyAccount(input: DriverUpdateInput): Promise<ActionR
   });
   revalidatePath("/panel", "layout");
   revalidatePath("/vozac", "layout");
+  revalidatePath("/moj-nalog");
   return { ok: true };
 }
 
