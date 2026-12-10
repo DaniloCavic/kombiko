@@ -27,8 +27,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           name: true,
           email: true,
           phone: true,
-          pib: true,
-          mb: true,
           city: { select: { name: true } },
         },
       },

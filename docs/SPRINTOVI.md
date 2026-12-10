@@ -102,7 +102,7 @@ Odluka 4.12.2026. (SPEC 12): početna je pretraga sa spiskom firmi; sedište je 
 - [x] Matching, okvirna cena i lista računaju krug i udaljenost od adrese baze (ako je nema, centar grada)
 - [x] Uklanjanje radnog vremena i „radi vikendom“ iz profila, liste i filtera
 - [x] Početna = pretraga: mesto (grad ili adresa), šta se prevozi, datum (opciono, prenosi se u upit); odmah ispod spisak firmi čiji krug pokriva to mesto
-- [x] Filteri: tip kombija (zatvoren, cerada, otvoren, hladnjača), rampa, nosivost, zapremina, dužina prostora, poseban teret (teško, zatvoren prostor, hlađeno, zapaljivo), radnici, ocena, registrovana firma, udaljenost; na telefonu u fioci „Filteri“
+- [x] Filteri: tip kombija (zatvoren, cerada, otvoren, hladnjača), rampa, nosivost, zapremina, dužina prostora, poseban teret (teško, zatvoren prostor, hlađeno, zapaljivo), radnici, ocena, udaljenost (filter „registrovana firma“ uklonjen 10.12.2026.); na telefonu u fioci „Filteri“
 - [x] Sortiranje: najbliže prvo (kad je zadato mesto) ili preporučeno, i ocena (po ceni ne, 5.12.2026.)
 - [x] Kartica: slika kombija, logo, naziv, mesto i udaljenost, ocena i broj ocena, završeni poslovi, „od X din“, najveći kombi, oznake
 - [x] Prekidač Lista / Mapa (Leaflet; zastavica sa nazivom firme na lokaciji baze, kao na Booking-u)

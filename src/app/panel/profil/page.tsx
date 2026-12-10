@@ -80,8 +80,6 @@ export default async function ProfilePage() {
             phone: company.phone,
             extraPhones: company.extraPhones,
             email: company.email,
-            pib: company.pib ?? "",
-            mb: company.mb ?? "",
           }}
         />
       </FormSection>

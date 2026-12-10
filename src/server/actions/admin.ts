@@ -75,18 +75,6 @@ export async function rejectCompany(companyId: string, reason: string): Promise<
   return { ok: true };
 }
 
-/** „Registrovana firma": admin je ručno proverio PIB. */
-export async function setCompanyVerified(
-  companyId: string,
-  verified: boolean,
-): Promise<ActionResult> {
-  await requireAdmin();
-  if (!idSchema.safeParse(companyId).success) return { ok: false, error: GENERIC_ERROR };
-  await db.company.update({ where: { id: companyId }, data: { isVerified: verified } });
-  revalidatePath("/admin", "layout");
-  return { ok: true };
-}
-
 /** A2: blokira firmu (skrivena iz pretrage, ne prima upite) ili je vraća u aktivne. */
 export async function setCompanyBlocked(
   companyId: string,
@@ -119,13 +107,9 @@ const adminCompanySchema = z.object({
   name: z.string().trim().min(2, "Unesite naziv.").max(80),
   phone: phoneSchema,
   email: z.string().trim().pipe(z.email("Email adresa nije ispravna.")),
-  pib: z
-    .string()
-    .trim()
-    .regex(/^(\d{9})?$/, "PIB ima 9 cifara."),
 });
 
-/** A2: admin ispravlja osnovne podatke firme (naziv, telefon, email, PIB). */
+/** A2: admin ispravlja osnovne podatke firme (naziv, telefon, email). */
 export async function adminUpdateCompany(
   companyId: string,
   input: z.input<typeof adminCompanySchema>,
@@ -141,8 +125,6 @@ export async function adminUpdateCompany(
       name: d.name,
       phone: normalizePhone(d.phone)!,
       email: d.email.toLowerCase(),
-      pib: d.pib || null,
-      ...(d.pib ? {} : { isVerified: false }),
     },
   });
   revalidatePath("/admin", "layout");

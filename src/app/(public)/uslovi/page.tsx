@@ -43,8 +43,7 @@ export default function TermsPage() {
       <InfoSection title="3. Firme">
         <ul>
           <li>
-            Firma odgovara za tačnost podataka na profilu: naziv, PIB, vozila, tablice, cene i
-            slike.
+            Firma odgovara za tačnost podataka na profilu: naziv, vozila, tablice, cene i slike.
           </li>
           <li>
             Firma obavlja prevoz u skladu sa propisima i sama odgovara za vozila, vozače, dozvole i
@@ -65,8 +64,8 @@ export default function TermsPage() {
       <InfoSection title="4. Probni period i pretplata">
         <ul>
           <li>
-            Nova firma dobija probni period (trenutno 30 dana) sa svim funkcijama, jednom po PIB-u i
-            broju telefona.
+            Nova firma dobija probni period (trenutno 30 dana) sa svim funkcijama, jednom po broju
+            telefona.
           </li>
           <li>
             Posle probnog perioda firma bira paket i plaća po broju aktivnih kombija, unapred, po

@@ -22,9 +22,8 @@ export default function PrivacyPage() {
             koje sami pošaljete, ocene i prijave.
           </li>
           <li>
-            <b>Firme:</b> podaci o firmi (naziv, PIB, MB, adresa baze, telefoni, email), nalozi
-            vlasnika, dispečera i vozača, vozila i tablice, poslovi, troškovi i podaci o plaćanju
-            paketa.
+            <b>Firme:</b> podaci o firmi (naziv, adresa baze, telefoni, email), nalozi vlasnika,
+            dispečera i vozača, vozila i tablice, poslovi, troškovi i podaci o plaćanju paketa.
           </li>
           <li>
             <b>Tehnički podaci:</b> skraćeni zapis IP adrese (radi zaštite od zloupotrebe), kolačići

@@ -29,13 +29,12 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps<"/a
   const q = typeof rawQ === "string" ? rawQ.trim().slice(0, 60) : "";
   const tab: TabKey =
     typeof status === "string" && status in TABS ? (status as TabKey) : q ? "sve" : "na-cekanju";
-  // A2: pretraga po nazivu, emailu, telefonu ili PIB-u.
+  // A2: pretraga po nazivu, emailu ili telefonu.
   const search: Prisma.CompanyWhereInput = q
     ? {
         OR: [
           { name: { contains: q, mode: "insensitive" } },
           { email: { contains: q, mode: "insensitive" } },
-          { pib: { contains: q } },
           { phone: { contains: q.replace(/\D/g, "").replace(/^0/, "") || q } },
         ],
       }
@@ -54,10 +53,8 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps<"/a
         name: true,
         createdAt: true,
         onboardingStep: true,
-        isVerified: true,
         isFeatured: true,
         status: true,
-        pib: true,
         city: { select: { name: true } },
         _count: { select: { vehicles: true } },
       },
@@ -72,7 +69,7 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps<"/a
         <input
           name="q"
           defaultValue={q}
-          placeholder="Naziv, email, telefon ili PIB"
+          placeholder="Naziv, email ili telefon"
           aria-label="Pretraga firmi"
           className="border-input h-10 w-full rounded-md border bg-white px-3 text-sm"
         />
@@ -107,9 +104,6 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps<"/a
               >
                 <span>
                   <b>{c.name}</b> <span className="text-muted-foreground">· {c.city.name}</span>
-                  {c.isVerified ? (
-                    <span className="text-brand ml-2 text-xs">Registrovana</span>
-                  ) : null}
                   {c.isFeatured ? (
                     <span className="text-brand-accent ml-2 text-xs">Istaknuta</span>
                   ) : null}
@@ -119,7 +113,7 @@ export default async function AdminCompaniesPage({ searchParams }: PageProps<"/a
                 </span>
                 <span className="text-muted-foreground text-sm">
                   {c._count.vehicles} vozila · korak {c.onboardingStep}/4 ·{" "}
-                  {c.pib ? `PIB ${c.pib}` : "bez PIB-a"} · {formatDate(c.createdAt)}
+                  {formatDate(c.createdAt)}
                 </span>
               </Link>
             </li>

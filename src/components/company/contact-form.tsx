@@ -47,8 +47,6 @@ export function ContactForm({
     setFormError(null);
     const result = await saveCompanyContact(companyId, {
       ...values,
-      pib: values.pib ?? "",
-      mb: values.mb ?? "",
       extraPhones: values.extraPhones.map((p) => p.value),
     });
     const err = applyServerErrors(result, setError);
@@ -113,19 +111,6 @@ export function ContactForm({
             <Plus /> Dodaj broj
           </Button>
         ) : null}
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField
-          id="pib"
-          label="PIB (opciono)"
-          error={errors.pib?.message}
-          hint="Sa PIB-om admin može da označi „Registrovana firma“."
-        >
-          <Input id="pib" inputMode="numeric" {...register("pib")} />
-        </FormField>
-        <FormField id="mb" label="Matični broj (opciono)" error={errors.mb?.message}>
-          <Input id="mb" inputMode="numeric" {...register("mb")} />
-        </FormField>
       </div>
       <FormError message={formError} />
       <Button type="submit" size="lg" disabled={isSubmitting}>

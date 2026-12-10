@@ -37,16 +37,12 @@ export function SignUpForm({
     formState: { errors, isSubmitting },
   } = useForm<CompanyRegistrationInput, unknown, Output>({
     resolver: zodResolver(companyRegistrationSchema),
-    defaultValues: { cityId: "", pib: "", mb: "" },
+    defaultValues: { cityId: "" },
   });
 
   async function onSubmit(values: Output) {
     setFormError(null);
-    const result = await registerCompanyAccount({
-      ...values,
-      pib: values.pib ?? "",
-      mb: values.mb ?? "",
-    });
+    const result = await registerCompanyAccount(values);
     const err = applyServerErrors(result, setError);
     if (err) return setFormError(err);
     setSentTo(values.email.trim());
@@ -167,14 +163,6 @@ export function SignUpForm({
               {...register("passwordConfirm")}
             />
           </FormField>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="pib" label="PIB (opciono)" error={errors.pib?.message}>
-              <Input id="pib" inputMode="numeric" {...register("pib")} />
-            </FormField>
-            <FormField id="mb" label="Matični broj (opciono)" error={errors.mb?.message}>
-              <Input id="mb" inputMode="numeric" {...register("mb")} />
-            </FormField>
-          </div>
           <div className="grid gap-1">
             <label className="flex items-start gap-2 text-sm">
               <input

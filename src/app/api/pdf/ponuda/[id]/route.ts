@@ -43,8 +43,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           name: true,
           phone: true,
           email: true,
-          pib: true,
-          mb: true,
           baseAddress: true,
           logoUrl: true,
           ratingAvg: true,
@@ -102,11 +100,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       name: c.name,
       phone: c.phone,
       email: c.email,
-      pib: c.pib,
-      mb: c.mb,
       address: c.baseAddress,
       city: c.city.name,
-      rating: c.ratingCount ? `${c.ratingAvg.toFixed(1).replace(".", ",")}/5 (${c.ratingCount} ocena)` : null,
+      rating: c.ratingCount
+        ? `${c.ratingAvg.toFixed(1).replace(".", ",")}/5 (${c.ratingCount} ocena)`
+        : null,
       logo: await logoDataUrl(c.logoUrl),
     },
     request: {

@@ -17,8 +17,6 @@ export type OfferPdfData = {
     name: string;
     phone: string;
     email: string;
-    pib: string | null;
-    mb: string | null;
     address: string | null;
     city: string;
     rating: string | null;
@@ -56,13 +54,6 @@ export function OfferPdf({ d }: { d: OfferPdfData }) {
                 {d.company.address ?? d.company.city} · {d.company.phone}
               </Text>
               <Text style={s.muted}>{d.company.email}</Text>
-              {d.company.pib || d.company.mb ? (
-                <Text style={s.muted}>
-                  {[d.company.pib && `PIB ${d.company.pib}`, d.company.mb && `MB ${d.company.mb}`]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </Text>
-              ) : null}
             </View>
           </View>
           <View style={{ alignItems: "flex-end" }}>

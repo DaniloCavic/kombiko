@@ -61,8 +61,6 @@ export async function createCompany(input: NewCompanyInput): Promise<ActionResul
       cityId: parsed.data.cityId,
       phone: normalizePhone(parsed.data.phone)!,
       email: user.email,
-      pib: parsed.data.pib,
-      mb: parsed.data.mb,
     });
     (await cookies()).set(ACTIVE_COMPANY_COOKIE, company.id, ACTIVE_COOKIE_OPTIONS);
     revalidatePath("/panel", "layout");
@@ -165,7 +163,7 @@ export async function saveCompanyServices(
   return { ok: true };
 }
 
-/** Profil: naziv, telefoni, email, PIB, MB (grad se određuje iz adrese baze). */
+/** Profil: naziv, telefoni, email (grad se određuje iz adrese baze). */
 export async function saveCompanyContact(
   companyId: string,
   input: CompanyContactInput,
@@ -181,8 +179,6 @@ export async function saveCompanyContact(
       phone: normalizePhone(d.phone)!,
       extraPhones: d.extraPhones.map((p) => normalizePhone(p)!),
       email: d.email.toLowerCase(),
-      pib: d.pib,
-      mb: d.mb,
     },
   });
   revalidatePath("/panel", "layout");

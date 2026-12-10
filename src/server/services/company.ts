@@ -16,13 +16,11 @@ export type NewCompanyData = {
   cityId: string;
   phone: string; // već normalizovan (+381…)
   email: string;
-  pib: string | null;
-  mb: string | null;
 };
 
 /**
- * Pravi firmu (PENDING), vlasnika i pretplatu (F1). Probni period se daje jednom po PIB-u
- * ili telefonu (TrialClaim); ako je već iskorišćen, pretplata je odmah EXPIRED.
+ * Pravi firmu (PENDING), vlasnika i pretplatu (F1). Probni period se daje jednom po telefonu
+ * (TrialClaim); ako je već iskorišćen, pretplata je odmah EXPIRED. PIB se ne traži (10.12.2026.).
  */
 export async function createCompanyWithSubscription(data: NewCompanyData) {
   const trialDays = await getSetting<number>("trialDays", 30);
@@ -32,7 +30,7 @@ export async function createCompanyWithSubscription(data: NewCompanyData) {
     if (!city) throw new Error("City not found");
 
     const claim = await tx.trialClaim.findFirst({
-      where: { OR: [{ phone: data.phone }, ...(data.pib ? [{ pib: data.pib }] : [])] },
+      where: { phone: data.phone },
       select: { id: true },
     });
 
@@ -58,8 +56,6 @@ export async function createCompanyWithSubscription(data: NewCompanyData) {
         phone: data.phone,
         email: data.email,
         cityId: data.cityId,
-        pib: data.pib,
-        mb: data.mb,
         members: { create: { userId: data.userId, role: "OWNER" } },
         services: { create: services.map((s) => ({ serviceTypeId: s.id })) },
         subscription: {
@@ -71,7 +67,7 @@ export async function createCompanyWithSubscription(data: NewCompanyData) {
 
     if (!claim) {
       await tx.trialClaim.create({
-        data: { phone: data.phone, pib: data.pib, companyId: company.id },
+        data: { phone: data.phone, companyId: company.id },
       });
     }
 

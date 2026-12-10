@@ -85,7 +85,7 @@ export default async function PricingPage() {
             Kad paket istekne, imate još 7 dana da platite. Posle toga firma se ne vidi u pretrazi i
             ne dobija nove upite, ali podaci ostaju i zakazani poslovi se završavaju.
           </li>
-          <li>Probni period se dobija jednom po PIB-u i broju telefona.</li>
+          <li>Probni period se dobija jednom po broju telefona.</li>
         </ul>
       </InfoSection>
 

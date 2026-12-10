@@ -139,8 +139,8 @@ export default async function PanelHomePage() {
         <div className="border-destructive/40 bg-destructive/5 rounded-xl border p-4 text-sm">
           <p className="font-semibold">Profil se ne vidi u pretrazi i ne prima upite</p>
           <p className="mt-1">
-            Probni period je već iskorišćen za ovaj PIB ili broj telefona (dobija se jednom). Da bi
-            firma bila vidljiva, potreban je paket – izbor paketa i plaćanje stižu uskoro u meniju
+            Probni period je već iskorišćen za ovaj broj telefona (dobija se jednom). Da bi firma
+            bila vidljiva, potreban je paket – izbor paketa i plaćanje stižu uskoro u meniju
             „Paket“. Do tada nam pišite preko stranice Kontakt.
           </p>
         </div>

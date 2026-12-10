@@ -6,30 +6,16 @@ import { RADIUS_VALUES } from "@/lib/coverage";
 import { signUpObject } from "./auth";
 import { phoneSchema } from "./phone";
 
-const optionalDigits = (length: number, label: string) =>
-  z
-    .string()
-    .trim()
-    .transform((v) => v.replace(/\s/g, ""))
-    .refine((v) => v === "" || new RegExp(`^\\d{${length}}$`).test(v), {
-      message: `${label} ima ${length} cifara.`,
-    })
-    .transform((v) => (v === "" ? null : v));
-
 export const companyNameSchema = z
   .string()
   .trim()
   .min(2, "Unesite naziv firme.")
   .max(100, "Naziv je predugačak.");
 
-export const pibSchema = optionalDigits(9, "PIB");
-export const mbSchema = optionalDigits(8, "Matični broj");
-
+// PIB i matični broj se ne traže (odluka 10.12.2026.): firma ne mora biti registrovana.
 const companyFields = {
   companyName: companyNameSchema,
   cityId: z.uuid("Izaberite grad."),
-  pib: pibSchema,
-  mb: mbSchema,
 };
 
 /** Registracija vlasnika i firme u jednom koraku (F1). */
@@ -89,8 +75,6 @@ export const companyContactSchema = z.object({
   phone: phoneSchema,
   extraPhones: z.array(phoneSchema).max(3, "Najviše 3 dodatna broja."),
   email: z.string().trim().pipe(z.email("Email adresa nije ispravna.")),
-  pib: pibSchema,
-  mb: mbSchema,
 });
 export type CompanyContactInput = z.input<typeof companyContactSchema>;
 

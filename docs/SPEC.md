@@ -29,7 +29,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 **K2. Lista firmi `/prevoz/[grad]` i `/prevoz/[grad]/[usluga]`**
 - Prikazuju se samo firme sa `status = ACTIVE` i aktivnom pretplatom (TRIAL, ACTIVE ili GRACE).
-- Kartica: logo, naziv, ocena i broj ocena, broj završenih poslova preko Kombika, „od X din" (= `minPrice`), najveća nosivost, oznake „Registrovana firma" (`isVerified`) i „Preporučeno" (Pro).
+- Kartica: logo, naziv, ocena i broj ocena, broj završenih poslova preko Kombika, „od X din" (= `minPrice`), najveća nosivost, oznaka „Preporučeno" (Pro).
 - Filteri: sa radnicima, min. nosivost, min. ocena, radi vikendom. Sortiranje: preporučeno (Pro, pa ocena) i ocena; kad je zadato mesto, podrazumevano najbliže prvo. Bez sortiranja po ceni (odluka 5.12.2026.: cena zavisi od rute i stvari, „od X din“ je samo orijentir).
 - SEO: naslov i opis po gradu i usluzi (npr. „Kombi prevoz Beograd"), `sitemap.xml`, `robots.txt`.
 
@@ -55,7 +55,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 **K6. Praćenje upita `/upit/[token]`**
 - Status, detalji upita, lista firmi kojima je poslat **sa njihovim telefonima** (beleži `PHONE_REVEAL`), ponude (iznos, šta uključuje, važi do, napomena), dugme „Prihvati".
-- **Poređenje ponuda**: uz svaku ponudu ocena i broj ocena, broj završenih poslova preko Kombika, dve poslednje ocene (skraćeno, sa odgovorom firme), pouzdanost (K9: prijavljena oštećenja i otkazivanja firme u poslednjih 12 meseci), oznake „Registrovana firma" i „Prazna tura". Sortiranje: po ceni (podrazumevano) ili po oceni; link na ceo profil.
+- **Poređenje ponuda**: uz svaku ponudu ocena i broj ocena, broj završenih poslova preko Kombika, dve poslednje ocene (skraćeno, sa odgovorom firme), pouzdanost (K9: prijavljena oštećenja i otkazivanja firme u poslednjih 12 meseci), oznaka „Prazna tura". Sortiranje: po ceni (podrazumevano) ili po oceni; link na ceo profil.
 - Prihvatanje: ponuda → ACCEPTED, ostale → REJECTED, primaoci bez prihvaćene ponude → LOST, upit → ACCEPTED, nastaje `Job`, email izabranoj firmi i klijentu.
 - Klijent može da otkaže upit (CANCELLED) dok nije prihvaćen.
 - Posle prihvatanja klijent na istoj stranici može da prijavi **„Firma nije došla / otkazala u poslednji čas"** (posle dogovorenog vremena), sa opisom. Prijava ide firmi (javni odgovor) i u pouzdanost firme (K9).
@@ -71,7 +71,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 ## 4. Firma (panel `/panel`)
 
-**F1. Registracija `/registracija`**: email, lozinka, ime, naziv firme, telefon, grad; PIB i MB opciono. Potvrda emaila. Pri registraciji nastaju `Company` (PENDING), `CompanyMember` (OWNER) i `Subscription` (TRIAL, plan PRO, `trialEndsAt` = +30 dana), osim ako PIB ili telefon već postoje u `TrialClaim`: tada nema probnog perioda i firma odmah bira paket. Takva firma dobija `Subscription` sa statusom `EXPIRED` i `trialEndsAt` = trenutak registracije, pa do uplate vidi panel i `/panel/paket` (vidi 12).
+**F1. Registracija `/registracija`**: email, lozinka, ime, naziv firme, telefon, grad. PIB i MB se ne traže (odluka 10.12.2026.). Potvrda emaila. Pri registraciji nastaju `Company` (PENDING), `CompanyMember` (OWNER) i `Subscription` (TRIAL, plan PRO, `trialEndsAt` = +30 dana), osim ako telefon već postoji u `TrialClaim`: tada nema probnog perioda i firma odmah bira paket. Takva firma dobija `Subscription` sa statusom `EXPIRED` i `trialEndsAt` = trenutak registracije, pa do uplate vidi panel i `/panel/paket` (vidi 12).
 
 **F2. Onboarding čarobnjak** (može da se nastavi kasnije, `onboardingStep`): 1) logo, opis, radno vreme; 2) usluge, oblast rada (krug od sedišta), vikend, šta prevozimo; 3) bar jedno vozilo; 4) cenovnik (može da se preskoči). Profil ide adminu na odobrenje kad ima vozilo (odluka 3.12.2026.).
 
@@ -109,7 +109,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 ## 5. Admin (`/admin`)
 
-- **A1. Firme na čekanju**: odobri ili odbij uz razlog (email firmi), proveri PIB ručno, `isVerified`.
+- **A1. Firme na čekanju**: odobri ili odbij uz razlog (email firmi).
 - **A2. Sve firme**: pretraga, izmena, blokiranje, `isFeatured`.
 - **A3. Upiti i poslovi**: pregled svih sa filterima (status, grad, datum).
 - **A4. Ocene i sporovi**: zahtevi firmi za uklanjanje (F12) i prigovori klijenata na „nije bio na adresi" (F7), sa obe strane i dokazima; odluka „ukloni / ostavi" uz obrazloženje, emailovi obema stranama; ručno sakrij ili vrati ocenu; skidanje blokade broja telefona.
@@ -130,7 +130,7 @@ Pravila: firma vidi samo upite poslate njoj i samo svoje ponude; telefon i tačn
 
 Pravila:
 - Mesečna cena = broj aktivnih vozila (najmanje 1) × cena paketa. Predračun: cena × meseci, u dinarima (bez kursa).
-- TRIAL: 30 dana od registracije, sve Pro funkcije, jednom po PIB-u ili telefonu (`TrialClaim`).
+- TRIAL: 30 dana od registracije, sve Pro funkcije, jednom po broju telefona (`TrialClaim`).
 - Podsetnici emailom 7, 3 i 1 dan pre `trialEndsAt` ili `currentPeriodEnd`, plus traka u panelu.
 - Istek bez uplate → GRACE 7 dana (sve radi, crvena traka) → EXPIRED: profil skriven iz pretrage, nema novih upita; prijava, pregled podataka, završavanje zakazanih poslova i plaćanje rade. Podaci se čuvaju 12 meseci.
 - Uplata na osnovu predračuna: admin potvrđuje (A7) → status ACTIVE, `currentPeriodEnd` = max(danas, stari kraj) + meseci, izdaje se račun.
@@ -220,6 +220,7 @@ Aplikacija za vozača i praćenje vozila, eFaktura (SEF), Viber/SMS/push, berza 
 ## 12. Odluke (dopune posle v1 dokumenta)
 
 - **6.12.2026. – Načelo: aplikacija je posrednik, ne procenjuje posao.** Kombiko povezuje klijenta i firmu i olakšava dogovor i izvršenje posla. Aplikacija **ne računa** koliko kombija, tura ili vremena treba, niti koliko su stvari velike; to procenjuje i u ponudi navodi firma. Za firmu aplikacija donosi više poslova i vodi posao: papiri (PDF), mape i rute, kalendar, vozači, troškovi, statistika, slike i dokumenti na jednom mestu. Za klijenta: lako nalaženje prevoza, poređenje ponuda, sve informacije o firmi i poslu, a sa nalogom i istorija svih poslova i praćenje trenutnog. Nove funkcije se proveravaju prema ovom načelu.
+- **10.12.2026. – Bez PIB-a i oznake „Registrovana firma“:** firma ne mora biti registrovana, pa aplikacija ne pita za PIB i matični broj (registracija, „Dodaj firmu“, profil) i nigde ih ne prikazuje (kartica, profil, ponude, PDF-ovi, admin). Nema oznake ni filtera „Registrovana firma“. Probni period se daje jednom po broju telefona. Kolone `pib`, `mb` i `isVerified` ostaju u bazi (stari podaci), ali se ne koriste. PIB i MB Kombika na predračunu (podaci za uplatu) ostaju.
 - **6.12.2026. – Nalog klijenta i praćenje prevoza (Sprint 8):**
   - Upit i dalje može bez naloga. Nalog klijenta je korisnik bez firme (`UserRole.USER`, bez `CompanyMember`); registracija na `/registracija?tip=klijent`.
   - Istorija na `/moj-nalog` = svi `Request` gde je `customerEmail` jednak emailu naloga, **samo kad je email potvrđen**. Zato se vide i upiti, poslovi i ocene od pre registracije.
@@ -228,7 +229,7 @@ Aplikacija za vozača i praćenje vozila, eFaktura (SEF), Viber/SMS/push, berza 
   - Ocena je moguća **30 dana od završetka** posla (`completedAt`, a ako ga nema, datum posla). Posle toga link za ocenu prikazuje „Rok za ocenu je istekao“.
   - Brisanje naloga klijenta briše samo nalog; upiti i poslovi ostaju kod firmi. Nalog povezan sa firmom se briše preko podrške.
   - Za kasnije (faza 2): više kombija na jednom poslu i praćenje kombija na mapi uživo.
-- **2.12.2026. – Firma bez probnog perioda:** ako PIB ili telefon postoje u `TrialClaim`, nastaje `Subscription` sa `status = EXPIRED`, `trialEndsAt` = trenutak registracije. Firma vidi panel i `/panel/paket` dok ne plati.
+- **2.12.2026. – Firma bez probnog perioda:** ako telefon postoji u `TrialClaim`, nastaje `Subscription` sa `status = EXPIRED`, `trialEndsAt` = trenutak registracije. Firma vidi panel i `/panel/paket` dok ne plati.
 - **2.12.2026. – Telefoni:** pri registraciji se uneti telefon upisuje i na `User.phone` (lični broj vlasnika) i na `Company.phone` (glavni poslovni broj); posle toga su nezavisni. Firma može imati i dodatne poslovne brojeve (`Company.extraPhones`).
 - **2.12.2026. – Više firmi po korisniku:** jedan korisnik može biti vlasnik više firmi (npr. jedna u Kruševcu, druga u Novom Sadu), preko `CompanyMember`. Panel radi nad jednom „aktivnom" firmom, a korisnik sa više firmi bira firmu u meniju naloga (gore desno), gde je i „Dodaj još jednu firmu" (5.12.2026.: bez posebnog reda sa nazivom firme u panelu). Svaka provera prava ide po konkretnoj firmi (`requireCompanyMember(companyId)`).
 - **2.12.2026. – Email pošiljalac:** privremeno `Kombiko <noreply@kombiko.rs>`; domen se verifikuje u Resend-u kad bude kupljen.

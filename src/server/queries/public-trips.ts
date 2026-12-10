@@ -33,7 +33,6 @@ export type PublicTrip = {
     logoUrl: string | null;
     ratingAvg: number;
     ratingCount: number;
-    isVerified: boolean;
   };
   pro: boolean;
 };
@@ -65,7 +64,6 @@ export async function openTrips(opts: {
           logoUrl: true,
           ratingAvg: true,
           ratingCount: true,
-          isVerified: true,
           isFeatured: true,
           subscription: { select: { status: true, planCode: true } },
         },
@@ -109,7 +107,6 @@ export async function openTrips(opts: {
         logoUrl: t.company.logoUrl,
         ratingAvg: t.company.ratingAvg,
         ratingCount: t.company.ratingCount,
-        isVerified: t.company.isVerified,
       },
       pro: t.company.isFeatured || hasFeature(t.company.subscription, "featured_badge"),
     }));

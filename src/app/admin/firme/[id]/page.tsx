@@ -75,7 +75,6 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
             <h1 className="text-2xl font-semibold">{company.name}</h1>
             <div className="flex flex-wrap gap-2 text-sm">
               <Badge variant="outline">{statusLabel[company.status]}</Badge>
-              {company.isVerified ? <Badge>Registrovana firma</Badge> : null}
               {company.subscription ? (
                 <Badge variant="secondary">
                   {subscriptionLabel[company.subscription.status]} · {company.subscription.planCode}
@@ -95,10 +94,8 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
       <CompanyReviewActions
         companyId={company.id}
         status={company.status}
-        isVerified={company.isVerified}
         rejectReason={company.rejectReason}
         ready={company.onboardingStep >= 4}
-        pib={company.pib}
       />
 
       <CompanyAdminControls
@@ -109,7 +106,6 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
           name: company.name,
           phone: company.phone,
           email: company.email,
-          pib: company.pib ?? "",
         }}
       />
 
@@ -123,11 +119,7 @@ export default async function AdminCompanyPage({ params }: PageProps<"/admin/fir
             <dd>{[company.phone, ...company.extraPhones].join(", ")}</dd>
             <dt className="text-muted-foreground">Email</dt>
             <dd>{company.email}</dd>
-            <dt className="text-muted-foreground">PIB / MB</dt>
-            <dd>
-              {company.pib ?? "–"} / {company.mb ?? "–"}
-            </dd>
-            <dt className="text-muted-foreground">Registrovana</dt>
+            <dt className="text-muted-foreground">Prijavljena</dt>
             <dd>{formatDate(company.createdAt)}</dd>
             <dt className="text-muted-foreground">Onboarding</dt>
             <dd>korak {company.onboardingStep} od 4</dd>

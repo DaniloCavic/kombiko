@@ -34,7 +34,6 @@ const card = (p: Partial<ListingCard>): ListingCard => ({
   ratingCount: 0,
   jobsDone: 0,
   issues: 0,
-  isVerified: false,
   featured: false,
   minPrice: null,
   hasWorkers: true,
@@ -49,7 +48,6 @@ const a = card({
   ratingAvg: 4.9,
   ratingCount: 30,
   minPrice: 5000,
-  isVerified: true,
   capabilities: ["heavy", "covered"],
   vehicles: [van({ body: "TARP", hasLift: true, payloadKg: 1500, lengthCm: 420 })],
 });
@@ -104,7 +102,7 @@ describe("applyFilters", () => {
     expect(applyFilters([a, b, c], { ...none, rampa: true }).map((x) => x.name)).toEqual(["A"]);
     expect(applyFilters([a, b, c], { ...none, duzina: 4 }).map((x) => x.name)).toEqual(["A"]);
   });
-  it("teret, radnici, registrovana, ocena", () => {
+  it("teret, radnici, ocena", () => {
     expect(applyFilters([a, b, c], { ...none, teret: ["heavy"] }).map((x) => x.name)).toEqual([
       "A",
     ]);
@@ -112,7 +110,6 @@ describe("applyFilters", () => {
       "A",
       "C",
     ]);
-    expect(applyFilters([a, b, c], { ...none, registrovana: true })).toHaveLength(1);
     expect(applyFilters([a, b, c], { ...none, ocena: 4.5 }).map((x) => x.name)).toEqual(["A"]);
   });
   it("udaljenost od traženog mesta", () => {

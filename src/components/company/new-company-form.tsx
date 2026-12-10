@@ -30,12 +30,12 @@ export function NewCompanyForm({
     formState: { errors, isSubmitting },
   } = useForm<NewCompanyInput, unknown, z.output<typeof newCompanySchema>>({
     resolver: zodResolver(newCompanySchema),
-    defaultValues: { companyName: "", cityId: "", phone: defaultPhone, pib: "", mb: "" },
+    defaultValues: { companyName: "", cityId: "", phone: defaultPhone },
   });
 
   async function onSubmit(values: z.output<typeof newCompanySchema>) {
     setFormError(null);
-    const result = await createCompany({ ...values, pib: values.pib ?? "", mb: values.mb ?? "" });
+    const result = await createCompany(values);
     const err = applyServerErrors(result, setError);
     if (err) return setFormError(err);
     router.push("/panel/onboarding?korak=1");
@@ -60,14 +60,6 @@ export function NewCompanyForm({
       <FormField id="phone" label="Poslovni telefon" error={errors.phone?.message}>
         <Input id="phone" type="tel" inputMode="tel" {...register("phone")} />
       </FormField>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="pib" label="PIB (opciono)" error={errors.pib?.message}>
-          <Input id="pib" inputMode="numeric" {...register("pib")} />
-        </FormField>
-        <FormField id="mb" label="Matični broj (opciono)" error={errors.mb?.message}>
-          <Input id="mb" inputMode="numeric" {...register("mb")} />
-        </FormField>
-      </div>
       <FormError message={formError} />
       <Button type="submit" size="lg" disabled={isSubmitting}>
         {isSubmitting ? "Pravim firmu…" : "Dodaj firmu"}

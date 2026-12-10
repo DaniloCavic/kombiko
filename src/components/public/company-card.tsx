@@ -1,4 +1,4 @@
-import { BadgeCheck, MapPin, Star, Truck } from "lucide-react";
+import { MapPin, Star, Truck } from "lucide-react";
 import Link from "next/link";
 
 import { AddToRequest } from "@/components/search/selection";
@@ -95,11 +95,6 @@ export function CompanyCard({
         <p className="text-sm">{vehicleSummary(card)}</p>
         <div className="flex flex-wrap gap-1.5">
           {card.featured ? <Badge>Preporučeno</Badge> : null}
-          {card.isVerified ? (
-            <Badge variant="secondary" className="gap-1">
-              <BadgeCheck className="text-brand" aria-hidden /> Registrovana firma
-            </Badge>
-          ) : null}
           {card.hasWorkers ? <Badge variant="outline">Sa radnicima</Badge> : null}
         </div>
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2">

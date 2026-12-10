@@ -1,4 +1,4 @@
-import { BadgeCheck, MapPin, Star, Truck } from "lucide-react";
+import { MapPin, Star, Truck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { after } from "next/server";
@@ -118,11 +118,6 @@ export default async function CompanyProfilePage({ params }: Props) {
               </span>
             </div>
             <div className="mt-2 flex flex-wrap gap-2">
-              {company.isVerified ? (
-                <Badge variant="secondary" className="gap-1">
-                  <BadgeCheck className="text-brand" aria-hidden /> Registrovana firma
-                </Badge>
-              ) : null}
               {featured ? <Badge>Preporučeno</Badge> : null}
             </div>
           </div>

@@ -16,7 +16,6 @@ export const getPublicCompany = cache(async (slug: string) => {
       logoUrl: true,
       coverUrl: true,
       status: true,
-      isVerified: true,
       baseLat: true,
       baseLng: true,
       gallery: true,

@@ -219,8 +219,8 @@ Uz svaku stavku piše šta treba da vidiš. Ako nešto ne izgleda tako, zapiši 
     - firme po statusu pretplate;
     - grafikon **„Upiti po danu“**.
 55. **Firme**:
-    - kartica „Sve“, pretraga po nazivu / emailu / telefonu / PIB-u;
-    - otvori firmu i **izmeni** naziv, telefon, email, PIB;
+    - kartica „Sve“, pretraga po nazivu / emailu / telefonu;
+    - otvori firmu i **izmeni** naziv, telefon, email;
     - **Blokiraj** firmu → nestaje iz pretrage; Odblokiraj → vraća se;
     - **Istaknuta** firma dobija oznaku i ide napred u listi.
 56. **Upiti**:

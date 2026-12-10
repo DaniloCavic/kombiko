@@ -206,7 +206,6 @@ type DemoCompany = {
   services: string[];
   base: { address: string; lat: number; lng: number };
   status: "ACTIVE" | "PENDING";
-  isVerified: boolean;
   subscription: { planCode: "BASIC" | "PRO"; status: "TRIAL" | "ACTIVE" | "GRACE" | "EXPIRED" };
   vehicles: {
     name: string;
@@ -229,7 +228,6 @@ const demoCompanies: DemoCompany[] = [
     services: ["selidba-stana", "prevoz-namestaja", "prevoz-robe"],
     base: { address: "Bulevar kralja Aleksandra 100, Beograd", lat: 44.8017, lng: 20.4789 },
     status: "ACTIVE",
-    isVerified: true,
     subscription: { planCode: "PRO", status: "ACTIVE" },
     vehicles: [
       { name: "Renault Master L3H2", payloadKg: 1400, volumeM3: 13, hasLift: true },
@@ -247,7 +245,6 @@ const demoCompanies: DemoCompany[] = [
     services: ["prevoz-namestaja", "prevoz-robe", "odnosenje-na-deponiju"],
     base: { address: "Glavna 20, Zemun, Beograd", lat: 44.8436, lng: 20.4108 },
     status: "ACTIVE",
-    isVerified: false,
     subscription: { planCode: "BASIC", status: "ACTIVE" },
     vehicles: [{ name: "Fiat Ducato Maxi", payloadKg: 1300, volumeM3: 13 }],
     price: { baseCity: 3000, perKm: 70, workerPerHour: 1000, minPrice: 3500 },
@@ -262,7 +259,6 @@ const demoCompanies: DemoCompany[] = [
     services: ["selidba-stana", "prevoz-robe", "ostalo"],
     base: { address: "Vojvode Stepe 250, Voždovac, Beograd", lat: 44.7622, lng: 20.4785 },
     status: "ACTIVE",
-    isVerified: true,
     subscription: { planCode: "PRO", status: "TRIAL" },
     vehicles: [{ name: "Mercedes Sprinter 316", payloadKg: 1500, volumeM3: 14 }],
     price: { baseCity: 3500, perKm: 75, workerPerHour: 1100, minPrice: 4000 },
@@ -277,7 +273,6 @@ const demoCompanies: DemoCompany[] = [
     services: ["prevoz-namestaja", "prevoz-robe", "selidba-stana"],
     base: { address: "Bulevar oslobođenja 50, Novi Sad", lat: 45.255, lng: 19.842 },
     status: "ACTIVE",
-    isVerified: true,
     subscription: { planCode: "PRO", status: "ACTIVE" },
     vehicles: [
       { name: "Ford Transit L3", payloadKg: 1200, volumeM3: 11 },
@@ -295,7 +290,6 @@ const demoCompanies: DemoCompany[] = [
     services: ["selidba-stana", "odnosenje-na-deponiju"],
     base: { address: "Narodnog fronta 30, Novi Sad", lat: 45.242, lng: 19.838 },
     status: "ACTIVE",
-    isVerified: false,
     subscription: { planCode: "BASIC", status: "GRACE" },
     vehicles: [{ name: "Peugeot Boxer", payloadKg: 1100, volumeM3: 11 }],
     price: { baseCity: 2500, perKm: 65, workerPerHour: 900, minPrice: 3000 },
@@ -310,7 +304,6 @@ const demoCompanies: DemoCompany[] = [
     services: ["prevoz-robe", "prevoz-namestaja"],
     base: { address: "Preradovićeva 5, Petrovaradin", lat: 45.25, lng: 19.878 },
     status: "PENDING",
-    isVerified: false,
     subscription: { planCode: "PRO", status: "TRIAL" },
     vehicles: [{ name: "Renault Trafic", payloadKg: 1000, volumeM3: 8 }],
     price: { baseCity: 2800, perKm: 70, workerPerHour: 1000, minPrice: 3200 },
@@ -366,7 +359,6 @@ async function seedDemo() {
         email: ownerEmail,
         cityId: city.id,
         status: demo.status,
-        isVerified: demo.isVerified,
         baseAddress: demo.base.address,
         baseLat: demo.base.lat,
         baseLng: demo.base.lng,

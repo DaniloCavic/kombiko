@@ -9,7 +9,7 @@ import { Checkbox, Footer, Labeled, s } from "./base";
 
 export type DeliveryNoteData = {
   number: string;
-  company: { name: string; phone: string; email: string; pib: string | null; city: string };
+  company: { name: string; phone: string; email: string; city: string };
   date: Date;
   time: string | null;
   title: string;
@@ -60,7 +60,6 @@ export function DeliveryNote({ d }: { d: DeliveryNoteData }) {
             <Text style={s.muted}>
               {d.company.city} · {d.company.phone} · {d.company.email}
             </Text>
-            {d.company.pib ? <Text style={s.muted}>PIB {d.company.pib}</Text> : null}
           </View>
           <View style={{ alignItems: "flex-end" }}>
             <Text style={s.h1}>Potvrda o preuzimanju i predaji</Text>

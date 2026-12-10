@@ -25,8 +25,6 @@ export type InvoiceDocData = {
     city: string;
     email: string;
     phone: string;
-    pib: string | null;
-    mb: string | null;
   };
   planName: string;
   vehicleCount: number;
@@ -78,8 +76,6 @@ export function InvoiceDoc({ d }: { d: InvoiceDocData }) {
           <Text style={s.h2}>Kupac</Text>
           <Text style={s.bold}>{d.company.name}</Text>
           <Text>{d.company.city}</Text>
-          {d.company.pib ? <Labeled label="PIB">{d.company.pib}</Labeled> : null}
-          {d.company.mb ? <Labeled label="MB">{d.company.mb}</Labeled> : null}
           <Text style={s.muted}>
             {d.company.email} · {d.company.phone}
           </Text>

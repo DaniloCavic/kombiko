@@ -6,22 +6,18 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { approveCompany, rejectCompany, setCompanyVerified } from "@/server/actions/admin";
+import { approveCompany, rejectCompany } from "@/server/actions/admin";
 
 export function CompanyReviewActions({
   companyId,
   status,
-  isVerified,
   rejectReason,
   ready,
-  pib,
 }: {
   companyId: string;
   status: "PENDING" | "ACTIVE" | "BLOCKED";
-  isVerified: boolean;
   rejectReason: string | null;
   ready: boolean;
-  pib: string | null;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -83,22 +79,6 @@ export function CompanyReviewActions({
           Firma je {status === "ACTIVE" ? "aktivna i vidi se u pretrazi" : "blokirana"}.
         </p>
       )}
-
-      <label className="flex items-center gap-2 border-t pt-3 text-sm">
-        <input
-          type="checkbox"
-          className="size-4 accent-[var(--brand)]"
-          checked={isVerified}
-          disabled={pending || !pib}
-          onChange={(e) =>
-            run(
-              () => setCompanyVerified(companyId, e.target.checked),
-              e.target.checked ? "Označeno: Registrovana firma." : "Oznaka je uklonjena.",
-            )
-          }
-        />
-        Registrovana firma {pib ? `(proverite PIB ${pib} u APR-u)` : "(firma nije unela PIB)"}
-      </label>
     </section>
   );
 }

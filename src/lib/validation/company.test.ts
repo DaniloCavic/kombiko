@@ -18,23 +18,13 @@ const reg = {
   acceptTerms: true,
   companyName: "Brza selidba",
   cityId: "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-  pib: "",
-  mb: "",
 };
 
 describe("companyRegistrationSchema", () => {
-  it("prihvata ispravne podatke, PIB i MB su opcioni", () => {
+  it("prihvata ispravne podatke bez PIB-a i matičnog broja", () => {
     const r = companyRegistrationSchema.safeParse(reg);
     expect(r.success).toBe(true);
-    expect(r.data?.pib).toBeNull();
-  });
-
-  it("PIB ima 9 cifara, MB 8", () => {
-    expect(
-      companyRegistrationSchema.safeParse({ ...reg, pib: "123 456 789", mb: "12345678" }).data?.pib,
-    ).toBe("123456789");
-    expect(companyRegistrationSchema.safeParse({ ...reg, pib: "12345" }).success).toBe(false);
-    expect(companyRegistrationSchema.safeParse({ ...reg, mb: "1234567a" }).success).toBe(false);
+    expect(r.data).not.toHaveProperty("pib");
   });
 
   it("traži grad i poklapanje lozinki", () => {
@@ -82,8 +72,6 @@ describe("companyContactSchema", () => {
       name: "Firma",
       phone: "0641234567",
       email: "a@b.rs",
-      pib: "",
-      mb: "",
     };
     expect(companyContactSchema.safeParse({ ...base, extraPhones: ["0651234567"] }).success).toBe(
       true,

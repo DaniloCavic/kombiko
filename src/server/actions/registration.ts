@@ -69,8 +69,6 @@ export async function registerCompanyAccount(
       cityId: data.cityId,
       phone,
       email,
-      pib: data.pib,
-      mb: data.mb,
     });
   } catch (e) {
     console.error("[registration] company creation failed:", e);

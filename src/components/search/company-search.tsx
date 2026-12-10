@@ -149,9 +149,7 @@ export async function CompanySearch({ path, state }: { path: string; state: Sear
             <label className="grid gap-1 font-medium">
               Redosled
               <select name="sort" defaultValue={f.sort} className={select}>
-                <option value="preporuceno">
-                  {state.place ? "Najbliže prvo" : "Preporučeno"}
-                </option>
+                <option value="preporuceno">{state.place ? "Najbliže prvo" : "Preporučeno"}</option>
                 <option value="ocena">Najbolja ocena</option>
               </select>
             </label>
@@ -279,16 +277,6 @@ export async function CompanySearch({ path, state }: { path: string; state: Sear
                   className={check}
                 />
                 Sa radnicima (utovar, nošenje)
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  name="registrovana"
-                  value="1"
-                  defaultChecked={f.registrovana}
-                  className={check}
-                />
-                Registrovana firma (PIB)
               </label>
             </fieldset>
             <label className="grid gap-1 font-medium">

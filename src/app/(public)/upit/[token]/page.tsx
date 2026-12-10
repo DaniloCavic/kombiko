@@ -77,7 +77,6 @@ export default async function RequestStatusPage({
               extraPhones: true,
               ratingAvg: true,
               ratingCount: true,
-              isVerified: true,
               subscription: { select: { planCode: true, status: true } },
               _count: { select: { jobs: { where: { status: "DONE", requestId: { not: null } } } } },
             },
@@ -416,7 +415,6 @@ function CompanyLine({
     logoUrl: string | null;
     ratingAvg: number;
     ratingCount: number;
-    isVerified: boolean;
     _count: { jobs: number };
   };
 }) {
@@ -442,9 +440,6 @@ function CompanyLine({
             ? ` · ${company._count.jobs} ${plural(company._count.jobs, ["posao", "posla", "poslova"])} preko Kombika`
             : ""}
         </p>
-        {company.isVerified ? (
-          <span className="text-brand text-xs font-medium">Registrovana firma</span>
-        ) : null}
       </div>
     </div>
   );

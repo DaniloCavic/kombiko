@@ -66,7 +66,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Pretplata pri registraciji firme (SPEC F1, odluka 2.12.2026.):
- * probni period 30 dana sa Pro funkcijama, osim ako je PIB ili telefon već iskoristio probni period –
+ * probni period 30 dana sa Pro funkcijama, osim ako je telefon već iskoristio probni period –
  * tada EXPIRED odmah, pa firma bira paket.
  */
 export function initialSubscription(input: {

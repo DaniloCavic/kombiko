@@ -19,7 +19,7 @@ export function CompanyAdminControls({
   companyId: string;
   status: "PENDING" | "ACTIVE" | "BLOCKED";
   isFeatured: boolean;
-  initial: { name: string; phone: string; email: string; pib: string };
+  initial: { name: string; phone: string; email: string };
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -94,7 +94,6 @@ export function CompanyAdminControls({
             ["name", "Naziv"],
             ["phone", "Telefon"],
             ["email", "Email za upite"],
-            ["pib", "PIB"],
           ] as const
         ).map(([key, label]) => (
           <FormField key={key} id={`admin-${key}`} label={label} error={errors[key]}>

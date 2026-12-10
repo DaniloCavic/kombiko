@@ -27,7 +27,6 @@ export type ListingCard = {
   ratingCount: number;
   jobsDone: number; // završeni poslovi preko Kombika
   issues: number; // K9: prijavljena oštećenja + „firma nije došla / otkazala“ (12 meseci)
-  isVerified: boolean;
   featured: boolean;
   minPrice: number | null;
   hasWorkers: boolean;
@@ -49,7 +48,6 @@ export type ListingFilters = {
   teret: CapabilityKey[];
   radnici: boolean;
   ocena: number | null;
-  registrovana: boolean;
   udaljenost: number | null; // km od traženog mesta
   sort: ListingSort;
 };
@@ -99,7 +97,6 @@ export function parseFilters(params: Params): ListingFilters {
     ),
     radnici: one("radnici") === "1",
     ocena: num("ocena", RATING_OPTIONS),
-    registrovana: one("registrovana") === "1",
     udaljenost: num("udaljenost", DISTANCE_OPTIONS),
     // Stari linkovi (`cena`, `udaljenost`) padaju na podrazumevani redosled.
     sort: sort === "ocena" ? "ocena" : "preporuceno",
@@ -118,7 +115,6 @@ export function activeFilterCount(f: ListingFilters): number {
     f.teret.length +
     Number(f.radnici) +
     Number(f.ocena !== null) +
-    Number(f.registrovana) +
     Number(f.udaljenost !== null)
   );
 }
@@ -149,7 +145,6 @@ export function applyFilters(cards: ListingCard[], f: ListingFilters): ListingCa
       c.vehicles.some((v) => vehicleMatches(v, f)) &&
       f.teret.every((t) => c.capabilities.includes(t)) &&
       (!f.radnici || c.hasWorkers) &&
-      (!f.registrovana || c.isVerified) &&
       (f.ocena === null || (c.ratingCount > 0 && c.ratingAvg >= f.ocena)) &&
       (f.udaljenost === null || c.distanceKm === null || c.distanceKm <= f.udaljenost),
   );
@@ -188,7 +183,6 @@ export function filtersToParams(f: ListingFilters): [string, string][] {
   for (const t of f.teret) out.push(["teret", t]);
   if (f.radnici) out.push(["radnici", "1"]);
   if (f.ocena !== null) out.push(["ocena", String(f.ocena)]);
-  if (f.registrovana) out.push(["registrovana", "1"]);
   if (f.udaljenost !== null) out.push(["udaljenost", String(f.udaljenost)]);
   if (f.sort !== "preporuceno") out.push(["sort", f.sort]);
   return out;
